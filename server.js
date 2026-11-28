@@ -121,7 +121,7 @@ function go(id, i) {
   const r = db.rooms[id];
   if (!r || i < 0 || i >= r.q.length) return;
   r.cur = i; r.st = { playing: true, t: 0, at: Date.now() };
-  save(); io.to(id).emit('go', { cur: i });
+  save(); io.to(id).emit('go', { cur: i, at: r.st.at });
 }
 const rdyInfo = id => {
   const r = db.rooms[id];
@@ -151,6 +151,7 @@ io.on('connection', s => {
   const me = () => db.users[s.k];
   const rm = () => db.rooms[s.room];
 
+  s.on('now', a => a(Date.now()));
   s.on('whoami', a => a(prof(me())));
 
   s.on('prof', (d, a) => {
@@ -186,8 +187,7 @@ io.on('connection', s => {
     if (!mine) { me().rooms.push(id); save(); }
     if (s.room) s.leave(s.room);
     s.join(id); s.room = id;
-    const t = r.st.t + (r.st.playing ? (Date.now() - r.st.at) / 1000 : 0);
-    a({ id, name: r.name, own: r.owner === s.k, priv: r.priv, q: r.q, cur: r.cur, st: { playing: r.st.playing, t }, sch: r.sch || null });
+    a({ id, name: r.name, own: r.owner === s.k, priv: r.priv, q: r.q, cur: r.cur, st: r.st, sch: r.sch || null });
     io.to(id).emit('ppl', people(id));
     sendVotes(id);
     if (r.wait) checkWait(id);
