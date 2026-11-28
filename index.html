@@ -38,6 +38,8 @@ button.sm{padding:4px 10px;font-size:13px;border-radius:8px;white-space:nowrap}
 #room .row{padding:0 12px}
 #vid{aspect-ratio:16/9;background:#000;width:100%;flex:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 #vid iframe{width:100%;height:100%}
+.ctl{display:flex;gap:6px;padding:0 12px;flex:none}
+.ctl button{flex:1;padding:8px 0;font-size:15px}
 .ban{display:none;align-items:center;gap:8px;margin:0 12px;padding:8px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--a1);font-size:14px}
 .acts2{display:flex;gap:6px;overflow-x:auto;padding:0 12px;scrollbar-width:none;flex:none}
 .acts2::-webkit-scrollbar{display:none}
@@ -96,8 +98,16 @@ button.sm{padding:4px 10px;font-size:13px;border-radius:8px;white-space:nowrap}
       <button class="g" onclick="back()">←</button>
       <b id="rn" style="font-size:17px"></b>
     </div>
+    <span id="dbg" class="mu" style="font-size:13px;white-space:nowrap"></span>
   </div>
   <div id="vid"><div id="pl"></div></div>
+  <div class="ctl">
+    <button class="g" onclick="prevV()">⏮</button>
+    <button class="g" onclick="seekBy(-10)">⏪ 10</button>
+    <button onclick="toggle()">⏯</button>
+    <button class="g" onclick="seekBy(10)">10 ⏩</button>
+    <button class="g" onclick="nextV()">⏭</button>
+  </div>
   <div id="tap" class="ban" style="border-color:#f97316">👆 Toca ▶ en el video para unirte</div>
   <div id="sch" class="ban"><span id="schx" style="flex:1"></span></div>
   <div id="rdy" class="ban">
@@ -161,8 +171,7 @@ button.sm{padding:4px 10px;font-size:13px;border-radius:8px;white-space:nowrap}
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 const $=i=>document.getElementById(i);
-let S,Q=[],V=[],cur=-1,P,ready=false,app=false,want=null,cr=null,inRoom=false,OWN=false,PRIV=false,SCH=null,iReady=false;
-let RS={playing:false,t:0,at:0},off=0,ls=-1,lt=0,lp=0,lastEmit=0,appT,tapT;
+let S,Q=[],V=[],cur=-1,P,ready=false,want=null,cr=null,inRoom=false,OWN=false,PRIV=false,SCH=null,iReady=false;
 const ID=/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
 const PAL=[['#8b5cf6','#ec4899'],['#3b82f6','#06b6d4'],['#10b981','#84cc16'],['#f97316','#eab308'],['#ef4444','#f97316'],['#ec4899','#f43f5e']];
 const EMO=['😀','😎','🤠','🥳','👻','🐱','🦊','🐼','🦁','🐸','🤖','👽'];
@@ -216,9 +225,15 @@ function saveProf(){
   });
 }
 
-// ---------- Sincronización ----------
-const sn=()=>Date.now()+off;
-const expT=()=>RS.playing?RS.t+(sn()-RS.at)/1000:RS.t;
+// =====================================================
+//  SINCRONIZACIÓN: la sala manda (D) y cada celular obedece
+// =====================================================
+// D = estado de la sala: {playing, t (segundo en el momento "at"), at (hora del servidor, ms)}
+let D={playing:false,t:0,at:0},off=0,ls=-1,ps=-1,lt=0,lp=0,lastCmd=0,lastEmit=0,lastFix=0,lastTry=0,pp=false,pauseT,np=0,ld=false,ldT=0;
+const sn=()=>Date.now()+off;                                   // hora del servidor
+const expT=()=>D.playing?D.t+(sn()-D.at)/1000:D.t;             // segundo en el que debería ir el video
+const busy=()=>Date.now()-lastCmd<1500;                        // acabo de dar una orden al reproductor
+function cmd(f){lastCmd=Date.now();try{f()}catch(e){}}
 function calib(){
   let best=1e9;
   for(let i=0;i<4;i++)setTimeout(()=>{
@@ -226,57 +241,88 @@ function calib(){
     S.emit('now',sv=>{const t1=Date.now(),rtt=t1-t0;if(rtt<best){best=rtt;off=sv-(t0+t1)/2}});
   },i*400);
 }
-function lock(ms){
-  app=true;clearTimeout(appT);
-  appT=setTimeout(()=>{app=false;lp=Date.now();lt=ready?P.getCurrentTime():0},ms);
-}
+setInterval(()=>{if(S&&S.connected)calib()},60000);
 function emitSt(playing,t){
-  RS={playing,t,at:sn()};lastEmit=Date.now();lt=t;lp=Date.now();
-  S.emit('st',{playing,t});
-}
-function chkTap(){
-  clearTimeout(tapT);
-  tapT=setTimeout(()=>{
-    const s=ready?P.getPlayerState():-1;
-    $('tap').style.display=(inRoom&&RS.playing&&s!==1&&s!==3)?'flex':'none';
-  },2500);
+  D={playing,t,at:sn()};lastEmit=Date.now();lt=t;lp=Date.now();
+  S.emit('st',{playing,t,at:D.at});
 }
 function load(id,t,pl){want={id,t,pl};if(ready)apply()}
 function apply(){
-  const w=want;lock(1800);
-  w.pl?P.loadVideoById(w.id,w.t):P.cueVideoById(w.id,w.t);
-  lt=w.t;lp=Date.now();
-  if(w.pl)chkTap();
+  const w=want;
+  cmd(()=>w.pl?P.loadVideoById(w.id,w.t):P.cueVideoById(w.id,w.t));
+  lt=w.t;lp=Date.now();lastFix=Date.now();np=0;ld=true;ldT=Date.now();ps=-1;
 }
+// Botones propios: mueven a toda la sala
+function curT(){return ready?P.getCurrentTime():expT()}
+function seekBy(d){
+  if(!ready||cur<0)return;
+  const t=Math.max(0,curT()+d);
+  emitSt(D.playing,t);
+  cmd(()=>P.seekTo(t,true));
+}
+function toggle(){
+  if(!ready||cur<0)return;
+  const t=curT();
+  if(D.playing){emitSt(false,t);cmd(()=>P.pauseVideo())}
+  else{emitSt(true,t);cmd(()=>P.playVideo())}
+}
+function prevV(){if(cur>0)S.emit('play',cur-1)}
+function nextV(){if(cur>=0&&cur<Q.length-1)S.emit('play',cur+1)}
+// Eventos del reproductor: solo detectan pausa, play y fin hechos por la persona
 function sc(e){
   const s=e.data;
   if(s===1&&cur>=0&&Q[cur]&&!Q[cur].t){const t=P.getVideoData().title;if(t)S.emit('ti',{i:cur,t})}
-  if(s===1)$('tap').style.display='none';
-  if(!app){
-    const ct=P.getCurrentTime();
-    if(s===1){
-      if(RS.playing){
-        // La sala ya estaba reproduciendo: me alineo en vez de mandar a todos a mi tiempo
-        if(Math.abs(ct-expT())>2){lock(1500);P.seekTo(expT(),true)}
-      }else emitSt(true,ct);
-    }else if(s===2&&ls===1&&RS.playing)emitSt(false,ct);
-    else if(s===0)S.emit('next',cur);
+  if(s===1){$('tap').style.display='none';clearTimeout(pauseT);pp=false}
+  if(!busy()&&!ld){
+    if(s===1&&ls!==1&&!D.playing)emitSt(true,P.getCurrentTime());           // la persona dio play
+    else if(s===2&&ls===1&&D.playing){                                       // la persona pausó
+      pp=true;clearTimeout(pauseT);
+      pauseT=setTimeout(()=>{pp=false;if(P.getPlayerState()===2&&!busy()&&D.playing)emitSt(false,P.getCurrentTime())},350);
+    }
   }
+  if(s===0&&!busy())S.emit('next',cur);
   ls=s;
 }
-// Cada medio segundo: detecta adelantos/retrocesos míos y corrige mi desfase
+// Cada 0.4 s: detecta si moviste la barra y obliga a tu video a seguir a la sala
 setInterval(()=>{
   if(!ready||!inRoom||cur<0)return;
-  const s=P.getPlayerState();
-  if(s!==1&&s!==2)return;
-  const ct=P.getCurrentTime(),now=Date.now();
-  if(!app){
-    const exp=lt+(s===1?(now-lp)/1000:0);
-    if(Math.abs(ct-exp)>1.5)emitSt(s===1,ct);
-    else if(RS.playing&&s===1&&now-lastEmit>2500&&Math.abs(ct-expT())>2){lock(1500);P.seekTo(expT(),true)}
+  const s=P.getPlayerState(),ct=P.getCurrentTime(),now=Date.now(),ex=expT(),dbg=$('dbg');
+  // aviso "toca para unirte" si la sala reproduce y mi video no arranca
+  if(D.playing&&s!==1&&s!==3){if(!np)np=now;else if(now-np>2500)$('tap').style.display='flex'}
+  else{np=0;if(!D.playing||s===1)$('tap').style.display='none'}
+  // recién cargué un video: no cuenta nada hasta que empiece a reproducir
+  if(ld){
+    if(s===1||now-ldT>10000)ld=false;
+    lt=ct;lp=now;ps=s;dbg.textContent='⏳';
+    return;
+  }
+  // salto = cuánto cambió el tiempo entre dos revisiones, descontando lo que avanzó normalmente
+  const adv=(ps===1&&s===1)?(now-lp)/1000:0,jump=ct-lt-adv;
+  ps=s;
+  if(s!==1&&s!==2&&s!==3){
+    lt=ct;lp=now;dbg.textContent='…';
+    if(D.playing&&!busy()&&now-lastTry>2500){lastTry=now;cmd(()=>P.playVideo())}
+    return;
+  }
+  // moviste la barra (adelantar o retrasar): lo manda a toda la sala
+  if(!busy()&&now-lastEmit>800&&Math.abs(jump)>1){
+    emitSt(s===3?D.playing:s===1,ct);
+    dbg.textContent='↔';
+    return;
+  }
+  // cargando (traba): no es una acción tuya
+  if(s===3){lt=ct;lp=now;dbg.textContent='⏳';return}
+  // seguir a la sala
+  if(!busy()&&now-lastEmit>1500&&!pp){
+    if(D.playing&&s===2&&now-lastTry>2000){lastTry=now;cmd(()=>P.playVideo())}
+    else if(!D.playing&&s===1){cmd(()=>P.pauseVideo())}
+    else if(D.playing&&s===1&&Math.abs(ct-ex)>0.9&&now-lastFix>4000){lastFix=now;cmd(()=>P.seekTo(ex+0.3,true))}
+    else if(!D.playing&&s===2&&Math.abs(ct-D.t)>0.9&&now-lastFix>1500){lastFix=now;cmd(()=>P.seekTo(D.t,true))}
   }
   lt=ct;lp=now;
-},500);
+  const d=ct-ex;
+  dbg.textContent=!D.playing?'⏸':s===2?'🟡':(Math.abs(d)<0.9?'🟢 ':'🟠 ')+(d>=0?'+':'')+d.toFixed(1)+'s';
+},400);
 
 // ---------- Conexión ----------
 function conn(){
@@ -302,16 +348,16 @@ function conn(){
   S.on('q',d=>{Q=d.q;cur=d.cur;rl()});
   S.on('go',d=>{
     cur=d.cur;rl();
-    RS={playing:true,t:0,at:d.at||sn()};
+    D={playing:true,t:0,at:d.at||sn()};
     const x=Q[cur];if(x)load(x.id,0,true);
   });
   S.on('st',d=>{
-    RS=d;
+    D=d;
     if(!ready||cur<0)return;
-    lock(1500);
-    P.seekTo(expT(),true);
-    d.playing?P.playVideo():P.pauseVideo();
-    chkTap();
+    clearTimeout(pauseT);pp=false;
+    const ex=expT();
+    cmd(()=>{P.seekTo(ex,true);d.playing?P.playVideo():P.pauseVideo()});
+    lastFix=Date.now();lt=ex;lp=Date.now();np=0;
   });
   S.on('votes',l=>{V=l;rv()});
   S.on('sch',s=>{SCH=s;rsch()});
@@ -360,7 +406,7 @@ function create(){
 function enter(id,pass,re){
   S.emit('join',{id,pass},a=>{
     if(a.e){toast(a.e);if(re)loadRooms();return}
-    cr={id,pass};Q=a.q;cur=a.cur;OWN=a.own;PRIV=a.priv;SCH=a.sch;RS=a.st;show('room');
+    cr={id,pass};Q=a.q;cur=a.cur;OWN=a.own;PRIV=a.priv;SCH=a.sch;D=a.st;show('room');
     $('rn').textContent=a.name;$('rc').textContent=a.id;
     if(!re)$('chat').innerHTML='';
     rl();rsch();
@@ -368,9 +414,9 @@ function enter(id,pass,re){
   });
 }
 function back(){
-  S.emit('out');cr=null;ls=-1;
-  $('tap').style.display='none';
-  if(ready){lock(1000);P.stopVideo()}
+  S.emit('out');cr=null;ls=-1;ps=-1;np=0;ld=false;
+  $('tap').style.display='none';$('dbg').textContent='';
+  if(ready)cmd(()=>P.stopVideo());
   loadRooms();
 }
 
