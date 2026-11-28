@@ -171,6 +171,21 @@ function accent(c){const p=PAL[c]||PAL[0],st=document.documentElement.style;st.s
 accent(+localStorage.c||0);
 const meTxt=()=>(localStorage.e||'✏️')+' '+(localStorage.n||'');
 
+function getInviteRoom(){
+  const p=new URLSearchParams(location.search);
+  const v=(p.get('sala')||p.get('room')||'').trim().toUpperCase();
+  return /^[A-Z0-9]{4,12}$/.test(v)?v:'';
+}
+function clearInviteParam(){
+  if(!location.search)return;
+  try{
+    const u=new URL(location.href);
+    u.searchParams.delete('sala');
+    u.searchParams.delete('room');
+    history.replaceState({},'',u.pathname+(u.search||'')+u.hash);
+  }catch(e){}
+}
+
 function show(x){['auth','rooms','room'].forEach(i=>$(i).classList.toggle('on',i===x));inRoom=x==='room'}
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2800)}
 function tab(i){
@@ -183,7 +198,10 @@ $('pan').addEventListener('scroll',()=>{
   document.querySelectorAll('.tabs button').forEach((b,j)=>b.classList.toggle('on',j===i));
 });
 function share(){
-  const t='🎬 Únete a mi sala "'+$('rn').textContent+'" en Cine con amigos\n'+location.origin;
+  if(!cr)return;
+  const link=location.origin+'/?sala='+encodeURIComponent(cr);
+  const t='🎬 Únete a mi sala "'+$('rn').textContent+'" en Cine con amigos:\n'+link;
+  if(navigator.clipboard)navigator.clipboard.writeText(link).catch(()=>{});
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 }
 
@@ -321,7 +339,15 @@ function conn(){
     calib();
     S.emit('whoami',p=>{if(!p)return;localStorage.n=p.n;localStorage.e=p.e||'';localStorage.c=p.c||0;accent(p.c||0);$('me').textContent=meTxt()});
     $('me').textContent=meTxt();
-    cr&&inRoom?enter(cr,1):loadRooms();
+    const inv=getInviteRoom();
+    if(cr&&inRoom){
+      enter(cr,1);
+    }else if(inv){
+      clearInviteParam();
+      enter(inv,0,true);
+    }else{
+      loadRooms();
+    }
   });
   S.on('ppl',l=>{
     const el=$('pp');el.innerHTML='';
@@ -398,12 +424,16 @@ function create(){
     enter(a.id);
   });
 }
-function enter(id,re){
+function enter(id,re,fromInvite){
   if(!id)return;
   if(!S||!S.connected)return toast('Sin conexión');
   S.emit('join',{id,pass:''},a=>{
     if(!a)return toast('No se pudo entrar a la sala');
-    if(a.e){toast(a.e);if(re)loadRooms();return}
+    if(a.e){
+      toast(fromInvite?'Esa sala ya no existe o se cerró':a.e);
+      if(re||fromInvite)loadRooms();
+      return;
+    }
     cr=id;
     Q=Array.isArray(a.q)?a.q:[];
     cur=typeof a.cur==='number'?a.cur:-1;
