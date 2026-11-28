@@ -17,7 +17,6 @@ p{margin:0}
 input,button{font:inherit;border:0;outline:0}
 input{background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;width:100%;min-width:0}
 input:focus{border-color:var(--a1)}
-input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--a1);flex:none}
 button{border-radius:12px;padding:12px 16px;font-weight:600;color:#fff;background:var(--ac);cursor:pointer}
 button:active{transform:scale(.97)}
 button.g{background:var(--s2);color:var(--tx);border:1px solid var(--bd)}
@@ -81,14 +80,7 @@ button.sm{padding:4px 10px;font-size:13px;border-radius:8px;white-space:nowrap}
   <div class="card">
     <h3>✨ Crear sala</h3>
     <input id="rname" placeholder="Nombre de la sala">
-    <label class="lbl"><input type="checkbox" id="rpriv" checked> Privada (pide clave)</label>
-    <input id="rpass" placeholder="Clave de la sala">
     <button onclick="create()">Crear sala</button>
-  </div>
-  <div class="card">
-    <h3>🔑 Entrar con código</h3>
-    <div class="row"><input id="jid" placeholder="Código"><input id="jpass" placeholder="Clave (si es privada)"></div>
-    <button class="g" onclick="enter($('jid').value.trim().toUpperCase(),$('jpass').value)">Entrar</button>
   </div>
 </div>
 
@@ -116,7 +108,6 @@ button.sm{padding:4px 10px;font-size:13px;border-radius:8px;white-space:nowrap}
     <button class="g sm" onclick="S.emit('nowait')">✕</button>
   </div>
   <div class="acts2">
-    <button class="g sm" onclick="copyCode()">📋 <span id="rc"></span></button>
     <button class="g sm" onclick="share()">📲 Invitar</button>
     <button class="g sm" onclick="startWait()">🤝 Empezar juntos</button>
     <button class="g sm" onclick="openSch()">🗓 Función</button>
@@ -171,7 +162,7 @@ button.sm{padding:4px 10px;font-size:13px;border-radius:8px;white-space:nowrap}
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 const $=i=>document.getElementById(i);
-let S,Q=[],V=[],cur=-1,P,ready=false,want=null,cr=null,inRoom=false,OWN=false,PRIV=false,SCH=null,iReady=false;
+let S,Q=[],V=[],cur=-1,P,ready=false,want=null,cr=null,inRoom=false,OWN=false,SCH=null,iReady=false;
 const ID=/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
 const PAL=[['#8b5cf6','#ec4899'],['#3b82f6','#06b6d4'],['#10b981','#84cc16'],['#f97316','#eab308'],['#ef4444','#f97316'],['#ec4899','#f43f5e']];
 const EMO=['😀','😎','🤠','🥳','👻','🐱','🦊','🐼','🦁','🐸','🤖','👽'];
@@ -182,18 +173,17 @@ const meTxt=()=>(localStorage.e||'✏️')+' '+(localStorage.n||'');
 
 function show(x){['auth','rooms','room'].forEach(i=>$(i).classList.toggle('on',i===x));inRoom=x==='room'}
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2800)}
-function tab(i){$('pan').scrollTo({left:i*$('pan').clientWidth,behavior:'smooth'})}
+function tab(i){
+  document.querySelectorAll('.tabs button').forEach((b,j)=>b.classList.toggle('on',j===i));
+  $('pan').scrollTo({left:i*$('pan').clientWidth,behavior:'smooth'});
+}
 $('pan').addEventListener('scroll',()=>{
-  const i=Math.round($('pan').scrollLeft/$('pan').clientWidth);
+  const w=$('pan').clientWidth||1;
+  const i=Math.round($('pan').scrollLeft/w);
   document.querySelectorAll('.tabs button').forEach((b,j)=>b.classList.toggle('on',j===i));
 });
-function copyCode(){
-  const c=$('rc').textContent;
-  if(navigator.clipboard)navigator.clipboard.writeText(c).then(()=>toast('Código copiado: '+c)).catch(()=>toast('Código: '+c));
-  else toast('Código: '+c);
-}
 function share(){
-  const t='🎬 Únete a mi sala "'+$('rn').textContent+'" en Cine con amigos\nCódigo: '+$('rc').textContent+'\n'+location.origin+(PRIV?'\n(La clave te la paso por privado)':'');
+  const t='🎬 Únete a mi sala "'+$('rn').textContent+'" en Cine con amigos\n'+location.origin;
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 }
 
@@ -218,6 +208,7 @@ function openProf(){
   $('mdP').style.display='flex';
 }
 function saveProf(){
+  if(!S||!S.connected)return toast('Sin conexión');
   S.emit('prof',{n:$('pn').value,e:pe,c:pc},a=>{
     if(!a||a.e)return toast('Nombre no válido');
     localStorage.n=a.n;localStorage.e=a.e;localStorage.c=a.c;accent(a.c);
@@ -228,32 +219,35 @@ function saveProf(){
 // =====================================================
 //  SINCRONIZACIÓN: la sala manda (D) y cada celular obedece
 // =====================================================
-// D = estado de la sala: {playing, t (segundo en el momento "at"), at (hora del servidor, ms)}
 let D={playing:false,t:0,at:0},off=0,ls=-1,ps=-1,lt=0,lp=0,lastCmd=0,lastEmit=0,lastFix=0,lastTry=0,pp=false,pauseT,np=0,ld=false,ldT=0;
-const sn=()=>Date.now()+off;                                   // hora del servidor
-const expT=()=>D.playing?D.t+(sn()-D.at)/1000:D.t;             // segundo en el que debería ir el video
-const busy=()=>Date.now()-lastCmd<1500;                        // acabo de dar una orden al reproductor
+const sn=()=>Date.now()+off;
+const expT=()=>D.playing?D.t+Math.max(0,(sn()-D.at)/1000):D.t;
+const busy=()=>Date.now()-lastCmd<1500;
 function cmd(f){lastCmd=Date.now();try{f()}catch(e){}}
+function pState(){try{return P&&typeof P.getPlayerState==='function'?P.getPlayerState():-1}catch(e){return -1}}
+function pTime(){try{return P&&typeof P.getCurrentTime==='function'?+P.getCurrentTime()||0:0}catch(e){return 0}}
 function calib(){
   let best=1e9;
   for(let i=0;i<4;i++)setTimeout(()=>{
+    if(!S||!S.connected)return;
     const t0=Date.now();
-    S.emit('now',sv=>{const t1=Date.now(),rtt=t1-t0;if(rtt<best){best=rtt;off=sv-(t0+t1)/2}});
+    S.emit('now',sv=>{if(typeof sv!=='number')return;const t1=Date.now(),rtt=t1-t0;if(rtt<best){best=rtt;off=sv-(t0+t1)/2}});
   },i*400);
 }
 setInterval(()=>{if(S&&S.connected)calib()},60000);
 function emitSt(playing,t){
-  D={playing,t,at:sn()};lastEmit=Date.now();lt=t;lp=Date.now();
-  S.emit('st',{playing,t,at:D.at});
+  const safeT=Math.max(0,+t||0);
+  D={playing:!!playing,t:safeT,at:sn()};lastEmit=Date.now();lt=safeT;lp=Date.now();
+  if(S&&S.connected)S.emit('st',{playing:D.playing,t:D.t,at:D.at});
 }
-function load(id,t,pl){want={id,t,pl};if(ready)apply()}
+function load(id,t,pl){want={id,t:Math.max(0,+t||0),pl:!!pl};if(ready)apply()}
 function apply(){
+  if(!want)return;
   const w=want;
   cmd(()=>w.pl?P.loadVideoById(w.id,w.t):P.cueVideoById(w.id,w.t));
   lt=w.t;lp=Date.now();lastFix=Date.now();np=0;ld=true;ldT=Date.now();ps=-1;
 }
-// Botones propios: mueven a toda la sala
-function curT(){return ready?P.getCurrentTime():expT()}
+function curT(){return ready?pTime():expT()}
 function seekBy(d){
   if(!ready||cur<0)return;
   const t=Math.max(0,curT()+d);
@@ -266,37 +260,34 @@ function toggle(){
   if(D.playing){emitSt(false,t);cmd(()=>P.pauseVideo())}
   else{emitSt(true,t);cmd(()=>P.playVideo())}
 }
-function prevV(){if(cur>0)S.emit('play',cur-1)}
-function nextV(){if(cur>=0&&cur<Q.length-1)S.emit('play',cur+1)}
-// Eventos del reproductor: solo detectan pausa, play y fin hechos por la persona
+function prevV(){if(cur>0&&S)S.emit('play',cur-1)}
+function nextV(){if(cur>=0&&cur<Q.length-1&&S)S.emit('play',cur+1)}
 function sc(e){
-  const s=e.data;
-  if(s===1&&cur>=0&&Q[cur]&&!Q[cur].t){const t=P.getVideoData().title;if(t)S.emit('ti',{i:cur,t})}
+  const s=e&&e.data;
+  if(s===1&&cur>=0&&Q[cur]&&!Q[cur].t){
+    try{const t=P.getVideoData&&P.getVideoData().title;if(t&&S)S.emit('ti',{i:cur,t})}catch(err){}
+  }
   if(s===1){$('tap').style.display='none';clearTimeout(pauseT);pp=false}
   if(!busy()&&!ld){
-    if(s===1&&ls!==1&&!D.playing)emitSt(true,P.getCurrentTime());           // la persona dio play
-    else if(s===2&&ls===1&&D.playing){                                       // la persona pausó
+    if(s===1&&ls!==1&&!D.playing)emitSt(true,pTime());
+    else if(s===2&&ls===1&&D.playing){
       pp=true;clearTimeout(pauseT);
-      pauseT=setTimeout(()=>{pp=false;if(P.getPlayerState()===2&&!busy()&&D.playing)emitSt(false,P.getCurrentTime())},350);
+      pauseT=setTimeout(()=>{pp=false;if(pState()===2&&!busy()&&D.playing)emitSt(false,pTime())},350);
     }
   }
-  if(s===0&&!busy())S.emit('next',cur);
+  if(s===0&&!busy()&&S)S.emit('next',cur);
   ls=s;
 }
-// Cada 0.4 s: detecta si moviste la barra y obliga a tu video a seguir a la sala
 setInterval(()=>{
   if(!ready||!inRoom||cur<0)return;
-  const s=P.getPlayerState(),ct=P.getCurrentTime(),now=Date.now(),ex=expT(),dbg=$('dbg');
-  // aviso "toca para unirte" si la sala reproduce y mi video no arranca
+  const s=pState(),ct=pTime(),now=Date.now(),ex=expT(),dbg=$('dbg');
   if(D.playing&&s!==1&&s!==3){if(!np)np=now;else if(now-np>2500)$('tap').style.display='flex'}
   else{np=0;if(!D.playing||s===1)$('tap').style.display='none'}
-  // recién cargué un video: no cuenta nada hasta que empiece a reproducir
   if(ld){
     if(s===1||now-ldT>10000)ld=false;
     lt=ct;lp=now;ps=s;dbg.textContent='⏳';
     return;
   }
-  // salto = cuánto cambió el tiempo entre dos revisiones, descontando lo que avanzó normalmente
   const adv=(ps===1&&s===1)?(now-lp)/1000:0,jump=ct-lt-adv;
   ps=s;
   if(s!==1&&s!==2&&s!==3){
@@ -304,15 +295,12 @@ setInterval(()=>{
     if(D.playing&&!busy()&&now-lastTry>2500){lastTry=now;cmd(()=>P.playVideo())}
     return;
   }
-  // moviste la barra (adelantar o retrasar): lo manda a toda la sala
   if(!busy()&&now-lastEmit>800&&Math.abs(jump)>1){
     emitSt(s===3?D.playing:s===1,ct);
     dbg.textContent='↔';
     return;
   }
-  // cargando (traba): no es una acción tuya
   if(s===3){lt=ct;lp=now;dbg.textContent='⏳';return}
-  // seguir a la sala
   if(!busy()&&now-lastEmit>1500&&!pp){
     if(D.playing&&s===2&&now-lastTry>2000){lastTry=now;cmd(()=>P.playVideo())}
     else if(!D.playing&&s===1){cmd(()=>P.pauseVideo())}
@@ -328,42 +316,44 @@ setInterval(()=>{
 function conn(){
   if(S)S.disconnect();
   S=io({auth:{t:localStorage.t}});
-  S.on('connect_error',e=>{if(e.message==='auth'){S.disconnect();localStorage.removeItem('t');guest()}});
+  S.on('connect_error',e=>{if(e&&e.message==='auth'){S.disconnect();localStorage.removeItem('t');guest()}});
   S.on('connect',()=>{
     calib();
-    S.emit('whoami',p=>{localStorage.n=p.n;localStorage.e=p.e||'';localStorage.c=p.c||0;accent(p.c||0);$('me').textContent=meTxt()});
+    S.emit('whoami',p=>{if(!p)return;localStorage.n=p.n;localStorage.e=p.e||'';localStorage.c=p.c||0;accent(p.c||0);$('me').textContent=meTxt()});
     $('me').textContent=meTxt();
-    cr&&inRoom?enter(cr.id,cr.pass,1):loadRooms();
+    cr&&inRoom?enter(cr,1):loadRooms();
   });
   S.on('ppl',l=>{
     const el=$('pp');el.innerHTML='';
-    l.forEach(x=>{
+    (l||[]).forEach(x=>{
       const d=document.createElement('div');d.className='p';
-      const a=document.createElement('i');a.textContent=x.e||x.n[0].toUpperCase();a.style.background=grad(x.c);
+      const a=document.createElement('i');a.textContent=(x.e||(x.n&&x.n[0])||'?').toUpperCase();a.style.background=grad(x.c);
       const n=document.createElement('span');n.textContent=x.n+(x.o?' ♛':'');
       d.append(a,n);el.appendChild(d);
     });
   });
   S.on('chat',addChat);
-  S.on('q',d=>{Q=d.q;cur=d.cur;rl()});
+  S.on('q',d=>{if(!d)return;Q=Array.isArray(d.q)?d.q:[];cur=typeof d.cur==='number'?d.cur:-1;rl()});
   S.on('go',d=>{
+    if(!d)return;
     cur=d.cur;rl();
     D={playing:true,t:0,at:d.at||sn()};
     const x=Q[cur];if(x)load(x.id,0,true);
   });
   S.on('st',d=>{
-    D=d;
+    if(!d)return;
+    D={playing:!!d.playing,t:Math.max(0,+d.t||0),at:+d.at||sn()};
     if(!ready||cur<0)return;
     clearTimeout(pauseT);pp=false;
     const ex=expT();
-    cmd(()=>{P.seekTo(ex,true);d.playing?P.playVideo():P.pauseVideo()});
+    cmd(()=>{P.seekTo(ex,true);D.playing?P.playVideo():P.pauseVideo()});
     lastFix=Date.now();lt=ex;lp=Date.now();np=0;
   });
-  S.on('votes',l=>{V=l;rv()});
-  S.on('sch',s=>{SCH=s;rsch()});
+  S.on('votes',l=>{V=Array.isArray(l)?l:[];rv()});
+  S.on('sch',s=>{SCH=s||null;rsch()});
   S.on('rdy',d=>{
     const b=$('rdy');
-    if(!d.on){b.style.display='none';iReady=false;$('rdyb').style.display='block';return}
+    if(!d||!d.on){b.style.display='none';iReady=false;$('rdyb').style.display='block';return}
     b.style.display='flex';
     $('rdyx').textContent='🤝 Esperando a todos: '+d.n+'/'+d.total;
     $('rdyb').style.display=iReady?'none':'block';
@@ -378,43 +368,57 @@ function conn(){
 // ---------- Mis Salas ----------
 function loadRooms(){
   show('rooms');
+  if(!S||!S.connected)return;
   S.emit('my',l=>{
     const el=$('rl');el.innerHTML='';
-    if(!l.length)el.innerHTML='<div class="empty">Aún no tienes salas.<br>Crea una abajo 👇</div>';
-    l.forEach(r=>{
+    if(!l||!l.length)el.innerHTML='<div class="empty">Aún no tienes salas.<br>Crea una abajo 👇</div>';
+    (l||[]).forEach(r=>{
       const d=document.createElement('div');d.className='it';
-      const ic=document.createElement('div');ic.className='ico';ic.textContent=r.priv?'🔒':'🎬';
+      const ic=document.createElement('div');ic.className='ico';ic.textContent='🎬';
       const inf=document.createElement('div');inf.style.cssText='flex:1;min-width:0';
       const b=document.createElement('div');b.className='t';b.textContent=r.name;
       const sm=document.createElement('small');sm.className='mu';
-      sm.textContent='Código '+r.id+' · '+r.n+' conectados'+(r.sch?' · 🗓 '+new Date(r.sch).toLocaleString('es',{weekday:'short',hour:'numeric',minute:'2-digit'}):'');
+      sm.textContent=r.n+' conectados'+(r.sch?' · 🗓 '+new Date(r.sch).toLocaleString('es',{weekday:'short',hour:'numeric',minute:'2-digit'}):'');
       inf.append(b,sm);d.append(ic,inf);
       if(r.own){
         const k=document.createElement('button');k.className='g sm';k.textContent='🗑';
         k.onclick=e=>{e.stopPropagation();if(confirm('¿Eliminar la sala "'+r.name+'"?')){S.emit('del',r.id);setTimeout(loadRooms,300)}};
         d.appendChild(k);
       }
-      d.onclick=()=>enter(r.id,'');
+      d.onclick=()=>enter(r.id);
       el.appendChild(d);
     });
   });
 }
 function create(){
-  const priv=$('rpriv').checked,pass=$('rpass').value;
-  S.emit('create',{name:$('rname').value.trim(),priv,pass},a=>{if(a.e)return toast(a.e);enter(a.id,pass)});
+  if(!S||!S.connected)return toast('Sin conexión');
+  S.emit('create',{name:$('rname').value.trim(),priv:false,pass:''},a=>{
+    if(!a)return toast('Error al crear sala');
+    if(a.e)return toast(a.e);
+    enter(a.id);
+  });
 }
-function enter(id,pass,re){
-  S.emit('join',{id,pass},a=>{
+function enter(id,re){
+  if(!id)return;
+  if(!S||!S.connected)return toast('Sin conexión');
+  S.emit('join',{id,pass:''},a=>{
+    if(!a)return toast('No se pudo entrar a la sala');
     if(a.e){toast(a.e);if(re)loadRooms();return}
-    cr={id,pass};Q=a.q;cur=a.cur;OWN=a.own;PRIV=a.priv;SCH=a.sch;D=a.st;show('room');
-    $('rn').textContent=a.name;$('rc').textContent=a.id;
+    cr=id;
+    Q=Array.isArray(a.q)?a.q:[];
+    cur=typeof a.cur==='number'?a.cur:-1;
+    OWN=!!a.own;SCH=a.sch||null;
+    D=a.st?{playing:!!a.st.playing,t:Math.max(0,+a.st.t||0),at:+a.st.at||sn()}:{playing:false,t:0,at:sn()};
+    show('room');
+    $('rn').textContent=a.name;
     if(!re)$('chat').innerHTML='';
     rl();rsch();
-    if(!re&&cur>=0&&Q[cur])load(Q[cur].id,a.st.playing?expT():a.st.t,a.st.playing);
+    if(!re&&cur>=0&&Q[cur])load(Q[cur].id,D.playing?expT():D.t,D.playing);
   });
 }
 function back(){
-  S.emit('out');cr=null;ls=-1;ps=-1;np=0;ld=false;
+  if(S)S.emit('out');
+  cr=null;ls=-1;ps=-1;np=0;ld=false;
   $('tap').style.display='none';$('dbg').textContent='';
   if(ready)cmd(()=>P.stopVideo());
   loadRooms();
@@ -422,8 +426,12 @@ function back(){
 
 // ---------- Reproductor ----------
 window.onYouTubeIframeAPIReady=()=>{
-  P=new YT.Player('pl',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0},
-    events:{onReady:()=>{ready=true;if(want)apply()},onStateChange:sc}});
+  P=new YT.Player('pl',{
+    width:'100%',
+    height:'100%',
+    playerVars:{playsinline:1,rel:0,origin:location.origin},
+    events:{onReady:()=>{ready=true;if(want)apply()},onStateChange:sc}
+  });
 };
 
 // ---------- Tarjetas ----------
@@ -465,7 +473,7 @@ async function imp(list){
     const j=await r.json();
     if(j.e)return toast(j.e);
     if(!j.nokey){
-      if(!j.items.length)return toast('La lista está vacía');
+      if(!j.items||!j.items.length)return toast('La lista está vacía');
       S.emit('add',j.items);
       return toast(j.items.length+' videos añadidos');
     }
@@ -477,9 +485,12 @@ function impViejo(list){
   new YT.Player(d,{width:'10',height:'10',playerVars:{listType:'playlist',list},events:{onReady:e=>{
     let n=0;
     const iv=setInterval(()=>{
-      const a=e.target.getPlaylist();
+      let a=null;
+      try{a=e.target.getPlaylist()}catch(err){}
       if((a&&a.length)||++n>20){
-        clearInterval(iv);e.target.destroy();
+        clearInterval(iv);
+        try{e.target.destroy()}catch(err){}
+        d.remove();
         if(a&&a.length){S.emit('add',a.map(id=>({id,t:''})));toast(a.length+' videos añadidos (máximo 200 sin clave de YouTube)')}
         else toast('No pude leer la lista (¿es privada?)');
       }
@@ -515,8 +526,8 @@ async function srch(q){
     const j=await r.json();
     if(j.e){$('sres').textContent=j.e;return}
     if(j.nokey){$('sres').textContent='Falta poner YOUTUBE_API_KEY en Render para buscar.';return}
-    $('sres').textContent=j.items.length?'':'Sin resultados';
-    j.items.forEach(x=>$('cres').appendChild(mk(x,x.ch,[
+    $('sres').textContent=(j.items&&j.items.length)?'':'Sin resultados';
+    (j.items||[]).forEach(x=>$('cres').appendChild(mk(x,x.ch,[
       ['＋',()=>{S.emit('add',[{id:x.id,t:x.t}]);toast('Añadido a la lista')}],
       ['🗳',()=>{S.emit('prop',{id:x.id,t:x.t});toast('Propuesto a votación')}]
     ],()=>S.emit('add',[{id:x.id,t:x.t}],1))));
@@ -526,6 +537,7 @@ $('sq').onkeydown=e=>{if(e.key==='Enter')srch($('sq').value)};
 
 // ---------- Empezar juntos ----------
 function startWait(){
+  if(!S||!S.connected)return toast('Sin conexión');
   iReady=true;
   S.emit('wait',a=>{if(a&&a.e){iReady=false;toast(a.e)}});
 }
@@ -533,18 +545,20 @@ function startWait(){
 // ---------- Programar función ----------
 function openSch(){
   if(!OWN)return toast('Solo el dueño de la sala puede programar');
-  $('stt').value=SCH?SCH.t:'';
+  $('stt').value=SCH&&SCH.t?SCH.t:'';
   $('mdS').style.display='flex';
 }
 function saveSch(){
   const v=$('sdt').value;
   if(!v)return toast('Elige día y hora');
-  S.emit('sched',{ts:new Date(v).getTime(),t:$('stt').value});
+  const ts=new Date(v).getTime();
+  if(!Number.isFinite(ts))return toast('Fecha no válida');
+  S.emit('sched',{ts,t:$('stt').value});
   $('mdS').style.display='none';
 }
 function clearSch(){S.emit('sched',null);$('mdS').style.display='none'}
 function fmt(ms){
-  const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
+  const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);
   return d?d+' d '+h+' h '+m+' min':h?h+' h '+m+' min '+(s%60)+' s':m+' min '+(s%60)+' s';
 }
 function rsch(){
@@ -559,11 +573,12 @@ setInterval(()=>{if(SCH&&inRoom)rsch()},1000);
 
 // ---------- Chat ----------
 function addChat(d){
+  if(!d)return;
   const e=document.createElement('div');
   e.className='m'+(d.n===localStorage.n?' me':'');
   const b=document.createElement('b');b.textContent=(d.e?d.e+' ':'')+d.n;
-  e.append(b,document.createTextNode(d.m));
-  const m=d.m.match(ID);
+  e.append(b,document.createTextNode(d.m||''));
+  const m=String(d.m||'').match(ID);
   if(m){
     const a=document.createElement('div');a.className='acts';
     [['▶ Reproducir',1],['＋ Añadir',0]].forEach(([t,p])=>{
@@ -574,7 +589,7 @@ function addChat(d){
   }
   const c=$('chat');c.appendChild(e);c.scrollTop=c.scrollHeight;
 }
-function send(){const v=$('cm').value.trim();if(v){S.emit('chat',v);$('cm').value=''}}
+function send(){const v=$('cm').value.trim();if(v&&S&&S.connected){S.emit('chat',v);$('cm').value=''}}
 $('cm').onkeydown=e=>{if(e.key==='Enter')send()};
 $('lk').onkeydown=e=>{if(e.key==='Enter')addLink()};
 $('vk').onkeydown=e=>{if(e.key==='Enter')propose()};
