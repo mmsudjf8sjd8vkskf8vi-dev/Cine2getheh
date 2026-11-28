@@ -98,6 +98,7 @@ button.sm{padding:4px 10px;font-size:13px;border-radius:8px;white-space:nowrap}
     </div>
   </div>
   <div id="vid"><div id="pl"></div></div>
+  <div id="tap" class="ban" style="border-color:#f97316">👆 Toca ▶ en el video para unirte</div>
   <div id="sch" class="ban"><span id="schx" style="flex:1"></span></div>
   <div id="rdy" class="ban">
     <span id="rdyx" style="flex:1"></span>
@@ -161,6 +162,7 @@ button.sm{padding:4px 10px;font-size:13px;border-radius:8px;white-space:nowrap}
 <script>
 const $=i=>document.getElementById(i);
 let S,Q=[],V=[],cur=-1,P,ready=false,app=false,want=null,cr=null,inRoom=false,OWN=false,PRIV=false,SCH=null,iReady=false;
+let RS={playing:false,t:0,at:0},off=0,ls=-1,lt=0,lp=0,lastEmit=0,appT,tapT;
 const ID=/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
 const PAL=[['#8b5cf6','#ec4899'],['#3b82f6','#06b6d4'],['#10b981','#84cc16'],['#f97316','#eab308'],['#ef4444','#f97316'],['#ec4899','#f43f5e']];
 const EMO=['😀','😎','🤠','🥳','👻','🐱','🦊','🐼','🦁','🐸','🤖','👽'];
@@ -214,12 +216,75 @@ function saveProf(){
   });
 }
 
+// ---------- Sincronización ----------
+const sn=()=>Date.now()+off;
+const expT=()=>RS.playing?RS.t+(sn()-RS.at)/1000:RS.t;
+function calib(){
+  let best=1e9;
+  for(let i=0;i<4;i++)setTimeout(()=>{
+    const t0=Date.now();
+    S.emit('now',sv=>{const t1=Date.now(),rtt=t1-t0;if(rtt<best){best=rtt;off=sv-(t0+t1)/2}});
+  },i*400);
+}
+function lock(ms){
+  app=true;clearTimeout(appT);
+  appT=setTimeout(()=>{app=false;lp=Date.now();lt=ready?P.getCurrentTime():0},ms);
+}
+function emitSt(playing,t){
+  RS={playing,t,at:sn()};lastEmit=Date.now();lt=t;lp=Date.now();
+  S.emit('st',{playing,t});
+}
+function chkTap(){
+  clearTimeout(tapT);
+  tapT=setTimeout(()=>{
+    const s=ready?P.getPlayerState():-1;
+    $('tap').style.display=(inRoom&&RS.playing&&s!==1&&s!==3)?'flex':'none';
+  },2500);
+}
+function load(id,t,pl){want={id,t,pl};if(ready)apply()}
+function apply(){
+  const w=want;lock(1800);
+  w.pl?P.loadVideoById(w.id,w.t):P.cueVideoById(w.id,w.t);
+  lt=w.t;lp=Date.now();
+  if(w.pl)chkTap();
+}
+function sc(e){
+  const s=e.data;
+  if(s===1&&cur>=0&&Q[cur]&&!Q[cur].t){const t=P.getVideoData().title;if(t)S.emit('ti',{i:cur,t})}
+  if(s===1)$('tap').style.display='none';
+  if(!app){
+    const ct=P.getCurrentTime();
+    if(s===1){
+      if(RS.playing){
+        // La sala ya estaba reproduciendo: me alineo en vez de mandar a todos a mi tiempo
+        if(Math.abs(ct-expT())>2){lock(1500);P.seekTo(expT(),true)}
+      }else emitSt(true,ct);
+    }else if(s===2&&ls===1&&RS.playing)emitSt(false,ct);
+    else if(s===0)S.emit('next',cur);
+  }
+  ls=s;
+}
+// Cada medio segundo: detecta adelantos/retrocesos míos y corrige mi desfase
+setInterval(()=>{
+  if(!ready||!inRoom||cur<0)return;
+  const s=P.getPlayerState();
+  if(s!==1&&s!==2)return;
+  const ct=P.getCurrentTime(),now=Date.now();
+  if(!app){
+    const exp=lt+(s===1?(now-lp)/1000:0);
+    if(Math.abs(ct-exp)>1.5)emitSt(s===1,ct);
+    else if(RS.playing&&s===1&&now-lastEmit>2500&&Math.abs(ct-expT())>2){lock(1500);P.seekTo(expT(),true)}
+  }
+  lt=ct;lp=now;
+},500);
+
 // ---------- Conexión ----------
 function conn(){
   if(S)S.disconnect();
   S=io({auth:{t:localStorage.t}});
   S.on('connect_error',e=>{if(e.message==='auth'){S.disconnect();localStorage.removeItem('t');guest()}});
   S.on('connect',()=>{
+    calib();
     S.emit('whoami',p=>{localStorage.n=p.n;localStorage.e=p.e||'';localStorage.c=p.c||0;accent(p.c||0);$('me').textContent=meTxt()});
     $('me').textContent=meTxt();
     cr&&inRoom?enter(cr.id,cr.pass,1):loadRooms();
@@ -235,11 +300,18 @@ function conn(){
   });
   S.on('chat',addChat);
   S.on('q',d=>{Q=d.q;cur=d.cur;rl()});
-  S.on('go',d=>{cur=d.cur;rl();const x=Q[cur];if(x)load(x.id,0,true)});
+  S.on('go',d=>{
+    cur=d.cur;rl();
+    RS={playing:true,t:0,at:d.at||sn()};
+    const x=Q[cur];if(x)load(x.id,0,true);
+  });
   S.on('st',d=>{
-    if(!ready)return;app=true;
-    P.seekTo(d.t,true);d.playing?P.playVideo():P.pauseVideo();
-    setTimeout(()=>app=false,1500);
+    RS=d;
+    if(!ready||cur<0)return;
+    lock(1500);
+    P.seekTo(expT(),true);
+    d.playing?P.playVideo():P.pauseVideo();
+    chkTap();
   });
   S.on('votes',l=>{V=l;rv()});
   S.on('sch',s=>{SCH=s;rsch()});
@@ -288,29 +360,25 @@ function create(){
 function enter(id,pass,re){
   S.emit('join',{id,pass},a=>{
     if(a.e){toast(a.e);if(re)loadRooms();return}
-    cr={id,pass};Q=a.q;cur=a.cur;OWN=a.own;PRIV=a.priv;SCH=a.sch;show('room');
+    cr={id,pass};Q=a.q;cur=a.cur;OWN=a.own;PRIV=a.priv;SCH=a.sch;RS=a.st;show('room');
     $('rn').textContent=a.name;$('rc').textContent=a.id;
     if(!re)$('chat').innerHTML='';
     rl();rsch();
-    if(!re&&cur>=0&&Q[cur])load(Q[cur].id,a.st.t,a.st.playing);
+    if(!re&&cur>=0&&Q[cur])load(Q[cur].id,a.st.playing?expT():a.st.t,a.st.playing);
   });
 }
-function back(){S.emit('out');cr=null;if(ready){app=true;P.stopVideo();setTimeout(()=>app=false,1000)}loadRooms()}
+function back(){
+  S.emit('out');cr=null;ls=-1;
+  $('tap').style.display='none';
+  if(ready){lock(1000);P.stopVideo()}
+  loadRooms();
+}
 
 // ---------- Reproductor ----------
 window.onYouTubeIframeAPIReady=()=>{
   P=new YT.Player('pl',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0},
     events:{onReady:()=>{ready=true;if(want)apply()},onStateChange:sc}});
 };
-function load(id,t,pl){want={id,t,pl};if(ready)apply()}
-function apply(){const w=want;app=true;w.pl?P.loadVideoById(w.id,w.t):P.cueVideoById(w.id,w.t);setTimeout(()=>app=false,1500)}
-function sc(e){
-  const s=e.data;
-  if(s===1&&cur>=0&&Q[cur]&&!Q[cur].t){const t=P.getVideoData().title;if(t)S.emit('ti',{i:cur,t})}
-  if(app)return;
-  if(s===1||s===2)S.emit('st',{playing:s===1,t:P.getCurrentTime()});
-  else if(s===0)S.emit('next',cur);
-}
 
 // ---------- Tarjetas ----------
 function mk(x,sub,btns,onclick){
