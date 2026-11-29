@@ -406,8 +406,10 @@ body.led-on .ctl button.g{
     <button class="g sm" onclick="share()">📲 Invitar</button>
     <button class="g sm" onclick="startWait()">🤝 Empezar juntos</button>
     <button class="g sm" onclick="openSch()">🗓 Función</button>
+    <button class="g sm" onclick="$('mp4f').click()">📁 MP4 local</button>
+    <input id="mp4f" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.m4v,.mov" style="display:none" onchange="openLocalMp4(this)">
   </div>
-  <div class="row"><input id="lk" placeholder="Pega un enlace de YouTube o un video .mp4"><button onclick="addLink()">Añadir</button></div>
+  <div class="row"><input id="lk" placeholder="Pega enlace de YouTube o directo .mp4"><button onclick="addLink()">Añadir</button></div>
   <div class="tabs">
     <button class="on" onclick="tab(0)"><i>👥</i>Gente</button>
     <button onclick="tab(1)"><i>💬</i>Chat</button>
@@ -458,7 +460,7 @@ body.led-on .ctl button.g{
 <script>
 const $=i=>document.getElementById(i);
 let S,Q=[],V=[],cur=-1,ready=true,want=null,cr=null,inRoom=false,OWN=false,SCH=null,iReady=false;
-let YP=null,yReady=false,kind='yt',mp4cors=true,mpend=null,mpUrl='',lastV=-9;
+let YP=null,yReady=false,kind='yt',mp4cors=true,mpend=null,mpUrl='',lastV=-9,localBlobUrl='';
 const ID=/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
 const MP4=/https?:\/\/[^\s]+?\.(?:mp4|webm|m4v|mov)(?:\?[^\s]*)?/i;
 const PAL=[['#a78bfa','#818cf8'],['#c084fc','#f472b6'],['#38bdf8','#818cf8'],['#fb923c','#f59e0b'],['#f87171','#fb923c'],['#f472b6','#c084fc']];
@@ -472,6 +474,7 @@ function accent(c){
 }
 accent(+localStorage.c||0);
 const meTxt=()=>(localStorage.e||'✏️')+' '+(localStorage.n||'');
+const pState=()=>P.getPlayerState();
 function syncLed(){
   const active=inRoom&&(D.playing||(ready&&pState()===1));
   document.body.classList.toggle('led-on',!!active);
@@ -542,7 +545,6 @@ function saveProf(){
 
 // =====================================================
 //  REPRODUCTOR UNIFICADO: YouTube o video directo (.mp4)
-//  P ofrece las mismas funciones para los dos
 // =====================================================
 const VE=$('mv');
 const yok=()=>!!(YP&&yReady);
@@ -587,8 +589,18 @@ function playMp4(u,t,pl){
   kind='mp4';
   if(yok()){try{YP.stopVideo()}catch(e){}}
   vis();
-  mp4cors=true;mpUrl=u;mpend={t,pl};
-  setSrc(u,true);
+  mp4cors=!u.startsWith('blob:');mpUrl=u;mpend={t,pl};
+  setSrc(u,mp4cors);
+}
+function openLocalMp4(inp){
+  const f=inp&&inp.files&&inp.files[0];
+  if(!f)return;
+  if(localBlobUrl){try{URL.revokeObjectURL(localBlobUrl)}catch(e){}}
+  localBlobUrl=URL.createObjectURL(f);
+  D={playing:true,t:0,at:sn()};
+  load({u:localBlobUrl,t:f.name.replace(/\.[^.]+$/,'')},0,true);
+  toast('Reproduciendo MP4 local (solo en este teléfono)');
+  inp.value='';
 }
 ['play','playing','pause','waiting','seeking','seeked','ended','canplay','loadedmetadata','emptied'].forEach(ev=>VE.addEventListener(ev,()=>{
   if(kind!=='mp4')return;
@@ -603,13 +615,12 @@ function playMp4(u,t,pl){
 VE.addEventListener('error',()=>{
   if(kind!=='mp4'||!VE.getAttribute('src'))return;
   if(VE.crossOrigin&&mp4cors){
-    // El sitio no permite leer los colores: lo reproducimos igual, sin esa función
     mp4cors=false;
     toast('Ese sitio no permite leer los colores: se usa RGB');
     setSrc(mpUrl,false);
     return;
   }
-  toast('No pude reproducir ese video');
+  toast('No pude reproducir ese video MP4');
 });
 
 // =====================================================
@@ -626,7 +637,6 @@ function setRate(r){
   curRate=target;
   try{P.setPlaybackRate(target)}catch(e){}
 }
-function pState(){try{return P.getPlayerState()}catch(e){return -1}}
 function pTime(){try{return +P.getCurrentTime()||0}catch(e){return 0}}
 function calib(){
   let best=1e9;
@@ -641,7 +651,7 @@ function emitSt(playing,t){
   const safeT=Math.max(0,+t||0);
   D={playing:!!playing,t:safeT,at:sn()};lastEmit=Date.now();lt=safeT;lp=Date.now();
   setRate(1);syncLed();
-  if(S&&S.connected)S.emit('st',{playing:D.playing,t:D.t,at:D.at});
+  if(S&&S.connected&&!(kind==='mp4'&&mpUrl.startsWith('blob:')))S.emit('st',{playing:D.playing,t:D.t,at:D.at});
 }
 function load(it,t,pl){want={it,t:Math.max(0,+t||0),pl:!!pl};apply()}
 function apply(){
@@ -651,20 +661,20 @@ function apply(){
   lt=w.t;lp=Date.now();lastFix=Date.now()+1500;np=0;ld=true;ldT=Date.now();ps=-1;lastV=-9;
   if(it.u)cmd(()=>playMp4(it.u,w.t,w.pl),3000);
   else{
-    if(!yok())return; // se aplica cuando YouTube esté listo
+    if(!yok())return;
     cmd(()=>playYT(it.id,w.t,w.pl),2500);
   }
   syncLed();
 }
 function curT(){return pTime()}
 function seekBy(d){
-  if(cur<0)return;
+  if(cur<0&&kind!=='mp4')return;
   const t=Math.max(0,curT()+d);
   emitSt(D.playing,t);
   cmd(()=>P.seekTo(t),1800);
 }
 function toggle(){
-  if(cur<0)return;
+  if(cur<0&&kind!=='mp4')return;
   const t=curT();
   if(D.playing){emitSt(false,t);cmd(()=>P.pauseVideo(),1600)}
   else{emitSt(true,t);cmd(()=>P.playVideo(),1600)}
@@ -688,7 +698,7 @@ function sc(e){
   ls=s;syncLed();
 }
 setInterval(()=>{
-  if(!inRoom||cur<0){syncLed();return}
+  if(!inRoom||(cur<0&&kind!=='mp4')){syncLed();return}
   const s=pState(),ct=pTime(),now=Date.now(),ex=expT(),dbg=$('dbg');
   syncLed();
   if(D.playing&&s!==1&&s!==3){if(!np)np=now;else if(now-np>2500)$('tap').style.display='flex'}
@@ -742,12 +752,10 @@ setInterval(()=>{
 
 // =====================================================
 //  LUCES AMBIENTALES (tipo Ambilight)
-//  💡 colores del video (en videos .mp4: cuadro por cuadro, real)
-//  🌈 RGB arcoíris  ·  ⚫ apagado
 // =====================================================
 const AM=['video','rgb','off'],AI={video:'💡',rgb:'🌈',off:'⚫'},AN={video:'💡 Colores del video',rgb:'🌈 RGB arcoíris',off:'⚫ Luces apagadas'};
 let amb=AM.includes(localStorage.amb)?localStorage.amb:'video',aCur=null,aTgt=null;
-const AC={}; // YouTube: id -> undefined | null (cargando) | false (no se pudo) | [3 cuadros]
+const AC={};
 $('ambb').textContent=AI[amb];
 function ambNext(){
   amb=AM[(AM.indexOf(amb)+1)%AM.length];
@@ -760,7 +768,6 @@ function hsl2rgb(h,s,l){
   const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return (l-a*Math.max(-1,Math.min(k-3,9-k,1)))*255};
   return [f(0),f(8),f(4)];
 }
-// Avívalo como en una TV: más saturación y brillo medio
 function boost(c){
   const r=c[0]/255,g=c[1]/255,b=c[2]/255;
   const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l0=(mx+mn)/2;
@@ -771,11 +778,10 @@ function boost(c){
     h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;
     h/=6;
   }
-  s=Math.min(1,s*1.5+.15);
-  const l=Math.min(.6,Math.max(.38,l0*1.1+.1));
+  s=Math.min(1,s*1.25+.08);
+  const l=Math.min(.52,Math.max(.3,l0*0.95+.05));
   return hsl2rgb(h,s,l);
 }
-// Colores de los 4 lados de una imagen ya dibujada en un canvas (ignora barras negras)
 function sampleData(d,W,H){
   const lum=k=>d[k]*.3+d[k+1]*.59+d[k+2]*.11;
   const rowL=y=>{let s=0;for(let i=0;i<W;i++)s+=lum((y*W+i)*4);return s/W};
@@ -794,7 +800,7 @@ function sampleData(d,W,H){
   };
   const q=Math.max(1,Math.round((y1-y0+1)*.3));
   const cw=Math.max(2,Math.round(W*.25));
-  const all=reg(0,W-1,y0,y1)||[40,40,90];
+  const all=reg(0,W-1,y0,y1)||[90,70,150];
   return{
     a:reg(0,W-1,y0,y0+q-1)||all,
     b:reg(0,cw-1,y0,y1)||all,
@@ -809,7 +815,6 @@ function sample(im){
   x.drawImage(im,0,0,W,H);
   return sampleData(x.getImageData(0,0,W,H).data,W,H);
 }
-// YouTube: imágenes clave del video (25%, 50% y 75%)
 function loadAmb(id){
   if(AC[id]!==undefined)return;
   AC[id]=null;
@@ -827,7 +832,6 @@ function loadAmb(id){
     im.src='https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/'+nm+'.jpg';
   });
 }
-// Video directo: colores reales del cuadro que se está viendo
 const SCV=document.createElement('canvas');SCV.width=32;SCV.height=18;
 const SXV=SCV.getContext('2d',{willReadFrequently:true});
 let lastS=0,lastC=null;
@@ -848,17 +852,17 @@ function vidColors(){
 }
 function rgbTarget(){
   const t=Date.now()/1000;
-  return [0,.25,.5,.75].map(o=>hsl2rgb(((t*0.07+o)%1+1)%1,.95,.55));
+  return [0,.25,.5,.75].map(o=>hsl2rgb(((t*0.06+o)%1+1)%1,.7,.46));
 }
 function ambTarget(){
   if(amb==='rgb')return rgbTarget();
   const it=Q[cur];
-  if(!it)return null;
-  if(it.u){
+  if(!it&&kind!=='mp4')return null;
+  if(kind==='mp4'||(it&&it.u)){
     if(!mp4cors)return rgbTarget();
     return vidColors();
   }
-  const id=it.id;
+  const id=it&&it.id;
   if(!id)return null;
   const fr=AC[id];
   if(fr===undefined){loadAmb(id);return null}
@@ -887,25 +891,24 @@ function ambTick(){
   const t=ambTarget();
   if(t)aTgt=t;
   if(!aTgt)return;
-  // en videos directos el color sigue la imagen más rápido
-  const k=(amb==='video'&&Q[cur]&&Q[cur].u&&mp4cors)?.32:.14;
+  const k=(amb==='video'&&kind==='mp4'&&mp4cors)?.32:.14;
   aCur=aCur?aCur.map((c,i)=>c.map((x,j)=>x+(aTgt[i][j]-x)*k)):aTgt.map(c=>c.slice());
   const c=aCur.map(x=>x.map(Math.round).join(','));
   const rg=(pos,col,a)=>'radial-gradient('+pos+',rgba('+col+','+a+'),transparent 70%)';
   A.style.background=[
-    rg('120% 30% at 50% 21%',c[0],.55),
-    rg('75% 34% at 0% 21%',c[1],.5),
-    rg('75% 34% at 100% 21%',c[2],.5),
-    rg('130% 30% at 50% 100%',c[3],.4)
+    rg('120% 30% at 50% 21%',c[0],.26),
+    rg('75% 34% at 0% 21%',c[1],.22),
+    rg('75% 34% at 100% 21%',c[2],.22),
+    rg('130% 30% at 50% 100%',c[3],.2)
   ].join(',');
   v.style.boxShadow=
-    '0 -16px 44px -8px rgba('+c[0]+',.95),'+
-    '-18px 0 44px -8px rgba('+c[1]+',.95),'+
-    '18px 0 44px -8px rgba('+c[2]+',.95),'+
-    '0 18px 44px -8px rgba('+c[3]+',.95),'+
+    '0 -12px 30px -8px rgba('+c[0]+',.45),'+
+    '-14px 0 30px -8px rgba('+c[1]+',.45),'+
+    '14px 0 30px -8px rgba('+c[2]+',.45),'+
+    '0 14px 30px -8px rgba('+c[3]+',.45),'+
     '0 12px 36px rgba(0,0,0,.65)';
-  tb.style.borderColor='rgba('+c[3]+',.5)';
-  tb.style.boxShadow='0 12px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22),0 0 18px rgba('+c[3]+',.45)';
+  tb.style.borderColor='rgba('+c[3]+',.28)';
+  tb.style.boxShadow='0 12px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22),0 0 10px rgba('+c[3]+',.22)';
 }
 setInterval(ambTick,120);
 
@@ -948,7 +951,7 @@ function conn(){
   S.on('st',d=>{
     if(!d)return;
     D={playing:!!d.playing,t:Math.max(0,+d.t||0),at:+d.at||sn()};syncLed();
-    if(cur<0)return;
+    if(cur<0&&kind!=='mp4')return;
     clearTimeout(pauseT);pp=false;setRate(1);
     const ex=expT();
     cmd(()=>{
@@ -1080,9 +1083,8 @@ function rl(){
   });
   $('cnt').textContent=Q.length+' videos en la lista';
 }
-// Nombre bonito a partir del enlace del archivo
 function mp4Item(u){
-  let n='Video';
+  let n='Video MP4';
   try{n=decodeURIComponent(u.split('?')[0].split('/').pop()).replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[._-]+/g,' ').trim()||n}catch(e){}
   return{u,t:n.slice(0,100)};
 }
@@ -1091,7 +1093,7 @@ function addLink(){
   const l=v.match(/[?&]list=([\w-]+)/),i=v.match(ID),m=v.match(MP4);
   if(l)imp(l[1]);
   else if(i)S.emit('add',[{id:i[1],t:''}]);
-  else if(m){S.emit('add',[mp4Item(m[0])]);toast('Video directo añadido')}
+  else if(m){S.emit('add',[mp4Item(m[0])]);toast('Video MP4 añadido')}
   else toast('Enlace no válido. Usa YouTube o un enlace directo a un .mp4');
 }
 async function imp(list){
