@@ -1,28 +1,28 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#05070d">
+<meta name="theme-color" content="#07080f">
 <title>Cine con amigos</title>
 <style>
 :root{
-  --bg:#05070d;
-  --s1:rgba(15,20,34,.72);
-  --s2:rgba(24,32,54,.88);
-  --s3:rgba(36,47,76,.95);
+  --bg:#07080f;
+  --s1:rgba(18,21,36,.78);
+  --s2:rgba(27,32,54,.90);
+  --s3:rgba(40,47,76,.96);
   --tx:#f8fafc;
-  --mu:#94a3b8;
-  --a1:#a78bfa;
-  --a2:#6366f1;
-  --ac:linear-gradient(135deg,#8b5cf6 0%,#6366f1 100%);
-  --bd:rgba(255,255,255,.11);
+  --mu:#9ba5bd;
+  --a1:#ff6b6b;
+  --a2:#ff9f43;
+  --ac:linear-gradient(135deg,#ff5f6d 0%,#ff9f43 100%);
+  --bd:rgba(255,255,255,.10);
   --bd2:rgba(255,255,255,.20);
-  --sh:0 16px 40px rgba(0,0,0,.55);
+  --sh:0 18px 42px rgba(0,0,0,.58);
   --led-glow:0 0 0 transparent;
   --led-border:var(--bd)
 }
 body.led-on{
-  --led-border:color-mix(in srgb,var(--a1) 34%,rgba(255,255,255,.12));
-  --led-glow:0 0 18px color-mix(in srgb,var(--a1) 22%,transparent),0 0 36px color-mix(in srgb,var(--a2) 14%,transparent)
+  --led-border:color-mix(in srgb,var(--a1) 38%,rgba(255,255,255,.14));
+  --led-glow:0 0 20px color-mix(in srgb,var(--a1) 24%,transparent),0 0 38px color-mix(in srgb,var(--a2) 16%,transparent)
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden}
@@ -34,6 +34,18 @@ body{
   -webkit-font-smoothing:antialiased
 }
 .mu{color:var(--mu)}
+
+@keyframes pageEnter{
+  0%{
+    opacity:0;
+    transform:translateY(14px) scale(.985)
+  }
+  100%{
+    opacity:1;
+    transform:translateY(0) scale(1)
+  }
+}
+
 .s{
   display:none;
   height:100dvh;
@@ -42,13 +54,25 @@ body{
   gap:16px;
   overflow-y:auto;
   background:
-    radial-gradient(680px 360px at 12% -6%,color-mix(in srgb,var(--a1) 14%,transparent),transparent 70%),
-    radial-gradient(560px 320px at 90% 8%,color-mix(in srgb,var(--a2) 12%,transparent),transparent 70%),
-    #05070d
+    radial-gradient(640px 340px at 14% -8%,color-mix(in srgb,var(--a1) 16%,transparent),transparent 70%),
+    radial-gradient(540px 320px at 88% 6%,color-mix(in srgb,var(--a2) 14%,transparent),transparent 70%),
+    #07080f
 }
-.s.on{display:flex}
+.s.on{
+  display:flex;
+  animation:pageEnter .38s cubic-bezier(.22,1,.36,1) both
+}
 
-h1{margin:0;font-size:30px;font-weight:800;text-align:center;letter-spacing:-.035em;background:linear-gradient(180deg,#fff 20%,#cbd5e1 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+h1{
+  margin:0;
+  font-size:31px;
+  font-weight:800;
+  text-align:center;
+  letter-spacing:-.035em;
+  background:linear-gradient(180deg,#ffffff 15%,#cbd5e1 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent
+}
 h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.025em}
 h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
 p{margin:0}
@@ -70,7 +94,7 @@ p{margin:0}
 
 input,button{font:inherit;border:0;outline:0}
 input{
-  background:rgba(11,15,27,.88);
+  background:rgba(12,15,28,.90);
   color:var(--tx);
   border:1px solid var(--bd);
   border-radius:16px;
@@ -82,8 +106,8 @@ input{
 input::placeholder{color:#64748b}
 input:focus{
   border-color:var(--a1);
-  background:rgba(15,21,38,.96);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 18%,transparent)
+  background:rgba(17,21,39,.98);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 20%,transparent)
 }
 button{
   border-radius:17px;
@@ -99,30 +123,30 @@ button{
   align-items:center;
   justify-content:center;
   gap:6px;
-  box-shadow:0 8px 22px color-mix(in srgb,var(--a2) 34%,transparent),0 2px 6px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.34);
+  box-shadow:0 8px 22px color-mix(in srgb,var(--a1) 32%,transparent),0 2px 6px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.32);
   transition:transform .12s cubic-bezier(.22,1,.36,1),filter .15s,background .2s,box-shadow .2s,border-color .2s
 }
 button:hover{
   filter:brightness(1.06);
   border-color:rgba(255,255,255,.34);
-  box-shadow:0 10px 26px color-mix(in srgb,var(--a2) 42%,transparent),0 3px 8px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4)
+  box-shadow:0 10px 26px color-mix(in srgb,var(--a1) 40%,transparent),0 3px 8px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.38)
 }
 button:active{
   transform:scale(.94);
   filter:brightness(.92);
-  box-shadow:0 3px 10px color-mix(in srgb,var(--a2) 24%,transparent),inset 0 1px 0 rgba(255,255,255,.18)
+  box-shadow:0 3px 10px color-mix(in srgb,var(--a1) 22%,transparent),inset 0 1px 0 rgba(255,255,255,.18)
 }
 button.g{
-  background:linear-gradient(180deg,rgba(34,45,74,.92),rgba(18,25,43,.94));
+  background:linear-gradient(180deg,rgba(36,43,72,.92),rgba(19,23,41,.95));
   color:var(--tx);
-  border:1px solid rgba(255,255,255,.16);
-  box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.13);
   backdrop-filter:blur(12px);
   -webkit-backdrop-filter:blur(12px)
 }
 button.g:hover{
-  border-color:color-mix(in srgb,var(--a1) 52%,rgba(255,255,255,.28));
-  background:linear-gradient(180deg,rgba(44,58,94,.96),rgba(23,31,53,.96));
+  border-color:color-mix(in srgb,var(--a1) 50%,rgba(255,255,255,.28));
+  background:linear-gradient(180deg,rgba(47,56,92,.96),rgba(24,29,51,.97));
   box-shadow:0 6px 18px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.2)
 }
 button.g:active{
@@ -153,14 +177,14 @@ button.sm{
 .bar{display:flex;align-items:center;gap:10px;justify-content:space-between}
 
 .logo{
-  width:92px;
-  height:92px;
+  width:94px;
+  height:94px;
   border-radius:30px;
   background:var(--ac);
   display:grid;
   place-items:center;
   margin:0 auto;
-  box-shadow:0 18px 40px color-mix(in srgb,var(--a2) 34%,transparent),inset 0 1px 0 rgba(255,255,255,.35)
+  box-shadow:0 18px 42px color-mix(in srgb,var(--a1) 36%,transparent),inset 0 1px 0 rgba(255,255,255,.35)
 }
 .lbl{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:13px;font-weight:600}
 
@@ -181,16 +205,16 @@ button.sm{
 }
 .it:active{transform:scale(.99)}
 .it.on{
-  border-color:color-mix(in srgb,var(--a1) 55%,rgba(255,255,255,.2));
-  background:linear-gradient(135deg,color-mix(in srgb,var(--a1) 16%,rgba(15,20,34,.85)),color-mix(in srgb,var(--a2) 14%,rgba(15,20,34,.85)));
-  box-shadow:0 8px 24px color-mix(in srgb,var(--a2) 20%,transparent),inset 0 1px 0 rgba(255,255,255,.14)
+  border-color:color-mix(in srgb,var(--a1) 58%,rgba(255,255,255,.2));
+  background:linear-gradient(135deg,color-mix(in srgb,var(--a1) 16%,rgba(18,21,36,.86)),color-mix(in srgb,var(--a2) 14%,rgba(18,21,36,.86)));
+  box-shadow:0 8px 24px color-mix(in srgb,var(--a1) 20%,transparent),inset 0 1px 0 rgba(255,255,255,.14)
 }
 .it img{width:102px;height:58px;border-radius:12px;object-fit:cover;background:#000;flex:none;border:1px solid rgba(255,255,255,.1)}
 .th{
   width:102px;
   height:58px;
   border-radius:12px;
-  background:linear-gradient(135deg,#1e293b,#090d16);
+  background:linear-gradient(135deg,#1f263d,#090b14);
   display:grid;
   place-items:center;
   color:#cbd5e1;
@@ -207,14 +231,14 @@ button.sm{
   place-items:center;
   color:#fff;
   flex:none;
-  box-shadow:0 6px 16px color-mix(in srgb,var(--a2) 26%,transparent),inset 0 1px 0 rgba(255,255,255,.25)
+  box-shadow:0 6px 16px color-mix(in srgb,var(--a1) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.25)
 }
 .empty{
   color:var(--mu);
   text-align:center;
   padding:32px 16px;
   font-size:14px;
-  background:rgba(15,20,34,.4);
+  background:rgba(18,21,36,.45);
   border:1px dashed var(--bd);
   border-radius:20px
 }
@@ -223,7 +247,7 @@ button.sm{
 #top{padding:12px 14px 2px}
 #room .row{padding:0 12px}
 #dbg{
-  background:rgba(12,16,28,.82);
+  background:rgba(13,16,30,.84);
   border:1px solid var(--bd2);
   padding:5px 10px;
   border-radius:99px;
@@ -275,7 +299,7 @@ button.sm{
   font-size:15px;
   border-radius:18px;
   border:1px solid rgba(255,255,255,.30);
-  box-shadow:0 10px 26px color-mix(in srgb,var(--a2) 42%,transparent),inset 0 1px 0 rgba(255,255,255,.38)
+  box-shadow:0 10px 26px color-mix(in srgb,var(--a1) 42%,transparent),inset 0 1px 0 rgba(255,255,255,.38)
 }
 
 .ban{
@@ -285,7 +309,7 @@ button.sm{
   margin:0 12px;
   padding:10px 14px;
   border-radius:15px;
-  background:rgba(15,20,34,.85);
+  background:rgba(18,21,36,.88);
   border:1px solid var(--a1);
   font-size:13.5px;
   font-weight:600;
@@ -321,7 +345,7 @@ button.sm{
   display:flex;
   align-items:center;
   gap:4px;
-  background:rgba(12,16,29,.78);
+  background:rgba(13,16,30,.82);
   border:1px solid var(--bd2);
   border-radius:999px;
   padding:6px;
@@ -349,10 +373,10 @@ button.sm{
 .tabs button:hover{filter:none;border-color:transparent;box-shadow:none;color:#fff}
 .tabs button:active{transform:scale(.94);box-shadow:none}
 .tabs button.on{
-  background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,.11));
+  background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.10));
   border-color:rgba(255,255,255,.18);
   color:#fff;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 4px 12px rgba(0,0,0,.3)
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 4px 12px rgba(0,0,0,.3)
 }
 
 #pan{display:flex;flex:1;min-height:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -376,7 +400,7 @@ button.sm{
   background:var(--ac);
   border-color:rgba(255,255,255,.18);
   border-radius:18px 18px 5px 18px;
-  box-shadow:0 6px 18px color-mix(in srgb,var(--a2) 25%,transparent)
+  box-shadow:0 6px 18px color-mix(in srgb,var(--a1) 25%,transparent)
 }
 .m b{display:block;font-size:11.5px;opacity:.85;margin-bottom:2px}
 .m .acts{display:flex;gap:6px;margin-top:8px}
@@ -408,17 +432,17 @@ button.sm{
 
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 10px}
 .chips button{
-  background:linear-gradient(180deg,rgba(34,45,74,.92),rgba(18,25,43,.94));
+  background:linear-gradient(180deg,rgba(36,43,72,.92),rgba(19,23,41,.95));
   color:var(--tx);
-  border:1px solid rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.15);
   padding:7px 14px;
   font-size:13px;
   border-radius:999px;
   box-shadow:0 4px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12)
 }
 .chips button:hover{
-  border-color:color-mix(in srgb,var(--a1) 52%,rgba(255,255,255,.28));
-  background:linear-gradient(180deg,rgba(44,58,94,.96),rgba(23,31,53,.96))
+  border-color:color-mix(in srgb,var(--a1) 50%,rgba(255,255,255,.28));
+  background:linear-gradient(180deg,rgba(47,56,92,.96),rgba(24,29,51,.97))
 }
 #cnt,#sres{color:var(--mu);font-size:13px;font-weight:600;margin:2px 2px 8px}
 #hid{position:fixed;left:-300px;top:0;width:10px;height:10px;overflow:hidden}
@@ -429,7 +453,7 @@ button.sm{
   bottom:86px;
   left:50%;
   transform:translateX(-50%);
-  background:rgba(11,15,27,.95);
+  background:rgba(12,15,28,.95);
   border:1px solid var(--a1);
   box-shadow:0 12px 32px rgba(0,0,0,.7);
   padding:10px 18px;
@@ -447,7 +471,7 @@ button.sm{
   display:none;
   position:fixed;
   inset:0;
-  background:rgba(2,4,9,.82);
+  background:rgba(3,4,10,.82);
   backdrop-filter:blur(10px);
   -webkit-backdrop-filter:blur(10px);
   z-index:30;
@@ -461,7 +485,7 @@ button.sm{
   height:44px;
   padding:0;
   font-size:19px;
-  background:linear-gradient(180deg,rgba(34,45,74,.9),rgba(18,25,43,.92));
+  background:linear-gradient(180deg,rgba(36,43,72,.9),rgba(19,23,41,.92));
   border:2px solid rgba(255,255,255,.1);
   border-radius:14px;
   box-shadow:0 4px 10px rgba(0,0,0,.25)
@@ -478,7 +502,7 @@ button.sm{
   place-items:center;
   font-size:140px;
   font-weight:900;
-  background:rgba(2,4,9,.78);
+  background:rgba(3,4,10,.78);
   backdrop-filter:blur(12px);
   -webkit-backdrop-filter:blur(12px);
   z-index:40
@@ -580,7 +604,7 @@ button.sm{
   </symbol>
 </svg>
 
-<div id="auth" class="s" style="justify-content:center">
+<div id="auth" class="s on" style="justify-content:center">
   <div class="logo"><svg class="ico-hero"><use href="#i-film"/></svg></div>
   <h1>Cine con amigos</h1>
   <p class="mu" style="text-align:center">Preparando tu sala de cine… la primera vez puede tardar unos segundos.</p>
@@ -683,7 +707,7 @@ let S,Q=[],V=[],cur=-1,ready=true,want=null,cr=null,inRoom=false,OWN=false,SCH=n
 let YP=null,yReady=false,kind='yt',mp4cors=false,mpend=null,mpUrl='',lastV=-9,mpT=0,mpW=false;
 const ID=/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
 const MP4=/https?:\/\/[^\s]+?\.(?:mp4|webm|m4v|mov)(?:\?[^\s]*)?/i;
-const PAL=[['#a78bfa','#6366f1'],['#c084fc','#f472b6'],['#38bdf8','#6366f1'],['#fb923c','#f59e0b'],['#f87171','#fb923c'],['#34d399','#06b6d4']];
+const PAL=[['#ff6b6b','#ff9f43'],['#c084fc','#f472b6'],['#38bdf8','#6366f1'],['#fb923c','#f59e0b'],['#f87171','#fb923c'],['#34d399','#06b6d4']];
 const EMO=['A1','B2','C3','D4','E5','F6','G7','H8','J9','K1','L2','M3'];
 const grad=c=>{const p=PAL[c]||PAL[0];return 'linear-gradient(135deg,'+p[0]+','+p[1]+')'};
 function accent(c){
@@ -724,7 +748,20 @@ function clearInviteParam(){
   }catch(e){}
 }
 
-function show(x){['auth','rooms','room'].forEach(i=>$(i).classList.toggle('on',i===x));inRoom=x==='room';syncLed()}
+function show(x){
+  ['auth','rooms','room'].forEach(i=>{
+    const el=$(i);
+    const active=i===x;
+    el.classList.toggle('on',active);
+    if(active){
+      el.style.animation='none';
+      void el.offsetWidth;
+      el.style.animation='';
+    }
+  });
+  inRoom=x==='room';
+  syncLed();
+}
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3600)}
 function tab(i){
   document.querySelectorAll('.tabs button').forEach((b,j)=>b.classList.toggle('on',j===i));
@@ -1089,7 +1126,7 @@ function sampleData(d,W,H){
   };
   const q=Math.max(1,Math.round((y1-y0+1)*.3));
   const cw=Math.max(2,Math.round(W*.25));
-  const all=reg(0,W-1,y0,y1)||[139,92,246];
+  const all=reg(0,W-1,y0,y1)||[255,107,107];
   return{
     a:reg(0,W-1,y0,y0+q-1)||all,
     b:reg(0,cw-1,y0,y1)||all,
