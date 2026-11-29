@@ -1,8 +1,8 @@
 const express = require('express'), http = require('http'), crypto = require('crypto'), fs = require('fs');
 const { Server } = require('socket.io');
 const app = express(), srv = http.createServer(app);
-const io = new Server(srv, { maxHttpBufferSize: 5e6 });
-app.use(express.json());
+const io = new Server(srv, { maxHttpBufferSize: 1e7 });
+app.use(express.json({ limit: '6mb' }));
 app.get('/', (q, r) => r.sendFile(__dirname + '/index.html'));
 
 // ---- Base de datos (Upstash Redis si hay variables; si no, archivo local) ----
@@ -34,14 +34,20 @@ const ok = (p, h) => !!h && hash(p, h.split(':')[0]) === h;
 const tok = k => { const t = crypto.randomBytes(24).toString('hex'); db.tokens[t] = k; save(); return t; };
 const E = (r, m) => r.status(400).json({ e: m });
 const ent = s => String(s).replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
-const prof = u => ({ n: u.n, e: u.e || '', c: u.c || 0 });
+const prof = u => ({
+  n: u.n,
+  e: u.e || '',
+  c: u.c || 0,
+  photo: typeof u.photo === 'string' ? u.photo : '',
+  frame: typeof u.frame === 'string' ? u.frame : 'rgb-spin'
+});
 
 // ---- Invitados (sin usuario ni clave) ----
 app.post('/api/guest', (q, r) => {
   if (Object.keys(db.users).length > 5000) return E(r, 'Hay demasiados usuarios, intenta más tarde');
   const n = String(q.body.n || '').trim().slice(0, 20) || ('Invitado' + Math.floor(1000 + Math.random() * 9000));
   const k = 'u:' + crypto.randomBytes(8).toString('hex');
-  db.users[k] = { n, h: '', rooms: [], e: '', c: 0 };
+  db.users[k] = { n, h: '', rooms: [], e: '', c: 0, photo: '', frame: 'rgb-spin' };
   r.json({ t: tok(k), ...prof(db.users[k]) });
 });
 
@@ -106,7 +112,14 @@ const people = id => {
   const seen = new Set();
   return socks(id).filter(x => !seen.has(x.k) && seen.add(x.k)).map(x => {
     const u = db.users[x.k];
-    return { n: u.n, e: u.e || '', c: u.c || 0, o: x.k === rm.owner };
+    return {
+      n: u.n,
+      e: u.e || '',
+      c: u.c || 0,
+      photo: typeof u.photo === 'string' ? u.photo : '',
+      frame: typeof u.frame === 'string' ? u.frame : 'rgb-spin',
+      o: x.k === rm.owner
+    };
   });
 };
 const pub = id => { const r = db.rooms[id]; return { id, name: r.name, priv: r.priv, n: keys(id).length, sch: r.sch ? r.sch.ts : 0 }; };
@@ -155,12 +168,15 @@ io.on('connection', s => {
   s.on('whoami', a => a(prof(me())));
 
   s.on('prof', (d, a) => {
+    if (!d || typeof d !== 'object') return;
     const n = String(d.n || '').trim().slice(0, 20);
     if (!n) return a && a({ e: 1 });
     const u = me();
     u.n = n;
     u.e = [...String(d.e || '')].slice(0, 2).join('');
     u.c = [0, 1, 2, 3, 4, 5].includes(+d.c) ? +d.c : 0;
+    if (typeof d.photo === 'string') u.photo = d.photo.slice(0, 3500000);
+    if (typeof d.frame === 'string') u.frame = d.frame.slice(0, 40);
     save();
     if (s.room && db.rooms[s.room]) io.to(s.room).emit('ppl', people(s.room));
     a && a(prof(u));
