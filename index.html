@@ -7,15 +7,15 @@
 :root{
   --bg:#05070d;
   --s1:rgba(15,20,34,.72);
-  --s2:rgba(26,34,56,.86);
-  --s3:rgba(38,49,78,.92);
+  --s2:rgba(24,32,54,.88);
+  --s3:rgba(36,47,76,.95);
   --tx:#f8fafc;
   --mu:#94a3b8;
   --a1:#a78bfa;
   --a2:#6366f1;
   --ac:linear-gradient(135deg,#8b5cf6 0%,#6366f1 100%);
-  --bd:rgba(255,255,255,.10);
-  --bd2:rgba(255,255,255,.18);
+  --bd:rgba(255,255,255,.11);
+  --bd2:rgba(255,255,255,.20);
   --sh:0 16px 40px rgba(0,0,0,.55);
   --led-glow:0 0 0 transparent;
   --led-border:var(--bd)
@@ -48,13 +48,12 @@ body{
 }
 .s.on{display:flex}
 
-/* Tipografía */
 h1{margin:0;font-size:30px;font-weight:800;text-align:center;letter-spacing:-.035em;background:linear-gradient(180deg,#fff 20%,#cbd5e1 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.025em}
 h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
 p{margin:0}
 
-/* Entradas y botones */
+/* Entradas y botones rediseñados */
 input,button{font:inherit;border:0;outline:0}
 input{
   background:rgba(11,15,27,.88);
@@ -73,28 +72,34 @@ input:focus{
   box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 18%,transparent)
 }
 button{
-  border-radius:15px;
-  padding:12px 17px;
+  border-radius:16px;
+  padding:12px 18px;
   font-weight:700;
   color:#fff;
   background:var(--ac);
+  border:1px solid rgba(255,255,255,.16);
   cursor:pointer;
-  box-shadow:0 6px 18px color-mix(in srgb,var(--a2) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.24);
-  transition:transform .12s,filter .15s,background .2s,box-shadow .2s
+  box-shadow:0 8px 22px color-mix(in srgb,var(--a2) 32%,transparent),0 2px 6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.30);
+  transition:transform .12s cubic-bezier(.22,1,.36,1),filter .15s,background .2s,box-shadow .2s,border-color .2s
 }
-button:active{transform:scale(.96);filter:brightness(.94)}
+button:hover{filter:brightness(1.05)}
+button:active{
+  transform:scale(.95);
+  filter:brightness(.93);
+  box-shadow:0 3px 10px color-mix(in srgb,var(--a2) 22%,transparent),inset 0 1px 0 rgba(255,255,255,.18)
+}
 button.g{
-  background:var(--s2);
+  background:linear-gradient(180deg,rgba(32,42,68,.92),rgba(20,27,46,.92));
   color:var(--tx);
-  border:1px solid var(--bd);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  border:1px solid var(--bd2);
+  box-shadow:0 4px 14px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.12);
   backdrop-filter:blur(12px);
   -webkit-backdrop-filter:blur(12px)
 }
-button.g:active{background:var(--s3)}
-button.sm{padding:7px 12px;font-size:13px;border-radius:11px;white-space:nowrap}
+button.g:hover{border-color:color-mix(in srgb,var(--a1) 45%,rgba(255,255,255,.25));background:linear-gradient(180deg,rgba(40,52,84,.95),rgba(25,33,56,.95))}
+button.g:active{background:var(--s3);transform:scale(.95)}
+button.sm{padding:7px 13px;font-size:13px;border-radius:12px;white-space:nowrap}
 
-/* Tarjetas */
 .card{
   background:var(--s1);
   border:1px solid var(--led-border);
@@ -111,7 +116,6 @@ button.sm{padding:7px 12px;font-size:13px;border-radius:11px;white-space:nowrap}
 .row{display:flex;gap:8px;align-items:center}
 .bar{display:flex;align-items:center;gap:10px;justify-content:space-between}
 
-/* Logo inicial */
 .logo{
   width:92px;
   height:92px;
@@ -125,7 +129,6 @@ button.sm{padding:7px 12px;font-size:13px;border-radius:11px;white-space:nowrap}
 }
 .lbl{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:13px;font-weight:600}
 
-/* Elementos de lista */
 .it{
   display:flex;
   align-items:center;
@@ -181,7 +184,6 @@ button.sm{padding:7px 12px;font-size:13px;border-radius:11px;white-space:nowrap}
   border-radius:20px
 }
 
-/* Sala principal */
 #room{padding:0;gap:10px;overflow:hidden;position:relative}
 #top{padding:12px 14px 2px}
 #room .row{padding:0 12px}
@@ -196,7 +198,6 @@ button.sm{padding:7px 12px;font-size:13px;border-radius:11px;white-space:nowrap}
   backdrop-filter:blur(10px)
 }
 
-/* Contenedor de Video + Halo RGB */
 #vid{
   position:relative;
   aspect-ratio:16/9;
@@ -225,25 +226,26 @@ button.sm{padding:7px 12px;font-size:13px;border-radius:11px;white-space:nowrap}
 #room>*:not(#amb):not(.tabs){position:relative;z-index:1}
 #room>#top.bar{z-index:2}
 
-/* Botonera de reproducción */
+/* Botonera de reproducción rediseñada */
 .ctl{display:flex;gap:8px;padding:0 12px;flex:none;align-items:center}
 .ctl button{
   flex:1;
-  height:42px;
+  height:44px;
   padding:0;
-  font-size:15px;
-  border-radius:14px;
+  font-size:14.5px;
+  border-radius:15px;
   display:grid;
   place-items:center
 }
 .ctl button.main-ctl{
-  flex:1.35;
-  height:44px;
+  flex:1.4;
+  height:46px;
   font-size:18px;
-  border-radius:16px
+  border-radius:17px;
+  border:1px solid rgba(255,255,255,.26);
+  box-shadow:0 10px 26px color-mix(in srgb,var(--a2) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.36)
 }
 
-/* Avisos y acciones rápidas */
 .ban{
   display:none;
   align-items:center;
@@ -259,9 +261,17 @@ button.sm{padding:7px 12px;font-size:13px;border-radius:11px;white-space:nowrap}
   backdrop-filter:blur(12px);
   -webkit-backdrop-filter:blur(12px)
 }
-.acts2{display:flex;gap:7px;overflow-x:auto;padding:0 12px;scrollbar-width:none;flex:none}
+
+/* Fila de acciones rápidas tipo píldora */
+.acts2{display:flex;gap:8px;overflow-x:auto;padding:0 12px;scrollbar-width:none;flex:none}
 .acts2::-webkit-scrollbar{display:none}
-.acts2 button{border-radius:999px;padding:7px 13px;font-size:12.5px}
+.acts2 button{
+  border-radius:999px;
+  padding:8px 14px;
+  font-size:12.5px;
+  font-weight:700;
+  letter-spacing:-.005em
+}
 
 /* Barra inferior estilo isla de cristal */
 .tabs{
@@ -286,6 +296,7 @@ button.sm{padding:7px 12px;font-size:13px;border-radius:11px;white-space:nowrap}
 .tabs button{
   flex:1;
   background:transparent;
+  border-color:transparent;
   color:rgba(248,250,252,.65);
   padding:6px 2px;
   font-size:10.5px;
@@ -298,19 +309,19 @@ button.sm{padding:7px 12px;font-size:13px;border-radius:11px;white-space:nowrap}
   gap:2px;
   transition:background .2s,color .2s,transform .15s
 }
+.tabs button:hover{filter:none;color:#fff}
 .tabs button i{font-style:normal;font-size:17px;line-height:1.1}
 .tabs button.on{
-  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.11));
+  background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.11));
+  border-color:rgba(255,255,255,.16);
   color:#fff;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 12px rgba(0,0,0,.25)
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 4px 12px rgba(0,0,0,.28)
 }
 
-/* Paneles deslizables */
 #pan{display:flex;flex:1;min-height:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 #pan::-webkit-scrollbar{display:none}
 .pn{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:4px 12px 86px;display:flex;flex-direction:column;min-height:0}
 
-/* Chat */
 #chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:4px 0}
 .m{
   max-width:84%;
@@ -333,7 +344,6 @@ button.sm{padding:7px 12px;font-size:13px;border-radius:11px;white-space:nowrap}
 .m b{display:block;font-size:11.5px;opacity:.85;margin-bottom:2px}
 .m .acts{display:flex;gap:6px;margin-top:8px}
 
-/* Usuarios conectados */
 .p{
   display:flex;
   align-items:center;
@@ -359,21 +369,19 @@ button.sm{padding:7px 12px;font-size:13px;border-radius:11px;white-space:nowrap}
   box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)
 }
 
-/* Chips de categorías */
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 10px}
 .chips button{
-  background:var(--s2);
+  background:linear-gradient(180deg,rgba(32,42,68,.9),rgba(20,27,46,.9));
   color:var(--tx);
-  border:1px solid var(--bd);
-  padding:7px 12px;
+  border:1px solid var(--bd2);
+  padding:7px 13px;
   font-size:13px;
   border-radius:999px;
-  box-shadow:none
+  box-shadow:0 3px 10px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.1)
 }
 #cnt,#sres{color:var(--mu);font-size:13px;font-weight:600;margin:2px 2px 8px}
 #hid{position:fixed;left:-300px;top:0;width:10px;height:10px;overflow:hidden}
 
-/* Toast flotante */
 #toast{
   display:none;
   position:fixed;
@@ -394,7 +402,6 @@ button.sm{padding:7px 12px;font-size:13px;border-radius:11px;white-space:nowrap}
   -webkit-backdrop-filter:blur(14px)
 }
 
-/* Modales */
 .modal{
   display:none;
   position:fixed;
@@ -452,7 +459,7 @@ button.sm{padding:7px 12px;font-size:13px;border-radius:11px;white-space:nowrap}
       <button id="ambb" class="g sm" onclick="ambNext()">🌈</button>
     </div>
   </div>
-  <div id="vid"><div id="pl"></div><video id="mv" controls playsinline preload="metadata"></video></div>
+  <div id="vid"><div id="pl"></div><video id="mv" controls playsinline preload="auto"></video></div>
   <div class="ctl">
     <button class="g" onclick="prevV()" title="Anterior">⏮</button>
     <button class="g" onclick="seekBy(-10)" title="Retroceder 10s">⏪ 10</button>
@@ -666,6 +673,7 @@ function vis(){
 function setSrc(u,cors){
   try{VE.pause()}catch(e){}
   if(cors)VE.crossOrigin='anonymous';else VE.removeAttribute('crossorigin');
+  VE.preload='auto';
   VE.src=u;
   try{VE.load()}catch(e){}
 }
@@ -682,7 +690,8 @@ function playMp4(u,t,pl){
   const isDropbox=/dropbox\.com/i.test(u);
   mp4cors=!isDropbox;
   mpUrl=u;
-  mpend={t:Math.max(0,+t||0),pl:!!pl};
+  lastS=0;lastC=null;
+  mpend={t:Math.max(0,+t||0),pl:pl!==false};
   mpT=Date.now();
   mpW=false;
   setSrc(u,mp4cors);
@@ -695,17 +704,23 @@ function loadTxt(){
   try{if(VE.buffered.length)b=VE.buffered.end(VE.buffered.length-1)}catch(e){}
   return '⏳ '+(d>0&&isFinite(d)?Math.round(Math.min(100,b/d*100))+'%':Math.round(b)+'s');
 }
+function startMp4Now(seekTarget,shouldPlay){
+  if(seekTarget>0&&Math.abs((VE.currentTime||0)-seekTarget)>0.8){
+    try{VE.currentTime=seekTarget}catch(e){}
+  }
+  if(shouldPlay&&VE.paused){
+    const r=VE.play();if(r&&r.catch)r.catch(()=>{});
+  }
+}
 ['play','playing','pause','waiting','seeking','seeked','ended','canplay','loadedmetadata','emptied'].forEach(ev=>VE.addEventListener(ev,()=>{
   if(kind!=='mp4')return;
   if(ev==='loadedmetadata'&&mpend){
     const m=mpend;mpend=null;
-    if(m.t>0){try{VE.currentTime=m.t}catch(e){}}
-    if(m.pl||D.playing){
-      const r=VE.play();if(r&&r.catch)r.catch(()=>{});
-    }
+    startMp4Now(m.t,m.pl||D.playing);
   }
-  if(ev==='canplay'&&(D.playing||(mpend&&mpend.pl))&&VE.paused){
-    const r=VE.play();if(r&&r.catch)r.catch(()=>{});
+  if(ev==='canplay'){
+    const m=mpend;if(m)mpend=null;
+    startMp4Now(m?m.t:0,(m&&m.pl)||D.playing);
   }
   const s=vstate();
   if(s!==lastV){lastV=s;sc({data:s})}
@@ -733,10 +748,10 @@ VE.addEventListener('error',()=>{
 let off=0,ls=-1,ps=-1,lt=0,lp=0,lastCmd=0,remoteLockUntil=0,lastEmit=0,lastFix=0,lastTry=0,pp=false,pauseT,np=0,ld=false,ldT=0,curRate=1;
 const sn=()=>Date.now()+off;
 const expT=()=>D.playing?D.t+Math.max(0,(sn()-D.at)/1000):D.t;
-const busy=()=>Date.now()-lastCmd<1400||Date.now()<remoteLockUntil;
-function cmd(f,lockMs=1400){lastCmd=Date.now();remoteLockUntil=Math.max(remoteLockUntil,Date.now()+lockMs);try{f()}catch(e){}}
+const busy=()=>Date.now()-lastCmd<1300||Date.now()<remoteLockUntil;
+function cmd(f,lockMs=1300){lastCmd=Date.now();remoteLockUntil=Math.max(remoteLockUntil,Date.now()+lockMs);try{f()}catch(e){}}
 function setRate(r){
-  const target=Math.max(0.5,Math.min(1.5,r));
+  const target=Math.max(0.5,Math.min(1.5,+r||1));
   if(Math.abs(target-curRate)<0.01)return;
   curRate=target;
   try{P.setPlaybackRate(target)}catch(e){}
@@ -763,11 +778,11 @@ function apply(){
   if(!want||!want.it)return;
   const w=want,it=w.it;
   setRate(1);
-  lt=w.t;lp=Date.now();lastFix=Date.now()+2000;np=0;ld=true;ldT=Date.now();ps=-1;lastV=-9;
-  if(it.u)cmd(()=>playMp4(it.u,w.t,w.pl),2500);
+  lt=w.t;lp=Date.now();lastFix=Date.now()+2200;np=0;ld=true;ldT=Date.now();ps=-1;lastV=-9;
+  if(it.u)cmd(()=>playMp4(it.u,w.t,w.pl),2200);
   else{
     if(!yok())return;
-    cmd(()=>playYT(it.id,w.t,w.pl),2500);
+    cmd(()=>playYT(it.id,w.t,w.pl),2200);
   }
   syncLed();
 }
@@ -786,8 +801,8 @@ function seekBy(d){
 function toggle(){
   if(cur<0)return;
   const t=curT();
-  if(D.playing){emitSt(false,t);cmd(()=>P.pauseVideo(),1600)}
-  else{emitSt(true,t);cmd(()=>P.playVideo(),1600)}
+  if(D.playing){emitSt(false,t);cmd(()=>P.pauseVideo(),1500)}
+  else{emitSt(true,t);cmd(()=>P.playVideo(),1500)}
 }
 function prevV(){if(cur>0&&S)S.emit('play',cur-1)}
 function nextV(){if(cur>=0&&cur<Q.length-1&&S)S.emit('play',cur+1)}
@@ -824,7 +839,7 @@ setInterval(()=>{
     return;
   }
   if(ld){
-    if(s===1||(kind==='mp4'&&VE.readyState>=2)||now-ldT>12000)ld=false;
+    if(s===1||(kind==='mp4'&&VE.readyState>=2)||now-ldT>9000)ld=false;
     lt=ct;lp=now;ps=s;dbg.textContent=loadTxt();
     return;
   }
@@ -833,7 +848,7 @@ setInterval(()=>{
   ps=s;
   if(s!==1&&s!==2){
     lt=ct;lp=now;dbg.textContent='…';
-    if(D.playing&&!busy()&&now-lastTry>3500){lastTry=now;cmd(()=>P.playVideo(),1800)}
+    if(D.playing&&!busy()&&now-lastTry>3000){lastTry=now;cmd(()=>P.playVideo(),1600)}
     return;
   }
   if(!busy()&&now-lastEmit>1400&&Math.abs(jump)>2.2){
@@ -842,10 +857,10 @@ setInterval(()=>{
     return;
   }
   if(!busy()&&now-lastEmit>2000&&!pp){
-    const tolSeek=kind==='mp4'?3.2:2.2;
-    const tolRate=kind==='mp4'?1.2:0.6;
-    if(D.playing&&s===2&&now-lastTry>3200){lastTry=now;cmd(()=>P.playVideo(),1800)}
-    else if(!D.playing&&s===1){setRate(1);cmd(()=>P.pauseVideo(),1600)}
+    const tolSeek=kind==='mp4'?3.5:2.2;
+    const tolRate=kind==='mp4'?1.3:0.6;
+    if(D.playing&&s===2&&now-lastTry>3000){lastTry=now;cmd(()=>P.playVideo(),1600)}
+    else if(!D.playing&&s===1){setRate(1);cmd(()=>P.pauseVideo(),1500)}
     else if(D.playing&&s===1){
       const err=ex-ct;
       const abs=Math.abs(err);
@@ -856,17 +871,17 @@ setInterval(()=>{
       }else if(now-lastFix>6500){
         setRate(1);
         lastFix=now;
-        cmd(()=>P.seekTo(Math.max(0,ex+0.15)),2400);
+        cmd(()=>P.seekTo(Math.max(0,ex+0.15)),2200);
       }
     }else if(!D.playing&&s===2){
       setRate(1);
-      if(Math.abs(ct-D.t)>2.0&&now-lastFix>4500){lastFix=now;cmd(()=>P.seekTo(D.t),2200)}
+      if(Math.abs(ct-D.t)>2.0&&now-lastFix>4500){lastFix=now;cmd(()=>P.seekTo(D.t),2000)}
     }
   }
   lt=ct;lp=now;
   const d=ct-ex;
-  dbg.textContent=!D.playing?'⏸':(Math.abs(d)<1.2?'🟢 ':'🟠 ')+(d>=0?'+':'')+d.toFixed(1)+'s';
-},500);
+  dbg.textContent=!D.playing?'⏸':(Math.abs(d)<1.3?'🟢 ':'🟠 ')+(d>=0?'+':'')+d.toFixed(1)+'s';
+},450);
 
 // =====================================================
 //  LUCES AMBIENTALES / RGB DE ALTA INTENSIDAD
