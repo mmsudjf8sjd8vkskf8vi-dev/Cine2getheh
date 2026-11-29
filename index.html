@@ -490,6 +490,46 @@ button.sm{
   transition:border-color .25s,color .25s
 }
 
+/* Selector chiquito de color personal en la esquina superior de la sala */
+.my-color-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  height:28px;
+  padding:0 7px 0 8px;
+  border-radius:999px;
+  background:rgba(13,16,30,.84);
+  border:1px solid color-mix(in srgb,var(--a1) 48%,rgba(255,255,255,.18));
+  color:var(--tx);
+  font-size:10.5px;
+  font-weight:700;
+  line-height:1;
+  cursor:pointer;
+  flex:none;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  transition:border-color .2s,transform .14s ease
+}
+.my-color-chip:hover{
+  border-color:var(--a1);
+  transform:translateY(-1px)
+}
+.my-color-chip input[type="color"]{
+  -webkit-appearance:none;
+  appearance:none;
+  width:15px;
+  height:15px;
+  padding:0;
+  border:1px solid rgba(255,255,255,.45);
+  border-radius:50%;
+  background:transparent;
+  cursor:pointer;
+  flex:none
+}
+.my-color-chip input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
+.my-color-chip input[type="color"]::-webkit-color-swatch{border:none;border-radius:50%}
+.my-color-chip input[type="color"]::-moz-color-swatch{border:none;border-radius:50%}
+
 #vid{
   position:relative;
   aspect-ratio:16/9;
@@ -937,8 +977,12 @@ button.sm{
       <button class="g sm" onclick="back()" aria-label="Volver"><svg class="ico-svg"><use href="#i-back"/></svg></button>
       <b id="rn" style="font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></b>
     </div>
-    <div class="row" style="padding:0">
+    <div class="row" style="padding:0;gap:6px">
       <span id="dbg" class="mu"></span>
+      <label class="my-color-chip" title="Elige solo tu color de interfaz e iconos">
+        <span>Color</span>
+        <input id="myColorPick" type="color" value="#ff6b6b" aria-label="Cambiar mi color de interfaz">
+      </label>
       <button id="ambb" class="g sm" onclick="ambNext()" title="Modo de luces"><svg class="ico-svg"><use href="#i-amb"/></svg></button>
     </div>
   </div>
@@ -1066,13 +1110,50 @@ const FRAMES=[
   ['none','Clásico']
 ];
 const grad=c=>{const p=PAL[c]||PAL[0];return 'linear-gradient(135deg,'+p[0]+','+p[1]+')'};
+function shiftHex(hex,deg){
+  const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if(!m)return '#ff9f43';
+  let r=parseInt(m[1],16)/255,g=parseInt(m[2],16)/255,b=parseInt(m[3],16)/255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+  let h=0,s=0,l=(mx+mn)/2;
+  if(d){
+    s=l>.5?d/(2-mx-mn):d/(mx+mn);
+    h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;
+    h/=6;
+  }
+  h=(((h*360+deg)%360)+360)%360/360;
+  const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return Math.round((l-a*Math.max(-1,Math.min(k-3,9-k,1)))*255)};
+  return '#'+[f(0),f(8),f(4)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function applyCustomHex(hex,persist=true){
+  if(!/^#[0-9a-f]{6}$/i.test(hex))return;
+  const second=shiftHex(hex,34);
+  const st=document.documentElement.style;
+  st.setProperty('--a1',hex);
+  st.setProperty('--a2',second);
+  st.setProperty('--ac','linear-gradient(135deg,'+hex+' 0%,'+second+' 100%)');
+  const pk=$('myColorPick');
+  if(pk&&pk.value.toLowerCase()!==hex.toLowerCase())pk.value=hex;
+  if(persist)localStorage.customHex=hex;
+}
 function accent(c){
   const p=PAL[c]||PAL[0],st=document.documentElement.style;
   st.setProperty('--a1',p[0]);
   st.setProperty('--a2',p[1]);
   st.setProperty('--ac',grad(c));
+  const pk=$('myColorPick');
+  if(pk)pk.value=p[0];
 }
-accent(+localStorage.c||0);
+if(/^#[0-9a-f]{6}$/i.test(localStorage.customHex||'')){
+  applyCustomHex(localStorage.customHex,false);
+}else{
+  accent(+localStorage.c||0);
+}
+const myColorPick=$('myColorPick');
+if(myColorPick){
+  myColorPick.addEventListener('input',e=>applyCustomHex(e.target.value,true));
+  myColorPick.addEventListener('change',e=>applyCustomHex(e.target.value,true));
+}
 
 function getPhoto(){
   const u=(localStorage.pimg||'').trim();
@@ -1391,6 +1472,7 @@ function saveProf(){
     localStorage.e=pe;
     localStorage.c=pc;
     localStorage.pfr=pfr;
+    delete localStorage.customHex;
     try{
       if(pphoto)localStorage.setItem('pimg',pphoto);
       else localStorage.removeItem('pimg');
@@ -1852,7 +1934,7 @@ function conn(){
       if(!localStorage.n&&p.n)localStorage.n=p.n;
       if(!localStorage.e)localStorage.e=p.e||'av-wolf';
       if(localStorage.c===undefined)localStorage.c=p.c||0;
-      accent(+localStorage.c||0);
+      if(!/^#[0-9a-f]{6}$/i.test(localStorage.customHex||''))accent(+localStorage.c||0);
       renderMeBtn();
       emitProfSync(localStorage.n||p.n||'Invitado',localStorage.e||'av-wolf',+localStorage.c||0,getPhoto(),getFrame());
     });
