@@ -404,6 +404,7 @@ body.led-on .ctl button.g{
   </div>
   <div class="acts2">
     <button class="g sm" onclick="share()">📲 Invitar</button>
+    <button class="g sm" onclick="reloadV()">🔄 Recargar video</button>
     <button class="g sm" onclick="startWait()">🤝 Empezar juntos</button>
     <button class="g sm" onclick="openSch()">🗓 Función</button>
   </div>
@@ -458,7 +459,7 @@ body.led-on .ctl button.g{
 <script>
 const $=i=>document.getElementById(i);
 let S,Q=[],V=[],cur=-1,ready=true,want=null,cr=null,inRoom=false,OWN=false,SCH=null,iReady=false;
-let YP=null,yReady=false,kind='yt',mp4cors=true,mpend=null,mpUrl='',lastV=-9;
+let YP=null,yReady=false,kind='yt',mp4cors=true,mpend=null,mpUrl='',lastV=-9,mpT=0,mpW=false;
 const ID=/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
 const MP4=/https?:\/\/[^\s]+?\.(?:mp4|webm|m4v|mov)(?:\?[^\s]*)?/i;
 const PAL=[['#a78bfa','#818cf8'],['#c084fc','#f472b6'],['#38bdf8','#818cf8'],['#fb923c','#f59e0b'],['#f87171','#fb923c'],['#f472b6','#c084fc']];
@@ -493,7 +494,7 @@ function clearInviteParam(){
 }
 
 function show(x){['auth','rooms','room'].forEach(i=>$(i).classList.toggle('on',i===x));inRoom=x==='room';syncLed()}
-function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2800)}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3600)}
 function tab(i){
   document.querySelectorAll('.tabs button').forEach((b,j)=>b.classList.toggle('on',j===i));
   $('pan').scrollTo({left:i*$('pan').clientWidth,behavior:'smooth'});
@@ -548,9 +549,10 @@ const VE=$('mv');
 const yok=()=>!!(YP&&yReady);
 function vstate(){
   if(!VE.getAttribute('src'))return -1;
+  if(VE.error)return -1;
   if(VE.ended)return 0;
+  if(VE.readyState<1)return VE.networkState===2?3:-1; // todavía abriendo el archivo
   if(VE.seeking||(!VE.paused&&VE.readyState<3))return 3;
-  if(VE.readyState<1)return -1;
   return VE.paused?2:1;
 }
 const P={
@@ -587,8 +589,17 @@ function playMp4(u,t,pl){
   kind='mp4';
   if(yok()){try{YP.stopVideo()}catch(e){}}
   vis();
-  mp4cors=true;mpUrl=u;mpend={t,pl};
+  mp4cors=true;mpUrl=u;mpend={t,pl};mpT=Date.now();mpW=false;
   setSrc(u,true);
+}
+// Texto de progreso mientras carga
+function loadTxt(){
+  if(kind!=='mp4')return '⏳';
+  if(VE.readyState<1)return '⏳ conectando…';
+  const d=VE.duration;
+  let b=0;
+  try{if(VE.buffered.length)b=VE.buffered.end(VE.buffered.length-1)}catch(e){}
+  return '⏳ '+(d>0&&isFinite(d)?Math.round(b/d*100)+'%':Math.round(b)+'s');
 }
 ['play','playing','pause','waiting','seeking','seeked','ended','canplay','loadedmetadata','emptied'].forEach(ev=>VE.addEventListener(ev,()=>{
   if(kind!=='mp4')return;
@@ -609,7 +620,13 @@ VE.addEventListener('error',()=>{
     setSrc(mpUrl,false);
     return;
   }
-  toast('No pude reproducir ese video');
+  const c=VE.error&&VE.error.code;
+  toast(
+    c===3?'Tu celular no puede decodificar ese video (formato). Conviértelo a MP4 H.264':
+    c===4?'El enlace no abre o el formato no es compatible':
+    c===2?'Se cortó la conexión con el video. Toca 🔄 Recargar video':
+    'No pude reproducir ese video'
+  );
 });
 
 // =====================================================
@@ -656,6 +673,12 @@ function apply(){
   }
   syncLed();
 }
+// Volver a cargar el video actual desde cero
+function reloadV(){
+  if(cur<0||!Q[cur])return toast('No hay video para recargar');
+  toast('Recargando video…');
+  load(Q[cur],D.playing?expT():D.t,D.playing);
+}
 function curT(){return pTime()}
 function seekBy(d){
   if(cur<0)return;
@@ -695,12 +718,17 @@ setInterval(()=>{
   else{np=0;if(!D.playing||s===1)$('tap').style.display='none'}
   if(s===3){
     setRate(1);
-    lt=ct;lp=now;ps=s;dbg.textContent='⏳';
+    lt=ct;lp=now;ps=s;dbg.textContent=loadTxt();
+    // si el archivo no abre en 25 s, avisa una sola vez
+    if(kind==='mp4'&&VE.readyState<1&&!mpW&&now-mpT>25000){
+      mpW=true;
+      toast('El video tarda en abrir. Si tu internet va lento o se está subiendo un archivo, espera o prueba con WiFi');
+    }
     return;
   }
   if(ld){
     if(s===1||now-ldT>12000)ld=false;
-    lt=ct;lp=now;ps=s;dbg.textContent='⏳';
+    lt=ct;lp=now;ps=s;dbg.textContent=loadTxt();
     return;
   }
   const adv=(ps===1&&s===1)?((now-lp)/1000)*curRate:0,jump=ct-lt-adv;
@@ -1044,7 +1072,8 @@ window.onYouTubeIframeAPIReady=()=>{
     height:'100%',
     playerVars:{playsinline:1,rel:0,origin:location.origin},
     events:{
-      onReady:()=>{yReady=true;vis();if(want)apply()},
+      // Solo aplica el video pendiente si es de YouTube (no reinicia un .mp4 que ya está cargando)
+      onReady:()=>{yReady=true;vis();if(want&&want.it&&!want.it.u)apply()},
       onStateChange:e=>{if(kind==='yt')sc(e)}
     }
   });
