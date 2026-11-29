@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#07080f">
-<title>Cine con amigos</title>
+<title>VELVET SCREEN</title>
 <style>
 :root{
   --bg:#07080f;
@@ -35,7 +35,7 @@ body{
 }
 .mu{color:var(--mu)}
 
-/* Intro estilo cine con destello, escaneo y pulso */
+/* Intro cinematográfica con efectos especiales */
 #intro{
   position:fixed;
   inset:0;
@@ -44,28 +44,41 @@ body{
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:15px;
+  gap:16px;
   padding:24px;
   overflow:hidden;
   background:
-    radial-gradient(640px 340px at 50% 42%,color-mix(in srgb,var(--a1) 26%,transparent),transparent 70%),
-    radial-gradient(520px 300px at 50% 58%,color-mix(in srgb,var(--a2) 20%,transparent),transparent 72%),
-    #05060c;
-  transition:opacity .48s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1),visibility .48s;
+    radial-gradient(660px 360px at 50% 40%,color-mix(in srgb,var(--a1) 28%,transparent),transparent 70%),
+    radial-gradient(540px 320px at 50% 58%,color-mix(in srgb,var(--a2) 22%,transparent),transparent 72%),
+    #04050a;
+  transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1),visibility .5s;
   pointer-events:auto
 }
 #intro.hide{
   opacity:0;
-  transform:scale(1.04);
+  transform:scale(1.05);
   visibility:hidden;
+  pointer-events:none
+}
+.intro-cone{
+  position:absolute;
+  top:-35%;
+  left:50%;
+  width:150vmax;
+  height:110vmax;
+  transform:translateX(-50%) rotate(-12deg);
+  background:conic-gradient(from 165deg at 50% 0%,transparent 36%,color-mix(in srgb,var(--a2) 18%,transparent) 47%,rgba(255,255,255,.11) 50%,color-mix(in srgb,var(--a1) 18%,transparent) 53%,transparent 64%);
+  filter:blur(14px);
+  opacity:0;
+  animation:introCone 1.65s cubic-bezier(.22,1,.36,1) .05s forwards;
   pointer-events:none
 }
 .intro-sweep{
   position:absolute;
-  inset:-20% -40%;
-  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%);
-  transform:translateX(-75%) rotate(-6deg);
-  animation:introSweep 1.35s cubic-bezier(.22,1,.36,1) .1s forwards;
+  inset:-25% -45%;
+  background:linear-gradient(112deg,transparent 34%,rgba(255,255,255,.18) 50%,transparent 66%);
+  transform:translateX(-80%) rotate(-6deg);
+  animation:introSweep 1.45s cubic-bezier(.22,1,.36,1) .15s forwards;
   pointer-events:none
 }
 .intro-ring{
@@ -73,52 +86,89 @@ body{
   width:148px;
   height:148px;
   border-radius:46px;
-  border:1.5px solid color-mix(in srgb,var(--a1) 55%,transparent);
+  border:1.5px solid color-mix(in srgb,var(--a1) 65%,transparent);
+  box-shadow:0 0 28px color-mix(in srgb,var(--a1) 35%,transparent);
   opacity:0;
-  animation:introRing 1.25s cubic-bezier(.22,1,.36,1) .08s forwards;
+  animation:introRing 1.4s cubic-bezier(.22,1,.36,1) .1s forwards;
   pointer-events:none
 }
+.intro-ring.r2{
+  animation-delay:.32s;
+  border-color:color-mix(in srgb,var(--a2) 55%,transparent)
+}
+.intro-sparks{
+  position:absolute;
+  inset:0;
+  pointer-events:none
+}
+.spark{
+  position:absolute;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:#fff;
+  box-shadow:0 0 10px #fff,0 0 20px var(--a2);
+  opacity:0;
+  animation:sparkPop 1.4s ease-out forwards
+}
+.spark.s1{top:34%;left:26%;animation-delay:.18s}
+.spark.s2{top:28%;right:28%;width:4px;height:4px;animation-delay:.28s}
+.spark.s3{bottom:32%;left:30%;width:4px;height:4px;animation-delay:.36s}
+.spark.s4{bottom:36%;right:24%;width:6px;height:6px;animation-delay:.22s}
+.spark.s5{top:46%;left:18%;width:3px;height:3px;animation-delay:.42s}
+.spark.s6{top:44%;right:19%;width:3px;height:3px;animation-delay:.38s}
+
 .intro-box{
   position:relative;
-  width:104px;
-  height:104px;
-  border-radius:32px;
+  width:106px;
+  height:106px;
+  border-radius:33px;
   background:var(--ac);
   display:grid;
   place-items:center;
-  box-shadow:0 20px 50px color-mix(in srgb,var(--a1) 46%,transparent),inset 0 1px 0 rgba(255,255,255,.42);
-  animation:introLogo .95s cubic-bezier(.22,1,.36,1) both,introFloat 2.4s ease-in-out .95s infinite
+  box-shadow:0 22px 54px color-mix(in srgb,var(--a1) 48%,transparent),inset 0 1px 0 rgba(255,255,255,.45);
+  animation:introLogo 1s cubic-bezier(.22,1,.36,1) both,introFloat 2.4s ease-in-out 1s infinite
 }
 .intro-beam{
   position:absolute;
-  inset:-20px;
-  border-radius:44px;
-  background:radial-gradient(circle,color-mix(in srgb,var(--a2) 38%,transparent),transparent 70%);
-  filter:blur(12px);
+  inset:-24px;
+  border-radius:46px;
+  background:radial-gradient(circle,color-mix(in srgb,var(--a2) 44%,transparent),transparent 70%);
+  filter:blur(14px);
   opacity:0;
-  animation:introBeam 1.2s ease-out .12s forwards;
+  animation:introBeam 1.3s ease-out .12s forwards;
   pointer-events:none
 }
 .intro-title{
   margin:0;
-  font-size:31px;
-  font-weight:800;
-  letter-spacing:-.035em;
+  font-size:29px;
+  font-weight:900;
+  letter-spacing:.14em;
+  text-transform:uppercase;
   text-align:center;
-  background:linear-gradient(180deg,#ffffff 15%,#cbd5e1 100%);
+  background:linear-gradient(180deg,#ffffff 12%,#ffd6a5 55%,#ff9f43 100%);
   -webkit-background-clip:text;
   -webkit-text-fill-color:transparent;
   opacity:0;
-  animation:introText .75s cubic-bezier(.22,1,.36,1) .18s forwards
+  animation:introText .8s cubic-bezier(.22,1,.36,1) .2s forwards
+}
+.intro-sub{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.26em;
+  text-transform:uppercase;
+  color:var(--mu);
+  opacity:0;
+  animation:introText .7s ease-out .32s forwards
 }
 .intro-line{
-  width:84px;
+  width:96px;
   height:3px;
   border-radius:999px;
   background:rgba(255,255,255,.14);
   overflow:hidden;
   opacity:0;
-  animation:introText .5s ease-out .24s forwards
+  animation:introText .5s ease-out .26s forwards
 }
 .intro-line::after{
   content:"";
@@ -127,22 +177,32 @@ body{
   height:100%;
   background:var(--ac);
   transform:translateX(-100%);
-  animation:introBar .9s cubic-bezier(.22,1,.36,1) .24s forwards
+  animation:introBar 1s cubic-bezier(.22,1,.36,1) .28s forwards
 }
 
+@keyframes introCone{
+  0%{opacity:0;transform:translateX(-50%) scale(.82) rotate(-12deg)}
+  45%{opacity:.95;transform:translateX(-50%) scale(1.02) rotate(-12deg)}
+  100%{opacity:.55;transform:translateX(-50%) scale(1) rotate(-12deg)}
+}
 @keyframes introSweep{
-  0%{transform:translateX(-75%) rotate(-6deg);opacity:0}
+  0%{transform:translateX(-80%) rotate(-6deg);opacity:0}
   30%{opacity:1}
   100%{transform:translateX(85%) rotate(-6deg);opacity:0}
 }
 @keyframes introRing{
-  0%{opacity:0;transform:scale(.72)}
-  45%{opacity:.85}
-  100%{opacity:0;transform:scale(1.42)}
+  0%{opacity:0;transform:scale(.7)}
+  40%{opacity:.9}
+  100%{opacity:0;transform:scale(1.52)}
+}
+@keyframes sparkPop{
+  0%{opacity:0;transform:scale(.3) translateY(8px)}
+  45%{opacity:1;transform:scale(1.25) translateY(-4px)}
+  100%{opacity:0;transform:scale(.5) translateY(-16px)}
 }
 @keyframes introLogo{
-  0%{opacity:0;transform:scale(.76) translateY(12px)}
-  70%{opacity:1;transform:scale(1.04) translateY(-2px)}
+  0%{opacity:0;transform:scale(.72) translateY(14px)}
+  68%{opacity:1;transform:scale(1.06) translateY(-3px)}
   100%{opacity:1;transform:scale(1) translateY(0)}
 }
 @keyframes introFloat{
@@ -150,13 +210,13 @@ body{
   50%{transform:translateY(-4px)}
 }
 @keyframes introBeam{
-  0%{opacity:0;transform:scale(.82)}
-  60%{opacity:.95;transform:scale(1.08)}
-  100%{opacity:.48;transform:scale(1)}
+  0%{opacity:0;transform:scale(.8)}
+  55%{opacity:1;transform:scale(1.12)}
+  100%{opacity:.5;transform:scale(1)}
 }
 @keyframes introText{
-  0%{opacity:0;transform:translateY(10px)}
-  100%{opacity:1;transform:translateY(0)}
+  0%{opacity:0;transform:translateY(10px) scale(.97)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
 }
 @keyframes introBar{
   0%{transform:translateX(-100%)}
@@ -208,10 +268,11 @@ body{
 
 h1{
   margin:0;
-  font-size:31px;
-  font-weight:800;
+  font-size:29px;
+  font-weight:900;
   text-align:center;
-  letter-spacing:-.035em;
+  letter-spacing:.08em;
+  text-transform:uppercase;
   background:linear-gradient(180deg,#ffffff 15%,#cbd5e1 100%);
   -webkit-background-clip:text;
   -webkit-text-fill-color:transparent
@@ -769,19 +830,30 @@ button.sm{
 </svg>
 
 <div id="intro">
+  <div class="intro-cone"></div>
   <div class="intro-sweep"></div>
   <div class="intro-ring"></div>
+  <div class="intro-ring r2"></div>
+  <div class="intro-sparks">
+    <span class="spark s1"></span>
+    <span class="spark s2"></span>
+    <span class="spark s3"></span>
+    <span class="spark s4"></span>
+    <span class="spark s5"></span>
+    <span class="spark s6"></span>
+  </div>
   <div class="intro-box">
     <div class="intro-beam"></div>
     <svg class="ico-hero"><use href="#i-film"/></svg>
   </div>
-  <div class="intro-title">Cine con amigos</div>
+  <div class="intro-title">VELVET SCREEN</div>
+  <div class="intro-sub">Private Screening Room</div>
   <div class="intro-line"></div>
 </div>
 
 <div id="auth" class="s on" style="justify-content:center">
   <div class="logo"><svg class="ico-hero"><use href="#i-film"/></svg></div>
-  <h1>Cine con amigos</h1>
+  <h1>VELVET SCREEN</h1>
   <p class="mu" style="text-align:center">Preparando tu sala de cine… la primera vez puede tardar unos segundos.</p>
 </div>
 
@@ -926,8 +998,8 @@ function closeModal(id){
 
 setTimeout(()=>{
   const el=$('intro');
-  if(el){el.classList.add('hide');setTimeout(()=>el.remove(),520)}
-},1350);
+  if(el){el.classList.add('hide');setTimeout(()=>el.remove(),540)}
+},1550);
 
 function getInviteRoom(){
   const p=new URLSearchParams(location.search);
@@ -979,7 +1051,7 @@ $('pan').addEventListener('scroll',()=>{
 function share(){
   if(!cr)return;
   const link=location.origin+'/?sala='+encodeURIComponent(cr);
-  const t='Únete a mi sala "'+$('rn').textContent+'" en Cine con amigos:\n'+link;
+  const t='Únete a mi sala "'+$('rn').textContent+'" en VELVET SCREEN:\n'+link;
   if(navigator.clipboard)navigator.clipboard.writeText(link).catch(()=>{});
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 }
