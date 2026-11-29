@@ -248,6 +248,14 @@ body{
   0%,100%{transform:scale(1)}
   50%{transform:scale(1.04)}
 }
+@keyframes rgbHueSpin{
+  0%{filter:hue-rotate(0deg)}
+  100%{filter:hue-rotate(360deg)}
+}
+@keyframes rgbGlowPulse{
+  0%,100%{filter:hue-rotate(0deg);transform:scale(1)}
+  50%{filter:hue-rotate(180deg);transform:scale(1.04)}
+}
 
 .s{
   display:none;
@@ -649,7 +657,7 @@ button.sm{
 }
 .p:hover{transform:translateX(2px)}
 
-/* Avatares, marcos de foto de perfil y selector */
+/* Avatares, marcos RGB y de un solo color, y selector */
 .av-ring{
   position:relative;
   border-radius:50%;
@@ -658,7 +666,7 @@ button.sm{
   flex:none;
   transition:transform .16s ease,box-shadow .2s ease
 }
-.av-ring.sz-sm{width:34px;height:34px}
+.av-ring.sz-sm{width:32px;height:32px}
 .av-ring.sz-md{width:42px;height:42px}
 .av-ring.sz-lg{width:76px;height:76px}
 .av-core{
@@ -675,10 +683,35 @@ button.sm{
 }
 .av-core img{width:100%;height:100%;object-fit:cover;display:block}
 .av-core svg{width:74%;height:74%;display:block}
-.av-ring.fr-neon{box-shadow:0 0 0 2.5px #07080f,0 0 0 4.5px var(--a1),0 0 14px color-mix(in srgb,var(--a1) 65%,transparent)}
-.av-ring.fr-gold{box-shadow:0 0 0 2.5px #07080f,0 0 0 4.5px #facc15,0 0 14px rgba(250,204,21,.45)}
+
+/* Marcos de color sólido y RGB */
+.av-ring.fr-neon{box-shadow:0 0 0 2px #07080f,0 0 0 4px var(--a1),0 0 14px color-mix(in srgb,var(--a1) 65%,transparent)}
+.av-ring.fr-gold{box-shadow:0 0 0 2px #07080f,0 0 0 4px #facc15,0 0 14px rgba(250,204,21,.45)}
 .av-ring.fr-double{box-shadow:0 0 0 2px #07080f,0 0 0 3.5px var(--a2),0 0 0 5px #07080f,0 0 0 6.5px var(--a1)}
-.av-ring.fr-pulse{animation:pulseSoft 2.1s ease-in-out infinite;box-shadow:0 0 0 2.5px #07080f,0 0 0 4.5px var(--a2),0 0 16px color-mix(in srgb,var(--a2) 60%,transparent)}
+.av-ring.fr-red{box-shadow:0 0 0 2px #07080f,0 0 0 4px #ef4444,0 0 13px rgba(239,68,68,.55)}
+.av-ring.fr-blue{box-shadow:0 0 0 2px #07080f,0 0 0 4px #3b82f6,0 0 13px rgba(59,130,246,.55)}
+.av-ring.fr-green{box-shadow:0 0 0 2px #07080f,0 0 0 4px #22c55e,0 0 13px rgba(34,197,94,.55)}
+.av-ring.fr-purple{box-shadow:0 0 0 2px #07080f,0 0 0 4px #a855f7,0 0 13px rgba(168,85,247,.55)}
+.av-ring.fr-cyan{box-shadow:0 0 0 2px #07080f,0 0 0 4px #06b6d4,0 0 13px rgba(6,182,212,.55)}
+.av-ring.fr-pink{box-shadow:0 0 0 2px #07080f,0 0 0 4px #ec4899,0 0 13px rgba(236,72,153,.55)}
+.av-ring.fr-rgb-spin{
+  padding:3px;
+  background:conic-gradient(#ff2a55,#ff9f1c,#ffe600,#22ff88,#00d4ff,#7b2cbf,#ff2a55);
+  animation:rgbHueSpin 2.6s linear infinite;
+  box-shadow:0 0 16px rgba(255,107,107,.35)
+}
+.av-ring.fr-rgb-spin > .av-core{
+  border:2px solid #07080f
+}
+.av-ring.fr-rgb-pulse{
+  padding:3px;
+  background:linear-gradient(135deg,#ff2a55,#00e5ff,#ffe600,#b5179e);
+  animation:rgbGlowPulse 2.4s ease-in-out infinite;
+  box-shadow:0 0 18px rgba(0,229,255,.38)
+}
+.av-ring.fr-rgb-pulse > .av-core{
+  border:2px solid #07080f
+}
 
 .prof-prev{
   display:flex;
@@ -728,7 +761,7 @@ button.sm{
   box-shadow:0 6px 16px rgba(0,0,0,.45),0 0 0 2px color-mix(in srgb,var(--a1) 50%,transparent)
 }
 .fr-row{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}
-.fr-row button{padding:6px 11px;font-size:12px;border-radius:12px}
+.fr-row button{padding:6px 10px;font-size:12px;border-radius:12px}
 .fr-row button.sel{border-color:#fff;box-shadow:0 0 0 2px color-mix(in srgb,var(--a1) 50%,transparent)}
 
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 10px}
@@ -1100,14 +1133,14 @@ button.sm{
   </div>
   <input id="pPhotoFile" type="file" accept="image/*" style="display:none" onchange="onPhotoFile(event)">
 
-  <div class="lbl"><span>Marco del avatar</span></div>
+  <div class="lbl"><span>Marco (RGB y de 1 color)</span></div>
   <div id="pFrames" class="fr-row"></div>
 
   <div class="lbl"><span>Tema de color</span></div>
   <div id="col" class="grid"></div>
 
-  <button onclick="saveProf()">Guardar cambios</button>
-  <button class="g" onclick="closeModal('mdP')">Cerrar</button>
+  <button type="button" onclick="saveProf()">Guardar cambios</button>
+  <button type="button" class="g" onclick="closeModal('mdP')">Cerrar</button>
 </div></div>
 
 <div id="mdS" class="modal"><div class="card" style="width:100%;max-width:380px">
@@ -1138,7 +1171,20 @@ const EMO_CATS={
   vibra:['🔥','⚡','✨','💜','🖤','💎','👑','🌙','☀️','🌸','🍀','🎯'],
   tags:['A1','B2','C3','D4','E5','F6','G7','H8','J9','K1','L2','M3']
 };
-const FRAMES=[['none','Clásico'],['neon','Neón'],['gold','Dorado'],['double','Doble'],['pulse','Pulso']];
+const FRAMES=[
+  ['rgb-spin','RGB Giratorio'],
+  ['rgb-pulse','RGB Pulso'],
+  ['neon','Tema Neón'],
+  ['gold','Dorado'],
+  ['double','Doble'],
+  ['red','Rojo'],
+  ['blue','Azul'],
+  ['green','Verde'],
+  ['purple','Morado'],
+  ['cyan','Cian'],
+  ['pink','Rosa'],
+  ['none','Clásico']
+];
 const grad=c=>{const p=PAL[c]||PAL[0];return 'linear-gradient(135deg,'+p[0]+','+p[1]+')'};
 function accent(c){
   const p=PAL[c]||PAL[0],st=document.documentElement.style;
@@ -1151,12 +1197,12 @@ accent(+localStorage.c||0);
 function getPhoto(){
   const u=(localStorage.pimg||'').trim();
   if(!u)return '';
-  if(u.startsWith('data:image/')||/^https?:\/\//i.test(u))return u;
+  if(u.startsWith('data:image/')||u.startsWith('blob:')||/^https?:\/\//i.test(u))return u;
   return '';
 }
 function getFrame(){
-  const f=localStorage.pfr||'neon';
-  return FRAMES.some(x=>x[0]===f)?f:'neon';
+  const f=localStorage.pfr||'rgb-spin';
+  return FRAMES.some(x=>x[0]===f)?f:'rgb-spin';
 }
 function buildAvatar(opts={},size='sm'){
   const av=opts.av!=null?String(opts.av):(localStorage.e||'av-wolf');
@@ -1188,7 +1234,7 @@ function fillBadge(core,av,name){
   if(AV_SVG.includes(av)){
     core.appendChild(svgEl(av));
   }else{
-    const txt=(av||'').trim()||(name&&name[0])||'?';
+    const txt=(av&&av!=='📷'?av.trim():'')||(name&&name[0])||'?';
     const sp=document.createElement('span');
     sp.textContent=txt.toUpperCase();
     sp.style.fontSize=txt.length>2?'10.5px':'';
@@ -1301,11 +1347,15 @@ async function guest(){
     const r=await fetch('/api/guest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:localStorage.n||''})});
     const j=await r.json();
     if(j.e)return toast(j.e);
-    localStorage.t=j.t;localStorage.n=j.n;localStorage.e=j.e||'av-wolf';localStorage.c=j.c||0;conn();
+    localStorage.t=j.t;
+    if(!localStorage.n)localStorage.n=j.n;
+    if(!localStorage.e)localStorage.e=j.e||'av-wolf';
+    if(localStorage.c===undefined)localStorage.c=j.c||0;
+    conn();
   }catch(e){toast('No pude conectar. Reintentando…');setTimeout(guest,3000)}
 }
 
-let pe='av-wolf',pc=0,pfr='neon',pphoto='',avCat='svg';
+let pe='av-wolf',pc=0,pfr='rgb-spin',pphoto='',avCat='svg';
 function refreshProfPreview(){
   const box=$('pPrev');
   if(!box)return;
@@ -1319,7 +1369,8 @@ function refreshProfPreview(){
   const sub=document.createElement('div');
   sub.className='mu';
   sub.style.fontSize='12.5px';
-  sub.textContent=pphoto?'Foto personalizada activa':(AV_SVG.includes(pe)?'Avatar ilustrado ('+pe.replace('av-','')+')':'Estilo: '+pe);
+  const frName=(FRAMES.find(x=>x[0]===pfr)||['','Clásico'])[1];
+  sub.textContent=(pphoto?'Foto de galería activa':'Avatar: '+(AV_SVG.includes(pe)?pe.replace('av-',''):pe))+' · '+frName;
   info.append(nm,sub);
   box.appendChild(info);
   $('pModeLbl').textContent=pphoto?'Foto activa':'Avatar / Emoji';
@@ -1360,24 +1411,36 @@ function renderFrames(){
   });
 }
 function pickPhotoFile(){
-  $('pPhotoFile').value='';
-  $('pPhotoFile').click();
+  const inp=$('pPhotoFile');
+  inp.value='';
+  inp.click();
 }
 function onPhotoFile(ev){
   const f=ev.target.files&&ev.target.files[0];
   if(!f)return;
+  toast('Cargando foto…');
   const rd=new FileReader();
   rd.onload=()=>{
     const im=new Image();
     im.onload=()=>{
-      const cv=document.createElement('canvas');
-      cv.width=192;cv.height=192;
-      const ctx=cv.getContext('2d');
-      const s=Math.min(im.width,im.height);
-      const sx=(im.width-s)/2,sy=(im.height-s)/2;
-      ctx.drawImage(im,sx,sy,s,s,0,0,192,192);
-      pphoto=cv.toDataURL('image/jpeg',0.82);
+      try{
+        const cv=document.createElement('canvas');
+        cv.width=160;cv.height=160;
+        const ctx=cv.getContext('2d');
+        const s=Math.min(im.width,im.height);
+        const sx=(im.width-s)/2,sy=(im.height-s)/2;
+        ctx.drawImage(im,sx,sy,s,s,0,0,160,160);
+        pphoto=cv.toDataURL('image/jpeg',0.76);
+      }catch(e){
+        pphoto=String(rd.result||'');
+      }
       $('pPhotoUrl').value='';
+      renderAvGrid();
+      refreshProfPreview();
+      toast('Foto lista. Toca Guardar cambios');
+    };
+    im.onerror=()=>{
+      pphoto=String(rd.result||'');
       renderAvGrid();
       refreshProfPreview();
     };
@@ -1428,26 +1491,33 @@ function openProf(){
 function saveProf(){
   const uVal=$('pPhotoUrl').value.trim();
   if(/^https?:\/\//i.test(uVal))pphoto=uVal;
+  const rawName=($('pn').value||'').trim()||localStorage.n||'Invitado';
   const emitAvatar=pphoto?'📷':pe;
-  const finishLocal=(nm)=>{
-    if(nm)localStorage.n=nm;
+
+  const commit=()=>{
+    localStorage.n=rawName;
     localStorage.e=pe;
     localStorage.c=pc;
     localStorage.pfr=pfr;
-    if(pphoto)localStorage.pimg=pphoto;else localStorage.removeItem('pimg');
+    try{
+      if(pphoto)localStorage.setItem('pimg',pphoto);
+      else localStorage.removeItem('pimg');
+    }catch(e){
+      toast('La foto era muy pesada; prueba con otra imagen');
+    }
     accent(pc);
     renderMeBtn();
     closeModal('mdP');
+    toast('Perfil guardado');
   };
+
   if(!S||!S.connected){
-    const rawName=($('pn').value||'').trim();
-    if(!rawName)return toast('Nombre no válido');
-    finishLocal(rawName);
+    commit();
     return;
   }
-  S.emit('prof',{n:$('pn').value,e:emitAvatar,c:pc},a=>{
-    if(!a||a.e)return toast('Nombre no válido');
-    finishLocal(a.n);
+  S.emit('prof',{n:rawName,e:emitAvatar,c:pc},a=>{
+    if(a&&!a.e&&a.n)localStorage.n=a.n;
+    commit();
   });
 }
 
@@ -1886,10 +1956,10 @@ function conn(){
     calib();
     S.emit('whoami',p=>{
       if(!p)return;
-      localStorage.n=p.n;
+      if(!localStorage.n&&p.n)localStorage.n=p.n;
       if(!localStorage.e)localStorage.e=p.e||'av-wolf';
-      localStorage.c=p.c||0;
-      accent(p.c||0);
+      if(localStorage.c===undefined)localStorage.c=p.c||0;
+      accent(+localStorage.c||0);
       renderMeBtn();
     });
     renderMeBtn();
@@ -1910,12 +1980,12 @@ function conn(){
       const isMe=x.n===localStorage.n;
       const a=buildAvatar({
         av:isMe?(localStorage.e||x.e):x.e,
-        c:isMe?(+localStorage.c||x.c):x.c,
-        n:x.n,
+        c:isMe?(+localStorage.c||0):x.c,
+        n:isMe?(localStorage.n||x.n):x.n,
         photo:isMe?getPhoto():'',
-        frame:isMe?getFrame():'neon'
+        frame:isMe?getFrame():'rgb-spin'
       },'md');
-      const n=document.createElement('span');n.textContent=x.n+(x.o?' (Host)':'');
+      const n=document.createElement('span');n.textContent=(isMe&&localStorage.n?localStorage.n:x.n)+(x.o?' (Host)':'');
       d.append(a,n);el.appendChild(d);
     });
   });
@@ -2200,7 +2270,7 @@ function addChat(d){
   if(!d)return;
   const e=document.createElement('div');
   e.className='m'+(d.n===localStorage.n?' me':'');
-  const b=document.createElement('b');b.textContent=(d.e?d.e+' ':'')+d.n;
+  const b=document.createElement('b');b.textContent=(d.e&&d.e!=='📷'?d.e+' ':'')+d.n;
   e.append(b,document.createTextNode(d.m||''));
   const txt=String(d.m||'');
   const ym=txt.match(ID),mm=!ym&&txt.match(MP4);
