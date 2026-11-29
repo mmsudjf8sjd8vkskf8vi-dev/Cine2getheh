@@ -53,7 +53,26 @@ h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.025em}
 h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
 p{margin:0}
 
-/* Entradas y botones estilizados */
+/* Íconos vectoriales limpios */
+.ico-svg{
+  width:18px;
+  height:18px;
+  flex:none;
+  display:block;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round
+}
+.ico-svg.fill{
+  fill:currentColor;
+  stroke:none
+}
+.ico-lg{width:21px;height:21px}
+.ico-tab{width:20px;height:20px}
+.ico-hero{width:42px;height:42px;stroke:#fff;stroke-width:2.1}
+
 input,button{font:inherit;border:0;outline:0}
 input{
   background:rgba(11,15,27,.88);
@@ -84,7 +103,7 @@ button{
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:6px;
+  gap:7px;
   box-shadow:0 8px 22px color-mix(in srgb,var(--a2) 34%,transparent),0 2px 6px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.34);
   transition:transform .12s cubic-bezier(.22,1,.36,1),filter .15s,background .2s,box-shadow .2s,border-color .2s
 }
@@ -145,7 +164,6 @@ button.sm{
   background:var(--ac);
   display:grid;
   place-items:center;
-  font-size:44px;
   margin:0 auto;
   box-shadow:0 18px 40px color-mix(in srgb,var(--a2) 34%,transparent),inset 0 1px 0 rgba(255,255,255,.35)
 }
@@ -180,7 +198,7 @@ button.sm{
   background:linear-gradient(135deg,#1e293b,#090d16);
   display:grid;
   place-items:center;
-  font-size:23px;
+  color:#cbd5e1;
   flex:none;
   border:1px solid rgba(255,255,255,.1)
 }
@@ -192,7 +210,7 @@ button.sm{
   background:var(--ac);
   display:grid;
   place-items:center;
-  font-size:22px;
+  color:#fff;
   flex:none;
   box-shadow:0 6px 16px color-mix(in srgb,var(--a2) 26%,transparent),inset 0 1px 0 rgba(255,255,255,.25)
 }
@@ -234,7 +252,6 @@ button.sm{
 #vid iframe{width:100%;height:100%}
 #mv{display:none;width:100%;height:100%;background:#000;object-fit:contain}
 
-/* ===== Luces ambientales / RGB ===== */
 #amb{
   position:absolute;
   inset:0;
@@ -248,19 +265,19 @@ button.sm{
 #room>*:not(#amb):not(.tabs){position:relative;z-index:1}
 #room>#top.bar{z-index:2}
 
-/* Botonera de reproducción */
 .ctl{display:flex;gap:8px;padding:0 12px;flex:none;align-items:center}
 .ctl button{
   flex:1;
   height:44px;
-  padding:0;
-  font-size:14px;
-  border-radius:16px
+  padding:0 6px;
+  font-size:13px;
+  border-radius:16px;
+  gap:4px
 }
 .ctl button.main-ctl{
   flex:1.45;
   height:46px;
-  font-size:18px;
+  font-size:15px;
   border-radius:18px;
   border:1px solid rgba(255,255,255,.30);
   box-shadow:0 10px 26px color-mix(in srgb,var(--a2) 42%,transparent),inset 0 1px 0 rgba(255,255,255,.38)
@@ -282,7 +299,6 @@ button.sm{
   -webkit-backdrop-filter:blur(12px)
 }
 
-/* Fila de acciones rápidas tipo píldora */
 .acts2{display:flex;gap:8px;overflow-x:auto;padding:0 12px;scrollbar-width:none;flex:none}
 .acts2::-webkit-scrollbar{display:none}
 .acts2 button{
@@ -293,7 +309,6 @@ button.sm{
   letter-spacing:-.005em
 }
 
-/* Barra inferior estilo isla de cristal */
 .tabs{
   position:fixed;
   left:12px;
@@ -324,12 +339,11 @@ button.sm{
   border-radius:999px;
   box-shadow:none;
   flex-direction:column;
-  gap:2px;
+  gap:3px;
   transition:background .2s,color .2s,transform .15s
 }
 .tabs button:hover{filter:none;border-color:transparent;box-shadow:none;color:#fff}
 .tabs button:active{transform:scale(.94);box-shadow:none}
-.tabs button i{font-style:normal;font-size:17px;line-height:1.1}
 .tabs button.on{
   background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,.11));
   border-color:rgba(255,255,255,.18);
@@ -383,7 +397,7 @@ button.sm{
   place-items:center;
   font-style:normal;
   font-weight:800;
-  font-size:18px;
+  font-size:17px;
   flex:none;
   box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)
 }
@@ -442,7 +456,7 @@ button.sm{
   width:44px;
   height:44px;
   padding:0;
-  font-size:21px;
+  font-size:19px;
   background:linear-gradient(180deg,rgba(34,45,74,.9),rgba(18,25,43,.92));
   border:2px solid rgba(255,255,255,.1);
   border-radius:14px;
@@ -467,8 +481,103 @@ button.sm{
 }
 </style></head><body>
 
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-film" viewBox="0 0 24 24">
+    <rect x="3" y="4" width="18" height="16" rx="3"/>
+    <path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>
+  </symbol>
+  <symbol id="i-back" viewBox="0 0 24 24">
+    <path d="M15 18l-6-6 6-6"/>
+  </symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24">
+    <path d="M6 6v12M18 6l-9 6 9 6V6z"/>
+  </symbol>
+  <symbol id="i-next" viewBox="0 0 24 24">
+    <path d="M18 6v12M6 6l9 6-9 6V6z"/>
+  </symbol>
+  <symbol id="i-rew10" viewBox="0 0 24 24">
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+    <path d="M3 4v4h4"/>
+  </symbol>
+  <symbol id="i-fwd10" viewBox="0 0 24 24">
+    <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>
+    <path d="M21 4v4h-4"/>
+  </symbol>
+  <symbol id="i-playpause" viewBox="0 0 24 24">
+    <path d="M5 5l8 7-8 7V5z"/>
+    <path d="M17 6v12M21 6v12"/>
+  </symbol>
+  <symbol id="i-share" viewBox="0 0 24 24">
+    <circle cx="18" cy="5" r="2.5"/>
+    <circle cx="6" cy="12" r="2.5"/>
+    <circle cx="18" cy="19" r="2.5"/>
+    <path d="M8.2 10.8l7.6-4.6M8.2 13.2l7.6 4.6"/>
+  </symbol>
+  <symbol id="i-reload" viewBox="0 0 24 24">
+    <path d="M20 12a8 8 0 1 1-2.3-5.7L20 9"/>
+    <path d="M20 4v5h-5"/>
+  </symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24">
+    <path d="M4 12a8 8 0 0 1 13.7-5.7"/>
+    <path d="M20 12a8 8 0 0 1-13.7 5.7"/>
+    <path d="M17 3v4h-4M7 21v-4h4"/>
+  </symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24">
+    <rect x="3" y="5" width="18" height="16" rx="3"/>
+    <path d="M16 3v4M8 3v4M3 10h18"/>
+  </symbol>
+  <symbol id="i-amb" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+  </symbol>
+  <symbol id="i-people" viewBox="0 0 24 24">
+    <circle cx="9" cy="8" r="3"/>
+    <path d="M3 19a6 6 0 0 1 12 0"/>
+    <circle cx="17" cy="9" r="2.5"/>
+    <path d="M16 19a5 5 0 0 1 5-4.5"/>
+  </symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24">
+    <path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-5 4V6z"/>
+  </symbol>
+  <symbol id="i-list" viewBox="0 0 24 24">
+    <path d="M8 6h13M8 12h13M8 18h13M4 6h.01M4 12h.01M4 18h.01"/>
+  </symbol>
+  <symbol id="i-vote" viewBox="0 0 24 24">
+    <path d="M9 12l2 2 4-4"/>
+    <rect x="4" y="4" width="16" height="16" rx="3"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24">
+    <circle cx="11" cy="11" r="6.5"/>
+    <path d="M16 16l5 5"/>
+  </symbol>
+  <symbol id="i-send" viewBox="0 0 24 24">
+    <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <path d="M6 6l12 12M18 6L6 18"/>
+  </symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24">
+    <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/>
+  </symbol>
+  <symbol id="i-thumb" viewBox="0 0 24 24">
+    <path d="M7 11v9H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3zm0 0l3.2-7.2A2 2 0 0 1 12 2.5a1.5 1.5 0 0 1 1.5 1.5V9h5.3a2 2 0 0 1 2 2.3l-1.2 7a2 2 0 0 1-2 1.7H7"/>
+  </symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24">
+    <path d="M8 4h8v6a4 4 0 0 1-8 0V4zM8 6H5a2 2 0 0 0 0 4h3M16 6h3a2 2 0 0 1 0 4h-3M12 14v5M8 21h8"/>
+  </symbol>
+  <symbol id="i-play" viewBox="0 0 24 24">
+    <path d="M6 5l13 7-13 7V5z"/>
+  </symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24">
+    <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>
+  </symbol>
+</svg>
+
 <div id="auth" class="s" style="justify-content:center">
-  <div class="logo">🎬</div>
+  <div class="logo"><svg class="ico-hero"><use href="#i-film"/></svg></div>
   <h1>Cine con amigos</h1>
   <p class="mu" style="text-align:center">Preparando tu sala de cine… la primera vez puede tardar unos segundos.</p>
 </div>
@@ -477,9 +586,9 @@ button.sm{
   <div class="bar"><h2>Mis Salas</h2><button class="g sm" id="me" onclick="openProf()"></button></div>
   <div id="rl"></div>
   <div class="card">
-    <h3>✨ Nueva sala</h3>
+    <h3 style="display:flex;align-items:center;gap:6px"><svg class="ico-svg"><use href="#i-spark"/></svg> Nueva sala</h3>
     <input id="rname" placeholder="Nombre de la sala (ej. Noche de pelis)">
-    <button onclick="create()">Crear sala</button>
+    <button onclick="create()"><svg class="ico-svg"><use href="#i-plus"/></svg> Crear sala</button>
   </div>
 </div>
 
@@ -487,54 +596,54 @@ button.sm{
   <div id="amb"></div>
   <div id="top" class="bar">
     <div class="row" style="padding:0;min-width:0">
-      <button class="g sm" onclick="back()">←</button>
+      <button class="g sm" onclick="back()" aria-label="Volver"><svg class="ico-svg"><use href="#i-back"/></svg></button>
       <b id="rn" style="font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></b>
     </div>
     <div class="row" style="padding:0">
       <span id="dbg" class="mu"></span>
-      <button id="ambb" class="g sm" onclick="ambNext()">🌈</button>
+      <button id="ambb" class="g sm" onclick="ambNext()" title="Modo de luces"><svg class="ico-svg"><use href="#i-amb"/></svg></button>
     </div>
   </div>
   <div id="vid"><div id="pl"></div><video id="mv" controls playsinline preload="auto"></video></div>
   <div class="ctl">
-    <button class="g" onclick="prevV()" title="Anterior">⏮</button>
-    <button class="g" onclick="seekBy(-10)" title="Retroceder 10s">⏪ 10</button>
-    <button class="main-ctl" onclick="toggle()" title="Reproducir / Pausar">⏯</button>
-    <button class="g" onclick="seekBy(10)" title="Adelantar 10s">10 ⏩</button>
-    <button class="g" onclick="nextV()" title="Siguiente">⏭</button>
+    <button class="g" onclick="prevV()" title="Anterior"><svg class="ico-svg"><use href="#i-prev"/></svg></button>
+    <button class="g" onclick="seekBy(-10)" title="Retroceder 10s"><svg class="ico-svg"><use href="#i-rew10"/></svg> 10</button>
+    <button class="main-ctl" onclick="toggle()" title="Reproducir / Pausar"><svg class="ico-svg ico-lg"><use href="#i-playpause"/></svg></button>
+    <button class="g" onclick="seekBy(10)" title="Adelantar 10s">10 <svg class="ico-svg"><use href="#i-fwd10"/></svg></button>
+    <button class="g" onclick="nextV()" title="Siguiente"><svg class="ico-svg"><use href="#i-next"/></svg></button>
   </div>
-  <div id="tap" class="ban" style="border-color:#f97316">👆 Toca ▶ en el video para unirte</div>
+  <div id="tap" class="ban" style="border-color:#f97316">Toca reproducir en el video para unirte</div>
   <div id="sch" class="ban"><span id="schx" style="flex:1"></span></div>
   <div id="rdy" class="ban">
     <span id="rdyx" style="flex:1"></span>
-    <button id="rdyb" class="sm" onclick="iReady=true;S.emit('ready');this.style.display='none'">✋ Listo</button>
-    <button class="g sm" onclick="S.emit('nowait')">✕</button>
+    <button id="rdyb" class="sm" onclick="iReady=true;S.emit('ready');this.style.display='none'">Listo</button>
+    <button class="g sm" onclick="S.emit('nowait')" aria-label="Cancelar"><svg class="ico-svg"><use href="#i-close"/></svg></button>
   </div>
   <div class="acts2">
-    <button class="g sm" onclick="share()">📲 Invitar</button>
-    <button class="g sm" onclick="reloadV()">🔄 Recargar</button>
-    <button class="g sm" onclick="startWait()">🤝 Empezar juntos</button>
-    <button class="g sm" onclick="openSch()">🗓 Función</button>
+    <button class="g sm" onclick="share()"><svg class="ico-svg"><use href="#i-share"/></svg> Invitar</button>
+    <button class="g sm" onclick="reloadV()"><svg class="ico-svg"><use href="#i-reload"/></svg> Recargar</button>
+    <button class="g sm" onclick="startWait()"><svg class="ico-svg"><use href="#i-sync"/></svg> Empezar juntos</button>
+    <button class="g sm" onclick="openSch()"><svg class="ico-svg"><use href="#i-cal"/></svg> Función</button>
   </div>
-  <div class="row"><input id="lk" placeholder="Pega un enlace de YouTube o un video .mp4"><button onclick="addLink()">Añadir</button></div>
+  <div class="row"><input id="lk" placeholder="Pega un enlace de YouTube o un video .mp4"><button onclick="addLink()"><svg class="ico-svg"><use href="#i-plus"/></svg> Añadir</button></div>
   <div class="tabs">
-    <button class="on" onclick="tab(0)"><i>👥</i>Gente</button>
-    <button onclick="tab(1)"><i>💬</i>Chat</button>
-    <button onclick="tab(2)"><i>🎞</i>Lista</button>
-    <button onclick="tab(3)"><i>🗳</i>Votar</button>
-    <button onclick="tab(4)"><i>🍿</i>Cartelera</button>
+    <button class="on" onclick="tab(0)"><svg class="ico-svg ico-tab"><use href="#i-people"/></svg>Gente</button>
+    <button onclick="tab(1)"><svg class="ico-svg ico-tab"><use href="#i-chat"/></svg>Chat</button>
+    <button onclick="tab(2)"><svg class="ico-svg ico-tab"><use href="#i-list"/></svg>Lista</button>
+    <button onclick="tab(3)"><svg class="ico-svg ico-tab"><use href="#i-vote"/></svg>Votar</button>
+    <button onclick="tab(4)"><svg class="ico-svg ico-tab"><use href="#i-film"/></svg>Cartelera</button>
   </div>
   <div id="pan">
     <div class="pn" id="pp"></div>
-    <div class="pn"><div id="chat"></div><div class="row" style="padding:6px 0 0"><input id="cm" placeholder="Escribe un mensaje…"><button onclick="send()">➤</button></div></div>
+    <div class="pn"><div id="chat"></div><div class="row" style="padding:6px 0 0"><input id="cm" placeholder="Escribe un mensaje…"><button onclick="send()" aria-label="Enviar"><svg class="ico-svg"><use href="#i-send"/></svg></button></div></div>
     <div class="pn"><div id="cnt"></div><div id="ql"></div></div>
     <div class="pn">
       <div class="row" style="padding:0 0 8px"><input id="vk" placeholder="Pega un enlace para proponer"><button onclick="propose()">Proponer</button></div>
-      <button id="win" class="g" style="display:none;margin-bottom:8px" onclick="S.emit('win')">🏆 Poner el más votado</button>
+      <button id="win" class="g" style="display:none;margin-bottom:8px" onclick="S.emit('win')"><svg class="ico-svg"><use href="#i-trophy"/></svg> Poner el más votado</button>
       <div id="vl"></div>
     </div>
     <div class="pn">
-      <div class="row" style="padding:0 0 6px"><input id="sq" placeholder="Buscar película en YouTube"><button onclick="srch($('sq').value)">🔍</button></div>
+      <div class="row" style="padding:0 0 6px"><input id="sq" placeholder="Buscar película en YouTube"><button onclick="srch($('sq').value)" aria-label="Buscar"><svg class="ico-svg"><use href="#i-search"/></svg></button></div>
       <div class="chips" id="chips"></div>
       <div id="sres"></div>
       <div id="cres"></div>
@@ -543,7 +652,7 @@ button.sm{
 </div>
 
 <div id="mdP" class="modal"><div class="card" style="width:100%;max-width:380px">
-  <h3>🎨 Tu perfil</h3>
+  <h3>Tu perfil</h3>
   <input id="pn" maxlength="20" placeholder="Tu nombre">
   <div class="lbl">Tu avatar</div><div id="emo" class="grid"></div>
   <div class="lbl">Tema de color</div><div id="col" class="grid"></div>
@@ -552,7 +661,7 @@ button.sm{
 </div></div>
 
 <div id="mdS" class="modal"><div class="card" style="width:100%;max-width:380px">
-  <h3>🗓 Programar función</h3>
+  <h3>Programar función</h3>
   <input id="sdt" type="datetime-local">
   <input id="stt" maxlength="40" placeholder="Título (opcional)">
   <button onclick="saveSch()">Guardar</button>
@@ -571,7 +680,7 @@ let YP=null,yReady=false,kind='yt',mp4cors=false,mpend=null,mpUrl='',lastV=-9,mp
 const ID=/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
 const MP4=/https?:\/\/[^\s]+?\.(?:mp4|webm|m4v|mov)(?:\?[^\s]*)?/i;
 const PAL=[['#a78bfa','#6366f1'],['#c084fc','#f472b6'],['#38bdf8','#6366f1'],['#fb923c','#f59e0b'],['#f87171','#fb923c'],['#34d399','#06b6d4']];
-const EMO=['😀','😎','🤠','🥳','👻','🐱','🦊','🐼','🦁','🐸','🤖','👽'];
+const EMO=['A1','B2','C3','D4','E5','F6','G7','H8','J9','K1','L2','M3'];
 const grad=c=>{const p=PAL[c]||PAL[0];return 'linear-gradient(135deg,'+p[0]+','+p[1]+')'};
 function accent(c){
   const p=PAL[c]||PAL[0],st=document.documentElement.style;
@@ -580,11 +689,20 @@ function accent(c){
   st.setProperty('--ac',grad(c));
 }
 accent(+localStorage.c||0);
-const meTxt=()=>(localStorage.e||'✏️')+' '+(localStorage.n||'');
+const meTxt=()=>(localStorage.e||'Aa')+' '+(localStorage.n||'');
 let D={playing:false,t:0,at:0};
 function syncLed(){
   const active=inRoom&&(D.playing||(ready&&pState()===1));
   document.body.classList.toggle('led-on',!!active);
+}
+function svgEl(id,cls='ico-svg'){
+  const ns='http://www.w3.org/2000/svg';
+  const s=document.createElementNS(ns,'svg');
+  s.setAttribute('class',cls);
+  const u=document.createElementNS(ns,'use');
+  u.setAttribute('href','#'+id);
+  s.appendChild(u);
+  return s;
 }
 
 function getInviteRoom(){
@@ -616,7 +734,7 @@ $('pan').addEventListener('scroll',()=>{
 function share(){
   if(!cr)return;
   const link=location.origin+'/?sala='+encodeURIComponent(cr);
-  const t='🎬 Únete a mi sala "'+$('rn').textContent+'" en Cine con amigos:\n'+link;
+  const t='Únete a mi sala "'+$('rn').textContent+'" en Cine con amigos:\n'+link;
   if(navigator.clipboard)navigator.clipboard.writeText(link).catch(()=>{});
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 }
@@ -733,12 +851,12 @@ function playMp4(u,t,pl){
   setSrc(u,mp4cors);
 }
 function loadTxt(){
-  if(kind!=='mp4')return '⏳';
-  if(VE.readyState<1)return '⏳ conectando…';
+  if(kind!=='mp4')return 'Cargando…';
+  if(VE.readyState<1)return 'Conectando…';
   const d=VE.duration;
   let b=0;
   try{if(VE.buffered.length)b=VE.buffered.end(VE.buffered.length-1)}catch(e){}
-  return '⏳ '+(d>0&&isFinite(d)?Math.round(Math.min(100,b/d*100))+'%':Math.round(b)+'s');
+  return (d>0&&isFinite(d)?Math.round(Math.min(100,b/d*100))+'%':Math.round(b)+'s');
 }
 function startMp4Now(seekTarget,shouldPlay){
   if(seekTarget>0&&Math.abs((VE.currentTime||0)-seekTarget)>0.8){
@@ -773,7 +891,7 @@ VE.addEventListener('error',()=>{
   toast(
     c===3?'Tu celular no puede decodificar ese video (formato). Conviértelo a MP4 H.264':
     c===4?'El enlace no abre o el formato no es compatible':
-    c===2?'Se cortó la conexión con el video. Toca 🔄 Recargar':
+    c===2?'Se cortó la conexión con el video. Toca Recargar':
     'No pude reproducir ese video'
   );
 });
@@ -916,20 +1034,18 @@ setInterval(()=>{
   }
   lt=ct;lp=now;
   const d=ct-ex;
-  dbg.textContent=!D.playing?'⏸':(Math.abs(d)<1.3?'🟢 ':'🟠 ')+(d>=0?'+':'')+d.toFixed(1)+'s';
+  dbg.textContent=!D.playing?'PAUSA':(Math.abs(d)<1.3?'SYNC ':'DESV ')+(d>=0?'+':'')+d.toFixed(1)+'s';
 },450);
 
 // =====================================================
 //  LUCES AMBIENTALES / RGB DE ALTA INTENSIDAD
 // =====================================================
-const AM=['rgb','video','off'],AI={rgb:'🌈',video:'💡',off:'⚫'},AN={rgb:'🌈 RGB arcoíris',video:'💡 Colores del video',off:'⚫ Luces apagadas'};
+const AM=['rgb','video','off'],AN={rgb:'Luz RGB activa',video:'Luz del video activa',off:'Luces apagadas'};
 let amb=AM.includes(localStorage.amb)?localStorage.amb:'rgb',aCur=null,aTgt=null;
 const AC={};
-$('ambb').textContent=AI[amb];
 function ambNext(){
   amb=AM[(AM.indexOf(amb)+1)%AM.length];
   localStorage.amb=amb;
-  $('ambb').textContent=AI[amb];
   toast(AN[amb]);
   aTgt=null;
 }
@@ -1100,7 +1216,7 @@ function conn(){
     (l||[]).forEach(x=>{
       const d=document.createElement('div');d.className='p';
       const a=document.createElement('i');a.textContent=(x.e||(x.n&&x.n[0])||'?').toUpperCase();a.style.background=grad(x.c);
-      const n=document.createElement('span');n.textContent=x.n+(x.o?' ♛':'');
+      const n=document.createElement('span');n.textContent=x.n+(x.o?' (Host)':'');
       d.append(a,n);el.appendChild(d);
     });
   });
@@ -1135,7 +1251,7 @@ function conn(){
     const b=$('rdy');
     if(!d||!d.on){b.style.display='none';iReady=false;$('rdyb').style.display='block';return}
     b.style.display='flex';
-    $('rdyx').textContent='🤝 Esperando a todos: '+d.n+'/'+d.total;
+    $('rdyx').textContent='Esperando a todos: '+d.n+'/'+d.total;
     $('rdyb').style.display=iReady?'none':'block';
   });
   S.on('cd',()=>{
@@ -1150,17 +1266,17 @@ function loadRooms(){
   if(!S||!S.connected)return;
   S.emit('my',l=>{
     const el=$('rl');el.innerHTML='';
-    if(!l||!l.length)el.innerHTML='<div class="empty">Aún no tienes salas.<br>Crea una abajo 👇</div>';
+    if(!l||!l.length)el.innerHTML='<div class="empty">Aún no tienes salas.<br>Crea una abajo.</div>';
     (l||[]).forEach(r=>{
       const d=document.createElement('div');d.className='it';
-      const ic=document.createElement('div');ic.className='ico';ic.textContent='🎬';
+      const ic=document.createElement('div');ic.className='ico';ic.appendChild(svgEl('i-film'));
       const inf=document.createElement('div');inf.style.cssText='flex:1;min-width:0';
       const b=document.createElement('div');b.className='t';b.textContent=r.name;
       const sm=document.createElement('small');sm.className='mu';
-      sm.textContent=r.n+' conectados'+(r.sch?' · 🗓 '+new Date(r.sch).toLocaleString('es',{weekday:'short',hour:'numeric',minute:'2-digit'}):'');
+      sm.textContent=r.n+' conectados'+(r.sch?' · '+new Date(r.sch).toLocaleString('es',{weekday:'short',hour:'numeric',minute:'2-digit'}):'');
       inf.append(b,sm);d.append(ic,inf);
       if(r.own){
-        const k=document.createElement('button');k.className='g sm';k.textContent='🗑';
+        const k=document.createElement('button');k.className='g sm';k.appendChild(svgEl('i-trash'));
         k.onclick=e=>{e.stopPropagation();if(confirm('¿Eliminar la sala "'+r.name+'"?')){S.emit('del',r.id);setTimeout(loadRooms,300)}};
         d.appendChild(k);
       }
@@ -1221,7 +1337,7 @@ window.onYouTubeIframeAPIReady=()=>{
 };
 
 function thumb(x){
-  if(x.u){const d=document.createElement('div');d.className='th';d.textContent='🎞';return d}
+  if(x.u){const d=document.createElement('div');d.className='th';d.appendChild(svgEl('i-film','ico-svg ico-lg'));return d}
   const im=new Image();im.loading='lazy';im.src='https://i.ytimg.com/vi/'+encodeURIComponent(x.id)+'/mqdefault.jpg';
   return im;
 }
@@ -1231,18 +1347,26 @@ function mk(x,sub,btns,onclick){
   const t=document.createElement('div');t.className='t';t.textContent=x.t||'Video';w.appendChild(t);
   if(sub){const s=document.createElement('small');s.className='mu';s.textContent=sub;w.appendChild(s)}
   d.append(thumb(x),w);
-  btns.forEach(([l,f,c])=>{const b=document.createElement('button');b.className=(c===undefined?'g':c)+' sm';b.textContent=l;b.onclick=e=>{e.stopPropagation();f()};d.appendChild(b)});
+  btns.forEach(([l,f,c])=>{
+    const b=document.createElement('button');
+    b.className=(c===undefined?'g':c)+' sm';
+    if(l&&l.icon)b.appendChild(svgEl(l.icon));
+    if(l&&l.txt)b.appendChild(document.createTextNode(l.txt));
+    else if(typeof l==='string')b.textContent=l;
+    b.onclick=e=>{e.stopPropagation();f()};
+    d.appendChild(b);
+  });
   if(onclick)d.onclick=onclick;
   return d;
 }
 
 function rl(){
   const el=$('ql');el.innerHTML='';
-  if(!Q.length)el.innerHTML='<div class="empty">La lista está vacía.<br>Pega un enlace arriba 👆</div>';
+  if(!Q.length)el.innerHTML='<div class="empty">La lista está vacía.<br>Pega un enlace arriba.</div>';
   Q.forEach((x,i)=>{
     const d=document.createElement('div');d.className='it'+(i===cur?' on':'');
-    const b=document.createElement('div');b.className='t';b.textContent=(i===cur?'▶ ':'')+(x.t||('Video '+(i+1)));
-    const k=document.createElement('button');k.className='g sm';k.textContent='✕';
+    const b=document.createElement('div');b.className='t';b.textContent=(i===cur?'[ACTIVO] ':'')+(x.t||('Video '+(i+1)));
+    const k=document.createElement('button');k.className='g sm';k.appendChild(svgEl('i-close'));
     k.onclick=e=>{e.stopPropagation();S.emit('rm',i)};
     d.append(thumb(x),b,k);d.onclick=()=>S.emit('play',i);el.appendChild(d);
   });
@@ -1311,16 +1435,16 @@ function propose(){
 }
 function rv(){
   const el=$('vl');el.innerHTML='';
-  if(!V.length)el.innerHTML='<div class="empty">Nadie ha propuesto nada.<br>Pega un enlace arriba o usa 🗳 en la Cartelera.</div>';
+  if(!V.length)el.innerHTML='<div class="empty">Nadie ha propuesto nada.<br>Pega un enlace arriba o usa Votar en la Cartelera.</div>';
   [...V].sort((a,b)=>b.n-a.n).forEach(x=>{
-    const btns=[['👍 '+x.n,()=>S.emit('vote',x.id),x.me?'':undefined]];
-    if(OWN)btns.push(['＋ Lista',()=>S.emit('pick',x.id,0)]);
+    const btns=[[{icon:'i-thumb',txt:' '+x.n},()=>S.emit('vote',x.id),x.me?'':undefined]];
+    if(OWN)btns.push([{icon:'i-plus',txt:' Lista'},()=>S.emit('pick',x.id,0)]);
     el.appendChild(mk(x,'Propuesto por '+x.by,btns));
   });
   $('win').style.display=OWN&&V.length?'block':'none';
 }
 
-const CATS=[['🔥 Acción','acción'],['👻 Terror','terror'],['😂 Comedia','comedia'],['🎭 Drama','drama'],['🧸 Animación','animación'],['🚀 Sci-Fi','ciencia ficción']];
+const CATS=[['Acción','acción'],['Terror','terror'],['Comedia','comedia'],['Drama','drama'],['Animación','animación'],['Sci-Fi','ciencia ficción']];
 CATS.forEach(([l,q])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>srch('película completa en español '+q);$('chips').appendChild(b)});
 async function srch(q){
   q=(q||'').trim();if(!q)return;
@@ -1332,8 +1456,8 @@ async function srch(q){
     if(j.nokey){$('sres').textContent='Falta poner YOUTUBE_API_KEY en Render para buscar.';return}
     $('sres').textContent=(j.items&&j.items.length)?'':'Sin resultados';
     (j.items||[]).forEach(x=>$('cres').appendChild(mk(x,x.ch,[
-      ['＋',()=>{S.emit('add',[{id:x.id,t:x.t}]);toast('Añadido a la lista')}],
-      ['🗳',()=>{S.emit('prop',{id:x.id,t:x.t});toast('Propuesto a votación')}]
+      [{icon:'i-plus'},()=>{S.emit('add',[{id:x.id,t:x.t}]);toast('Añadido a la lista')}],
+      [{icon:'i-vote'},()=>{S.emit('prop',{id:x.id,t:x.t});toast('Propuesto a votación')}]
     ],()=>S.emit('add',[{id:x.id,t:x.t}],1))));
   }catch(e){$('sres').textContent='No pude buscar'}
 }
@@ -1369,7 +1493,7 @@ function rsch(){
   b.style.display='flex';
   const d=SCH.ts-Date.now();
   const when=new Date(SCH.ts).toLocaleString('es',{weekday:'long',hour:'numeric',minute:'2-digit'});
-  $('schx').textContent='🗓 '+(SCH.t?SCH.t+' · ':'')+when+' — '+(d>0?'faltan '+fmt(d):'¡Es la hora! 🍿');
+  $('schx').textContent=(SCH.t?SCH.t+' · ':'')+when+' — '+(d>0?'faltan '+fmt(d):'¡Es la hora!');
 }
 setInterval(()=>{if(SCH&&inRoom)rsch()},1000);
 
@@ -1384,8 +1508,10 @@ function addChat(d){
   const item=ym?{id:ym[1],t:''}:mm?mp4Item(mm[0]):null;
   if(item){
     const a=document.createElement('div');a.className='acts';
-    [['▶ Reproducir',1],['＋ Añadir',0]].forEach(([t,p])=>{
-      const k=document.createElement('button');k.className='g sm';k.textContent=t;
+    [[{icon:'i-play',txt:' Reproducir'},1],[{icon:'i-plus',txt:' Añadir'},0]].forEach(([l,p])=>{
+      const k=document.createElement('button');k.className='g sm';
+      k.appendChild(svgEl(l.icon));
+      k.appendChild(document.createTextNode(l.txt));
       k.onclick=()=>S.emit('add',[item],p);a.appendChild(k);
     });
     e.appendChild(a);
