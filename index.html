@@ -53,7 +53,6 @@ h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.025em}
 h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
 p{margin:0}
 
-/* Íconos vectoriales limpios */
 .ico-svg{
   width:18px;
   height:18px;
@@ -64,10 +63,6 @@ p{margin:0}
   stroke-width:2;
   stroke-linecap:round;
   stroke-linejoin:round
-}
-.ico-svg.fill{
-  fill:currentColor;
-  stroke:none
 }
 .ico-lg{width:21px;height:21px}
 .ico-tab{width:20px;height:20px}
@@ -139,6 +134,12 @@ button.sm{
   font-size:12.5px;
   border-radius:13px;
   white-space:nowrap
+}
+button.vip-active{
+  background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%);
+  color:#fff;
+  border-color:rgba(254,243,199,.45);
+  box-shadow:0 6px 18px rgba(245,158,11,.32),inset 0 1px 0 rgba(255,255,255,.35)
 }
 
 .card{
@@ -237,6 +238,20 @@ button.sm{
   letter-spacing:0;
   backdrop-filter:blur(10px)
 }
+.vip-badge{
+  display:none;
+  align-items:center;
+  gap:4px;
+  background:linear-gradient(135deg,#f59e0b,#d97706);
+  color:#fff;
+  font-size:11px;
+  font-weight:800;
+  padding:3px 8px;
+  border-radius:99px;
+  letter-spacing:.03em;
+  flex:none
+}
+.vip-badge.on{display:inline-flex}
 
 #vid{
   position:relative;
@@ -251,6 +266,48 @@ button.sm{
 }
 #vid iframe{width:100%;height:100%}
 #mv{display:none;width:100%;height:100%;background:#000;object-fit:contain}
+
+#rx-layer{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:5
+}
+.rx-pop{
+  position:absolute;
+  bottom:14px;
+  background:rgba(12,16,29,.86);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;
+  padding:5px 12px;
+  font-size:13px;
+  font-weight:700;
+  color:#fff;
+  box-shadow:0 8px 20px rgba(0,0,0,.5);
+  animation:rxFloat 2.1s ease-out forwards
+}
+@keyframes rxFloat{
+  0%{opacity:0;transform:translateY(8px) scale(.9)}
+  18%{opacity:1;transform:translateY(0) scale(1)}
+  80%{opacity:1;transform:translateY(-44px) scale(1)}
+  100%{opacity:0;transform:translateY(-64px) scale(.94)}
+}
+
+#vip-bar{
+  display:none;
+  align-items:center;
+  gap:7px;
+  padding:0 12px;
+  flex:none;
+  flex-wrap:wrap
+}
+#vip-bar.on{display:flex}
+#vip-bar button.rx-btn{
+  padding:6px 11px;
+  font-size:12px;
+  border-radius:999px
+}
 
 #amb{
   position:absolute;
@@ -574,6 +631,9 @@ button.sm{
   <symbol id="i-spark" viewBox="0 0 24 24">
     <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>
   </symbol>
+  <symbol id="i-vip" viewBox="0 0 24 24">
+    <path d="M3 18h18l-2-10-4.5 4L12 6l-2.5 6L5 8l-2 10z"/>
+  </symbol>
 </svg>
 
 <div id="auth" class="s" style="justify-content:center">
@@ -598,13 +658,18 @@ button.sm{
     <div class="row" style="padding:0;min-width:0">
       <button class="g sm" onclick="back()" aria-label="Volver"><svg class="ico-svg"><use href="#i-back"/></svg></button>
       <b id="rn" style="font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></b>
+      <span id="vip-badge" class="vip-badge"><svg class="ico-svg" style="width:13px;height:13px"><use href="#i-vip"/></svg> VIP</span>
     </div>
     <div class="row" style="padding:0">
       <span id="dbg" class="mu"></span>
       <button id="ambb" class="g sm" onclick="ambNext()" title="Modo de luces"><svg class="ico-svg"><use href="#i-amb"/></svg></button>
     </div>
   </div>
-  <div id="vid"><div id="pl"></div><video id="mv" controls playsinline preload="auto"></video></div>
+  <div id="vid">
+    <div id="pl"></div>
+    <video id="mv" controls playsinline preload="auto"></video>
+    <div id="rx-layer"></div>
+  </div>
   <div class="ctl">
     <button class="g" onclick="prevV()" title="Anterior"><svg class="ico-svg"><use href="#i-prev"/></svg></button>
     <button class="g" onclick="seekBy(-10)" title="Retroceder 10s"><svg class="ico-svg"><use href="#i-rew10"/></svg> 10</button>
@@ -620,10 +685,18 @@ button.sm{
     <button class="g sm" onclick="S.emit('nowait')" aria-label="Cancelar"><svg class="ico-svg"><use href="#i-close"/></svg></button>
   </div>
   <div class="acts2">
+    <button id="vip-btn" class="g sm" onclick="toggleVip()"><svg class="ico-svg"><use href="#i-vip"/></svg> VIP</button>
     <button class="g sm" onclick="share()"><svg class="ico-svg"><use href="#i-share"/></svg> Invitar</button>
     <button class="g sm" onclick="reloadV()"><svg class="ico-svg"><use href="#i-reload"/></svg> Recargar</button>
     <button class="g sm" onclick="startWait()"><svg class="ico-svg"><use href="#i-sync"/></svg> Empezar juntos</button>
     <button class="g sm" onclick="openSch()"><svg class="ico-svg"><use href="#i-cal"/></svg> Función</button>
+  </div>
+  <div id="vip-bar">
+    <button class="g rx-btn" onclick="vipRx('HAHA')">HAHA</button>
+    <button class="g rx-btn" onclick="vipRx('WOW')">WOW</button>
+    <button class="g rx-btn" onclick="vipRx('TOP')">TOP</button>
+    <button class="g rx-btn" onclick="vipRx('LOVE')">LOVE</button>
+    <button class="sm" style="margin-left:auto" onclick="vipSyncAll()"><svg class="ico-svg"><use href="#i-sync"/></svg> Alinear</button>
   </div>
   <div class="row"><input id="lk" placeholder="Pega un enlace de YouTube o un video .mp4"><button onclick="addLink()"><svg class="ico-svg"><use href="#i-plus"/></svg> Añadir</button></div>
   <div class="tabs">
@@ -675,7 +748,7 @@ button.sm{
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 const $=i=>document.getElementById(i);
-let S,Q=[],V=[],cur=-1,ready=true,want=null,cr=null,inRoom=false,OWN=false,SCH=null,iReady=false;
+let S,Q=[],V=[],cur=-1,ready=true,want=null,cr=null,inRoom=false,OWN=false,SCH=null,iReady=false,VIP=false;
 let YP=null,yReady=false,kind='yt',mp4cors=false,mpend=null,mpUrl='',lastV=-9,mpT=0,mpW=false;
 const ID=/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
 const MP4=/https?:\/\/[^\s]+?\.(?:mp4|webm|m4v|mov)(?:\?[^\s]*)?/i;
@@ -703,6 +776,43 @@ function svgEl(id,cls='ico-svg'){
   u.setAttribute('href','#'+id);
   s.appendChild(u);
   return s;
+}
+
+function vipKey(){return 'vip_room_'+(cr||'default')}
+function renderVip(){
+  $('vip-badge').classList.toggle('on',!!VIP);
+  $('vip-btn').classList.toggle('vip-active',!!VIP);
+  $('vip-bar').classList.toggle('on',!!VIP);
+}
+function toggleVip(){
+  if(!cr)return;
+  if(!OWN)return toast('Solo el anfitrión de la sala puede cambiar el Modo VIP');
+  VIP=!VIP;
+  localStorage.setItem(vipKey(),VIP?'1':'0');
+  renderVip();
+  if(S&&S.connected)S.emit('vip',{on:VIP});
+  toast(VIP?'Modo VIP activado':'Modo VIP desactivado');
+}
+function canControl(){return !VIP||OWN}
+function pushReaction(tag,by){
+  const layer=$('rx-layer');if(!layer)return;
+  const el=document.createElement('div');
+  el.className='rx-pop';
+  el.style.left=(12+Math.random()*62)+'%';
+  el.textContent=tag+(by?' · '+by:'');
+  layer.appendChild(el);
+  setTimeout(()=>el.remove(),2150);
+}
+function vipRx(tag){
+  const who=localStorage.n||'VIP';
+  pushReaction(tag,who);
+  if(S&&S.connected)S.emit('rx',{tag,by:who});
+}
+function vipSyncAll(){
+  if(cur<0)return toast('No hay video reproduciéndose');
+  const t=curT();
+  emitSt(D.playing,t);
+  toast('Sincronización enviada a la sala');
 }
 
 function getInviteRoom(){
@@ -948,32 +1058,40 @@ function reloadV(){
 function curT(){return pTime()}
 function seekBy(d){
   if(cur<0)return;
+  if(!canControl())return toast('Modo VIP activo: solo el anfitrión puede adelantar o retroceder');
   const t=Math.max(0,curT()+d);
   emitSt(D.playing,t);
   cmd(()=>P.seekTo(t),1800);
 }
 function toggle(){
   if(cur<0)return;
+  if(!canControl())return toast('Modo VIP activo: solo el anfitrión puede pausar o reanudar');
   const t=curT();
   if(D.playing){emitSt(false,t);cmd(()=>P.pauseVideo(),1500)}
   else{emitSt(true,t);cmd(()=>P.playVideo(),1500)}
 }
-function prevV(){if(cur>0&&S)S.emit('play',cur-1)}
-function nextV(){if(cur>=0&&cur<Q.length-1&&S)S.emit('play',cur+1)}
+function prevV(){
+  if(!canControl())return toast('Modo VIP activo: solo el anfitrión cambia de video');
+  if(cur>0&&S)S.emit('play',cur-1);
+}
+function nextV(){
+  if(!canControl())return toast('Modo VIP activo: solo el anfitrión cambia de video');
+  if(cur>=0&&cur<Q.length-1&&S)S.emit('play',cur+1);
+}
 function sc(e){
   const s=e&&e.data;
   if(s===1&&cur>=0&&Q[cur]&&!Q[cur].t&&!Q[cur].u){
     try{const t=P.getVideoData&&P.getVideoData().title;if(t&&S)S.emit('ti',{i:cur,t})}catch(err){}
   }
   if(s===1){$('tap').style.display='none';clearTimeout(pauseT);pp=false;ld=false}
-  if(!busy()&&!ld){
+  if(!busy()&&!ld&&canControl()){
     if(s===1&&ls!==1&&!D.playing)emitSt(true,pTime());
     else if(s===2&&ls===1&&D.playing){
       pp=true;clearTimeout(pauseT);
       pauseT=setTimeout(()=>{pp=false;if(pState()===2&&!busy()&&D.playing)emitSt(false,pTime())},500);
     }
   }
-  if(s===0&&!busy()&&S)S.emit('next',cur);
+  if(s===0&&!busy()&&canControl()&&S)S.emit('next',cur);
   ls=s;syncLed();
 }
 setInterval(()=>{
@@ -1005,7 +1123,7 @@ setInterval(()=>{
     if(D.playing&&!busy()&&now-lastTry>3000){lastTry=now;cmd(()=>P.playVideo(),1600)}
     return;
   }
-  if(!busy()&&now-lastEmit>1400&&Math.abs(jump)>2.2){
+  if(!busy()&&now-lastEmit>1400&&Math.abs(jump)>2.2&&canControl()){
     emitSt(s===1,ct);
     lt=ct;lp=now;dbg.textContent='↔';
     return;
@@ -1221,6 +1339,8 @@ function conn(){
     });
   });
   S.on('chat',addChat);
+  S.on('vip',d=>{if(!d)return;VIP=!!d.on;if(cr)localStorage.setItem(vipKey(),VIP?'1':'0');renderVip()});
+  S.on('rx',d=>{if(d&&d.tag)pushReaction(d.tag,d.by||'')});
   S.on('q',d=>{if(!d)return;Q=Array.isArray(d.q)?d.q:[];cur=typeof d.cur==='number'?d.cur:-1;rl()});
   S.on('go',d=>{
     if(!d)return;
@@ -1307,6 +1427,8 @@ function enter(id,re,fromInvite){
     Q=Array.isArray(a.q)?a.q:[];
     cur=typeof a.cur==='number'?a.cur:-1;
     OWN=!!a.own;SCH=a.sch||null;
+    VIP=typeof a.vip==='boolean'?a.vip:(localStorage.getItem(vipKey())==='1');
+    renderVip();
     D=a.st?{playing:!!a.st.playing,t:Math.max(0,+a.st.t||0),at:+a.st.at||sn()}:{playing:false,t:0,at:sn()};
     show('room');
     $('rn').textContent=a.name;
@@ -1317,7 +1439,7 @@ function enter(id,re,fromInvite){
 }
 function back(){
   if(S)S.emit('out');
-  cr=null;ls=-1;ps=-1;np=0;ld=false;remoteLockUntil=0;setRate(1);
+  cr=null;VIP=false;renderVip();ls=-1;ps=-1;np=0;ld=false;remoteLockUntil=0;setRate(1);
   D={playing:false,t:0,at:sn()};syncLed();
   $('tap').style.display='none';$('dbg').textContent='';
   cmd(()=>P.stopVideo(),1200);
@@ -1367,8 +1489,17 @@ function rl(){
     const d=document.createElement('div');d.className='it'+(i===cur?' on':'');
     const b=document.createElement('div');b.className='t';b.textContent=(i===cur?'[ACTIVO] ':'')+(x.t||('Video '+(i+1)));
     const k=document.createElement('button');k.className='g sm';k.appendChild(svgEl('i-close'));
-    k.onclick=e=>{e.stopPropagation();S.emit('rm',i)};
-    d.append(thumb(x),b,k);d.onclick=()=>S.emit('play',i);el.appendChild(d);
+    k.onclick=e=>{
+      e.stopPropagation();
+      if(!canControl())return toast('Modo VIP activo: solo el anfitrión edita la lista');
+      S.emit('rm',i);
+    };
+    d.append(thumb(x),b,k);
+    d.onclick=()=>{
+      if(!canControl())return toast('Modo VIP activo: solo el anfitrión cambia de video');
+      S.emit('play',i);
+    };
+    el.appendChild(d);
   });
   $('cnt').textContent=Q.length+(Q.length===1?' video en la lista':' videos en la lista');
 }
@@ -1389,6 +1520,7 @@ function mp4Item(u){
   return{u:fixUrl(u),t:n.slice(0,100)};
 }
 function addLink(){
+  if(!canControl())return toast('Modo VIP activo: solo el anfitrión agrega videos');
   const v=$('lk').value.trim();if(!v)return;$('lk').value='';
   const l=v.match(/[?&]list=([\w-]+)/),i=v.match(ID),m=v.match(MP4);
   if(l)imp(l[1]);
@@ -1512,7 +1644,11 @@ function addChat(d){
       const k=document.createElement('button');k.className='g sm';
       k.appendChild(svgEl(l.icon));
       k.appendChild(document.createTextNode(l.txt));
-      k.onclick=()=>S.emit('add',[item],p);a.appendChild(k);
+      k.onclick=()=>{
+        if(!canControl())return toast('Modo VIP activo: solo el anfitrión controla la reproducción');
+        S.emit('add',[item],p);
+      };
+      a.appendChild(k);
     });
     e.appendChild(a);
   }
