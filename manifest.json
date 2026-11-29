@@ -1,7 +1,9 @@
 {
+  "id": "/",
   "name": "Cine con amigos",
   "short_name": "Cine",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#05060b",
   "theme_color": "#05060b",
@@ -11,7 +13,7 @@
       "src": "https://cdn-icons-png.flaticon.com/512/716/716429.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
