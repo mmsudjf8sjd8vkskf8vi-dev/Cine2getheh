@@ -552,53 +552,6 @@ button.sm{
   animation:itemIn .25s cubic-bezier(.22,1,.36,1) both
 }
 
-/* Mini tarjeta elegante y compacta: Dúo Dinámico */
-.duo-mini{
-  margin:0 12px;
-  padding:8px 12px;
-  border-radius:15px;
-  background:linear-gradient(135deg,color-mix(in srgb,var(--a1) 14%,rgba(16,19,34,.88)),color-mix(in srgb,var(--a2) 12%,rgba(16,19,34,.88)));
-  border:1px solid color-mix(in srgb,var(--a1) 34%,rgba(255,255,255,.14));
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  flex:none;
-  box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.10)
-}
-.duo-left{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  min-width:0
-}
-.duo-badge{
-  padding:3px 8px;
-  border-radius:999px;
-  background:var(--ac);
-  color:#fff;
-  font-size:10.5px;
-  font-weight:800;
-  letter-spacing:.03em;
-  text-transform:uppercase;
-  flex:none
-}
-.duo-txt{
-  font-size:12.5px;
-  font-weight:700;
-  color:var(--tx);
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis
-}
-.duo-days{
-  font-size:12px;
-  font-weight:800;
-  color:#ffd6a5;
-  flex:none;
-  cursor:pointer
-}
-
 .acts2{
   display:flex;
   gap:9px;
@@ -997,16 +950,6 @@ button.sm{
     <button class="g" onclick="seekBy(10)" title="Adelantar 10s">10 <svg class="ico-svg"><use href="#i-fwd10"/></svg></button>
     <button class="g" onclick="nextV()" title="Siguiente"><svg class="ico-svg"><use href="#i-next"/></svg></button>
   </div>
-
-  <!-- Contador compacto tipo Dúo Dinámico -->
-  <div class="duo-mini" onclick="openDuoModal()" title="Toca para ajustar fecha de inicio">
-    <div class="duo-left">
-      <span class="duo-badge">Dúo</span>
-      <span class="duo-txt" id="duoLabel">Dúo dinámico de cine</span>
-    </div>
-    <span class="duo-days" id="duoDays">1 día juntos</span>
-  </div>
-
   <div id="tap" class="ban" style="border-color:#f97316">Toca reproducir en el video para unirte</div>
   <div id="sch" class="ban"><span id="schx" style="flex:1"></span></div>
   <div id="rdy" class="ban">
@@ -1080,15 +1023,6 @@ button.sm{
   <button type="button" class="g" onclick="closeModal('mdP')">Cerrar</button>
 </div></div>
 
-<!-- Mini modal compacto para ajustar fecha del Dúo Dinámico -->
-<div id="mdDuo" class="modal"><div class="card" style="width:100%;max-width:340px">
-  <h3>Dúo dinámico</h3>
-  <p class="mu" style="font-size:13px">Elige desde qué día cuentan sus películas juntos.</p>
-  <input id="duoDate" type="date">
-  <button type="button" onclick="saveDuo()">Guardar fecha</button>
-  <button type="button" class="g" onclick="closeModal('mdDuo')">Cerrar</button>
-</div></div>
-
 <div id="mdS" class="modal"><div class="card" style="width:100%;max-width:380px">
   <h3>Programar función</h3>
   <input id="sdt" type="datetime-local">
@@ -1103,9 +1037,6 @@ button.sm{
 <script src="/socket.io/socket.io.js"></script>
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
-/* RESPALDO RAPIDO (VERSION SIN DUO DINAMICO):
-   Si quieres quitar el cuadrito de Dúo dinámico, borra el bloque <div class="duo-mini">...</div>,
-   el <div id="mdDuo">...</div> y las funciones renderDuo / openDuoModal / saveDuo. */
 const $=i=>document.getElementById(i);
 let S,Q=[],V=[],cur=-1,ready=true,want=null,cr=null,inRoom=false,OWN=false,SCH=null,iReady=false;
 let YP=null,yReady=false,kind='yt',mp4cors=false,mpend=null,mpUrl='',lastV=-9,mpT=0,mpW=false;
@@ -1143,38 +1074,6 @@ function accent(c){
 }
 accent(+localStorage.c||0);
 
-function getDuoStart(){
-  const saved=(localStorage.duoStart||'').trim();
-  if(/^\d{4}-\d{2}-\d{2}$/.test(saved))return saved;
-  const today=new Date().toISOString().slice(0,10);
-  localStorage.duoStart=today;
-  return today;
-}
-function renderDuo(){
-  const dEl=$('duoDays'),lEl=$('duoLabel');
-  if(!dEl||!lEl)return;
-  const startStr=getDuoStart();
-  const [y,m,d]=startStr.split('-').map(Number);
-  const startMs=Date.UTC(y,(m||1)-1,d||1);
-  const now=new Date();
-  const nowMs=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate());
-  const days=Math.max(1,Math.floor((nowMs-startMs)/86400000)+1);
-  dEl.textContent=days+(days===1?' día':' días');
-  lEl.textContent=(localStorage.n||'Tú')+' + Dúo';
-}
-function openDuoModal(){
-  $('duoDate').value=getDuoStart();
-  openModal('mdDuo');
-}
-function saveDuo(){
-  const v=$('duoDate').value;
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return toast('Elige una fecha válida');
-  localStorage.duoStart=v;
-  renderDuo();
-  closeModal('mdDuo');
-  toast('Fecha del dúo guardada');
-}
-
 function getPhoto(){
   const u=(localStorage.pimg||'').trim();
   if(!u)return '';
@@ -1184,6 +1083,13 @@ function getPhoto(){
 function getFrame(){
   const f=localStorage.pfr||'rgb-spin';
   return FRAMES.some(x=>x[0]===f)?f:'rgb-spin';
+}
+function sanitizeRemotePhoto(u){
+  const s=String(u||'').trim();
+  if(!s)return '';
+  if(/^https?:\/\//i.test(s))return s;
+  if(/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)&&s.length<350000)return s;
+  return '';
 }
 function buildAvatar(opts={},size='sm'){
   const av=opts.av!=null?String(opts.av):(localStorage.e||'av-wolf');
@@ -1230,7 +1136,6 @@ function renderMeBtn(){
   const sp=document.createElement('span');
   sp.textContent=localStorage.n||'Perfil';
   b.appendChild(sp);
-  renderDuo();
 }
 
 let D={playing:false,t:0,at:0};
@@ -1295,7 +1200,6 @@ function show(x){
     }
   });
   inRoom=x==='room';
-  if(inRoom)renderDuo();
   syncLed();
 }
 function toast(m){
@@ -1408,12 +1312,12 @@ function onPhotoFile(ev){
     im.onload=()=>{
       try{
         const cv=document.createElement('canvas');
-        cv.width=160;cv.height=160;
+        cv.width=128;cv.height=128;
         const ctx=cv.getContext('2d');
         const s=Math.min(im.width,im.height);
         const sx=(im.width-s)/2,sy=(im.height-s)/2;
-        ctx.drawImage(im,sx,sy,s,s,0,0,160,160);
-        pphoto=cv.toDataURL('image/jpeg',0.76);
+        ctx.drawImage(im,sx,sy,s,s,0,0,128,128);
+        pphoto=cv.toDataURL('image/jpeg',0.62);
       }catch(e){
         pphoto=String(rd.result||'');
       }
@@ -1471,6 +1375,11 @@ function openProf(){
   refreshProfPreview();
   openModal('mdP');
 }
+function emitProfSync(name,av,col,photo,frame){
+  if(!S||!S.connected)return;
+  const sharedPhoto=sanitizeRemotePhoto(photo);
+  S.emit('prof',{n:name,e:sharedPhoto?'📷':av,c:col,photo:sharedPhoto,frame:frame||'rgb-spin'});
+}
 function saveProf(){
   const uVal=$('pPhotoUrl').value.trim();
   if(/^https?:\/\//i.test(uVal))pphoto=uVal;
@@ -1498,7 +1407,8 @@ function saveProf(){
     commit();
     return;
   }
-  S.emit('prof',{n:rawName,e:emitAvatar,c:pc},a=>{
+  const sharedPhoto=sanitizeRemotePhoto(pphoto);
+  S.emit('prof',{n:rawName,e:emitAvatar,c:pc,photo:sharedPhoto,frame:pfr},a=>{
     if(a&&!a.e&&a.n)localStorage.n=a.n;
     commit();
   });
@@ -1944,6 +1854,7 @@ function conn(){
       if(localStorage.c===undefined)localStorage.c=p.c||0;
       accent(+localStorage.c||0);
       renderMeBtn();
+      emitProfSync(localStorage.n||p.n||'Invitado',localStorage.e||'av-wolf',+localStorage.c||0,getPhoto(),getFrame());
     });
     renderMeBtn();
     const inv=getInviteRoom();
@@ -1960,13 +1871,14 @@ function conn(){
     const el=$('pp');el.innerHTML='';
     (l||[]).forEach((x,idx)=>{
       const d=document.createElement('div');d.className='p';stagger(d,idx);
-      const isMe=x.n===localStorage.n;
+      const isMe=!!(x.me||(localStorage.n&&x.n===localStorage.n));
+      const sharedPhoto=sanitizeRemotePhoto(x.photo);
       const a=buildAvatar({
         av:isMe?(localStorage.e||x.e):x.e,
         c:isMe?(+localStorage.c||0):x.c,
         n:isMe?(localStorage.n||x.n):x.n,
-        photo:isMe?getPhoto():'',
-        frame:isMe?getFrame():'rgb-spin'
+        photo:isMe?getPhoto():sharedPhoto,
+        frame:isMe?getFrame():(x.frame||'rgb-spin')
       },'md');
       const n=document.createElement('span');n.textContent=(isMe&&localStorage.n?localStorage.n:x.n)+(x.o?' (Host)':'');
       d.append(a,n);el.appendChild(d);
@@ -2063,6 +1975,7 @@ function enter(id,re,fromInvite){
     show('room');
     $('rn').textContent=a.name;
     if(!re)$('chat').innerHTML='';
+    emitProfSync(localStorage.n||'Invitado',localStorage.e||'av-wolf',+localStorage.c||0,getPhoto(),getFrame());
     rl();rsch();
     if(!re&&cur>=0&&Q[cur])load(Q[cur],D.playing?expT():D.t,D.playing);
   });
