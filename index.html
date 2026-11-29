@@ -172,7 +172,7 @@ button.sm{padding:6px 11px;font-size:13px;border-radius:10px;white-space:nowrap}
 .acts2{display:flex;gap:7px;overflow-x:auto;padding:0 12px;scrollbar-width:none;flex:none}
 .acts2::-webkit-scrollbar{display:none}
 
-/* Barra inferior estilo cápsula de cristal flotante */
+/* Barra inferior estilo cápsula de cristal más transparente */
 .tabs{
   position:fixed;
   left:14px;
@@ -181,20 +181,20 @@ button.sm{padding:6px 11px;font-size:13px;border-radius:10px;white-space:nowrap}
   display:flex;
   align-items:center;
   gap:4px;
-  background:rgba(20,24,36,.72);
-  border:1px solid rgba(255,255,255,.16);
+  background:rgba(15,20,34,.44);
+  border:1px solid rgba(255,255,255,.18);
   border-radius:999px;
   padding:6px 8px;
   margin:0;
   z-index:20;
-  box-shadow:0 14px 36px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.16);
-  backdrop-filter:blur(22px) saturate(160%);
-  -webkit-backdrop-filter:blur(22px) saturate(160%)
+  box-shadow:0 12px 32px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22);
+  backdrop-filter:blur(16px) saturate(150%);
+  -webkit-backdrop-filter:blur(16px) saturate(150%)
 }
 .tabs button{
   flex:1;
   background:transparent;
-  color:var(--mu);
+  color:rgba(248,250,252,.72);
   padding:6px 2px;
   font-size:10.5px;
   font-weight:600;
@@ -208,9 +208,9 @@ button.sm{padding:6px 11px;font-size:13px;border-radius:10px;white-space:nowrap}
 }
 .tabs button i{font-style:normal;font-size:18px;line-height:1.1}
 .tabs button.on{
-  background:rgba(255,255,255,.15);
+  background:rgba(255,255,255,.18);
   color:#fff;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 12px rgba(0,0,0,.28)
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 3px 10px rgba(0,0,0,.2)
 }
 
 #pan{display:flex;flex:1;min-height:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
