@@ -1117,7 +1117,7 @@ let YP=null,yReady=false,FBP=null,fbPlaying=false,fbPos=0,fbDur=0,fbPend=null;
 let kind='yt',mp4cors=false,mpend=null,mpUrl='',lastV=-9,mpT=0,mpW=false;
 const ID=/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
 const MP4=/https?:\/\/[^\s]+?\.(?:mp4|webm|m4v|mov)(?:\?[^\s]*)?/i;
-const FB_URL=/https?:\/\/(?:www\.|m\.|web\.)?(?:facebook\.com\/(?:[^\/\s]+\/videos\/|reel\/|watch\/?\?v=|video\.php\?v=)|fb\.watch\/)[^\s"'<>]+/i;
+const FB_URL=/https?:\/\/(?:www\.|m\.|web\.)?(?:facebook\.com\/(?:[^\/\s]+\/videos\/|reel\/|watch\/?\?v=|video\.php\?v=|share\/(?:v|r)\/[^\/\s]+|[^\/\s]+\/posts\/[^\/\s]+)|fb\.watch\/[^\s"'<>]+)[^\s"'<>]*/i;
 const PAL=[['#e06c6c','#e09856'],['#b27ce6','#dc74ac'],['#52a8e0','#6b78d6'],['#dc8b4c','#d89c3e'],['#dc6e6e','#dc8e52'],['#4bc29a','#36adc2']];
 const AV_SVG=['av-wolf','av-ghost','av-crown','av-cat','av-skull','av-star','av-alien','av-flame','av-bolt','av-heart','av-dj','av-moon'];
 const EMO_CATS={
@@ -2333,11 +2333,13 @@ function fbItem(u){
   return{fb:clean,t:'Video de Facebook'};
 }
 function parseMediaInput(v){
-  const l=v.match(/[?&]list=([\w-]+)/),i=v.match(ID),fb=v.match(FB_URL),m=v.match(MP4);
+  const clean=String(v||'').trim();
+  const l=clean.match(/[?&]list=([\w-]+)/),i=clean.match(ID),fb=clean.match(FB_URL),m=clean.match(MP4);
   if(l)return{type:'pl',list:l[1]};
   if(i)return{type:'item',item:{id:i[1],t:''}};
   if(fb)return{type:'item',item:fbItem(fb[0])};
   if(m)return{type:'item',item:mp4Item(m[0])};
+  if(/^https?:\/\/(?:[\w-]+\.)?facebook\.com\//i.test(clean))return{type:'item',item:fbItem(clean)};
   return null;
 }
 function addLink(){
