@@ -2573,7 +2573,7 @@ function novaCard(novaMovie){
     return '<a class="nova-btn" href="'+l.url+'" target="_blank" rel="noopener">Buscar en '+l.name+'</a>';
   }).join('');
   var novaTrailer='https://www.youtube.com/results?search_query='+novaEnc('trailer '+novaMovie.title);
-  return '<article class="nova-card"><div class="nova-poster">'+novaEsc(novaMovie.title.charAt(0))+'</div><div class="nova-body"><b>'+novaEsc(novaMovie.title)+'</b><span class="nova-meta">'+novaMovie.year+' \u2022 '+novaEsc(novaMovie.genre)+' \u2022 \u2605 '+Number(novaMovie.rating).toFixed(1)+'</span><p class="nova-syn">'+novaEsc(novaMovie.syn)+'</p><div class="nova-links">'+novaLinksHtml+'<a class="nova-btn" href="'+novaTrailer+'" target="_blank" rel="noopener">Tr\u00e1iler</a></div></div></article>';
+  return '<article class="nova-card"><div class="nova-poster">'+novaEsc(novaMovie.title.charAt(0))+'</div><div class="nova-body"><b>'+novaEsc(novaMovie.title)+'</b><span class="nova-meta">'+novaMovie.year+' \u2022 '+novaEsc(novaMovie.genre)+' \u2022 \u2605 '+Number(novaMovie.rating).toFixed(1)+'</span><p class="nova-syn">'+novaEsc(novaMovie.syn)+'</p><button class="nova-playin" data-nova-title="'+novaEsc(novaMovie.title)+'">\u25b6 Ver adentro</button><div class="nova-links">'+novaLinksHtml+'<a class="nova-btn" href="'+novaTrailer+'" target="_blank" rel="noopener">Tr\u00e1iler</a></div></div></article>';
 }
 function novaRender(){
   var novaGrid=document.getElementById('nova-grid');
@@ -2597,6 +2597,30 @@ function novaInit(){
     });
   });
   novaRender();
+  var novaGrid2=document.getElementById('nova-grid');
+  if(novaGrid2){novaGrid2.addEventListener('click',function(novaEv){
+    var novaBtn=novaEv.target.closest?novaEv.target.closest('.nova-playin'):null;
+    if(!novaBtn)return;
+    var novaTitle=novaBtn.getAttribute('data-nova-title')||'';
+    var novaModal=document.getElementById('nova-modal');
+    var novaFrame=document.getElementById('nova-frame');
+    var novaModalTitle=document.getElementById('nova-modal-title');
+    if(!novaModal||!novaFrame)return;
+    if(novaModalTitle){novaModalTitle.textContent=novaTitle;}
+    novaFrame.src='https://www.youtube-nocookie.com/embed?listType=search&list='+novaEnc(novaTitle+' trailer pelicula')+'&autoplay=1';
+    novaModal.classList.add('nova-open');
+  });}
+  var novaClose=document.getElementById('nova-close');
+  if(novaClose){novaClose.addEventListener('click',function(){
+    var novaModal=document.getElementById('nova-modal');
+    var novaFrame=document.getElementById('nova-frame');
+    if(novaFrame){novaFrame.src='';}
+    if(novaModal){novaModal.classList.remove('nova-open');}
+  });}
+  var novaModalBg=document.getElementById('nova-modal');
+  if(novaModalBg){novaModalBg.addEventListener('click',function(novaEv){
+    if(novaEv.target===novaModalBg){document.getElementById('nova-close').click();}
+  });}
 }
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',novaInit);}else{novaInit();}
 })();
