@@ -918,31 +918,7 @@ button.sm{
   z-index:40;
   animation:pulseSoft .9s ease-in-out infinite
 }
-</style>
-<style>
-/* NOVA GRATIS: solo estilos nuevos, prefijo nova- (no toca nada existente) */
-.nova-panel{color:#fff}
-.nova-title{margin:2px 0 6px;font-size:18px;font-weight:800;letter-spacing:.3px}
-.nova-note{margin:0 0 10px;font-size:13px;line-height:1.5;color:rgba(255,255,255,.72)}
-.nova-search{width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:15px;outline:none;margin-bottom:10px}
-.nova-search:focus{border-color:#ff6b6b}
-.nova-search::placeholder{color:rgba(255,255,255,.45)}
-.nova-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.nova-chip{padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff;cursor:pointer}
-.nova-chip.nova-on{background:#ff6b6b;border-color:#ff6b6b;color:#fff}
-.nova-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.nova-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:14px;overflow:hidden}
-.nova-poster{height:110px;display:grid;place-items:center;font-size:52px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ff6b6b,#ff9f43)}
-.nova-body{padding:10px 11px 12px}
-.nova-body b{display:block;font-size:14px;font-weight:700;line-height:1.25}
-.nova-meta{display:block;font-size:12px;color:rgba(255,255,255,.6);margin:3px 0 6px}
-.nova-syn{font-size:12px;line-height:1.45;color:rgba(255,255,255,.82);margin:0 0 10px}
-.nova-links{display:flex;flex-wrap:wrap;gap:6px}
-.nova-btn{display:inline-block;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;text-decoration:none}
-.nova-btn:hover{background:#ff6b6b;border-color:#ff6b6b}
-.nova-empty{grid-column:1/-1;text-align:center;color:rgba(255,255,255,.6);padding:30px 10px;line-height:1.6}
-</style>
-</head><body>
+</style></head><body>
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
   <symbol id="i-brand" viewBox="0 0 32 32">
@@ -1068,7 +1044,6 @@ button.sm{
     <button onclick="tab(2)"><svg class="ico-svg ico-tab"><use href="#i-list"/></svg>Lista</button>
     <button onclick="tab(3)"><svg class="ico-svg ico-tab"><use href="#i-vote"/></svg>Votar</button>
     <button onclick="tab(4)"><svg class="ico-svg ico-tab"><use href="#i-film"/></svg>Cartelera</button>
-    <button onclick="tab(5)"><svg class="ico-svg ico-tab"><use href="#i-film"/></svg>Gratis</button>
   </div>
   <div id="pan">
     <div class="pn" id="pp"></div>
@@ -1084,13 +1059,6 @@ button.sm{
       <div class="chips" id="chips"></div>
       <div id="sres"></div>
       <div id="cres"></div>
-    </div>
-    <div class="pn nova-panel" id="nova-panel">
-      <h3 class="nova-title">Películas gratis</h3>
-      <p class="nova-note">Para ver juntos y sincronizados usa "Ver juntos en YouTube". Tubi, Pluto TV y ViX no se pueden sincronizar, esas solo se buscan en su plataforma oficial, cada quien por su cuenta.</p>
-      <input id="nova-q" class="nova-search" placeholder="Buscar película…">
-      <div class="nova-chips" id="nova-chips"><button class="nova-chip nova-on" data-nova-genre="Todos">Todos</button><button class="nova-chip" data-nova-genre="Acción">Acción</button><button class="nova-chip" data-nova-genre="Comedia">Comedia</button><button class="nova-chip" data-nova-genre="Drama">Drama</button><button class="nova-chip" data-nova-genre="Terror">Terror</button><button class="nova-chip" data-nova-genre="Animación">Animación</button><button class="nova-chip" data-nova-genre="Ciencia ficción">Ciencia ficción</button></div>
-      <div class="nova-grid" id="nova-grid"></div>
     </div>
   </div>
 </div>
@@ -2525,112 +2493,4 @@ renderMeBtn();
 vis();
 if(localStorage.t)conn();else guest();
 </script>
-
-<script>
-(function(){
-'use strict';
-var NOVA_MOVIES=[
-{id:1,title:'El Padrino',year:1972,genre:'Drama',rating:9.2,grad:'linear-gradient(135deg,#1F2937,#0F172A)',syn:'La familia Corleone, una de las más poderosas de Nueva York, pasa el mando de su imperio a su hijo menor, Michael.'},
-{id:2,title:'Titanic',year:1997,genre:'Drama',rating:7.9,grad:'linear-gradient(135deg,#0E7490,#1E3A8A)',syn:'Un artista pobre y una joven de familia rica se enamoran a bordo del Titanic, en su viaje inaugural.'},
-{id:3,title:'Forrest Gump',year:1994,genre:'Drama',rating:8.8,grad:'linear-gradient(135deg,#65A30D,#166534)',syn:'Forrest, un hombre de gran corazón, vive sin proponérselo los momentos más importantes de la historia de Estados Unidos.'},
-{id:4,title:'Gladiador',year:2000,genre:'Acción',rating:8.5,grad:'linear-gradient(135deg,#B45309,#7C2D12)',syn:'El general Máximo es traicionado y vendido como esclavo. Como gladiador, busca venganza en la arena de Roma.'},
-{id:5,title:'El Señor de los Anillos: La Comunidad del Anillo',year:2001,genre:'Ciencia ficción',rating:8.9,grad:'linear-gradient(135deg,#065F46,#022C22)',syn:'Frodo Bolsón emprende un viaje para destruir el Anillo Único, acompañado por una comunidad de héroes.'},
-{id:6,title:'Matrix',year:1999,genre:'Ciencia ficción',rating:8.7,grad:'linear-gradient(135deg,#15803D,#052E16)',syn:'Neo descubre que la realidad que conoce es una simulación creada por las máquinas.'},
-{id:7,title:'Jurassic Park',year:1993,genre:'Ciencia ficción',rating:8.2,grad:'linear-gradient(135deg,#166534,#14532D)',syn:'Un parque con dinosaurios clonados se sale de control durante su primera visita.'},
-{id:8,title:'Toy Story',year:1995,genre:'Animación',rating:8.3,grad:'linear-gradient(135deg,#2563EB,#1E3A8A)',syn:'Woody y Buzz Lightyear, los juguetes favoritos de Andy, viven una gran aventura cuando se pierden.'},
-{id:9,title:'Shrek',year:2001,genre:'Animación',rating:7.9,grad:'linear-gradient(135deg,#4D7C0F,#365314)',syn:'Un ogro gruñón y un burro parlanchín van a rescatar a la princesa Fiona para recuperar el pantano de Shrek.'},
-{id:10,title:'Coco',year:2017,genre:'Animación',rating:8.4,grad:'linear-gradient(135deg,#C2410C,#7C2D12)',syn:'Miguel viaja a la Tierra de los Muertos para descubrir la historia de su familia y cumplir su sueño de ser músico.'},
-{id:11,title:'Up: Una aventura de altura',year:2009,genre:'Animación',rating:8.3,grad:'linear-gradient(135deg,#0284C7,#0C4A6E)',syn:'Carl, un viudo de 78 años, ata miles de globos a su casa y vuela hasta Sudamérica con un niño explorador.'},
-{id:12,title:'El Rey León',year:1994,genre:'Animación',rating:8.5,grad:'linear-gradient(135deg,#D97706,#92400E)',syn:'Simba, un cachorro de león, debe reclamar su lugar como rey tras la muerte de su padre, Mufasa.'},
-{id:13,title:'Harry Potter y la piedra filosofal',year:2001,genre:'Ciencia ficción',rating:7.6,grad:'linear-gradient(135deg,#6D28D9,#4C1D95)',syn:'Harry descubre que es mago y empieza su primer año en Hogwarts, donde busca la piedra filosofal.'},
-{id:14,title:'Star Wars: Una nueva esperanza',year:1977,genre:'Ciencia ficción',rating:8.6,grad:'linear-gradient(135deg,#111827,#000000)',syn:'Luke Skywalker se une a la Rebelión para rescatar a la princesa Leia y luchar contra el Imperio.'},
-{id:15,title:'Avengers: Endgame',year:2019,genre:'Acción',rating:8.4,grad:'linear-gradient(135deg,#7F1D1D,#450A0A)',syn:'Los Vengadores se reúnen una última vez para deshacer lo que hizo Thanos y salvar al universo.'},
-{id:16,title:'Joker',year:2019,genre:'Drama',rating:8.4,grad:'linear-gradient(135deg,#334155,#0F172A)',syn:'Arthur Fleck, un comediante fracasado, se convierte en el Joker en una ciudad que lo ignora.'},
-{id:17,title:'Parásitos',year:2019,genre:'Drama',rating:8.5,grad:'linear-gradient(135deg,#0F766E,#134E4A)',syn:'Una familia pobre se infiltra poco a poco en la vida de una familia rica, con consecuencias inesperadas.'},
-{id:18,title:'Interestelar',year:2014,genre:'Ciencia ficción',rating:8.7,grad:'linear-gradient(135deg,#1E40AF,#172554)',syn:'Un grupo de astronautas viaja por un agujero de gusano buscando un nuevo hogar para la humanidad.'},
-{id:19,title:'El origen (Inception)',year:2010,genre:'Ciencia ficción',rating:8.8,grad:'linear-gradient(135deg,#155E75,#164E63)',syn:'Un ladrón que roba secretos de los sueños recibe un último trabajo: sembrar una idea en la mente de alguien.'},
-{id:20,title:'Batman: El caballero de la noche',year:2008,genre:'Acción',rating:9.0,grad:'linear-gradient(135deg,#1F2937,#111827)',syn:'Batman enfrenta al Joker, un criminal que quiere sumir a Ciudad Gótica en el caos.'},
-{id:21,title:'Spider-Man: Sin camino a casa',year:2021,genre:'Acción',rating:8.2,grad:'linear-gradient(135deg,#B91C1C,#7F1D1D)',syn:'Peter Parker pide ayuda al Doctor Strange y abre las puertas del multiverso.'},
-{id:22,title:'Terror en Silent Hill',year:2006,genre:'Terror',rating:6.5,grad:'linear-gradient(135deg,#3F3F46,#18181B)',syn:'Una madre busca a su hija perdida en un pueblo abandonado cubierto de niebla.'},
-{id:23,title:'El exorcista',year:1973,genre:'Terror',rating:8.1,grad:'linear-gradient(135deg,#292524,#0C0A09)',syn:'Una niña es poseída por una fuerza maligna y su madre busca ayuda de dos sacerdotes.'},
-{id:24,title:'Superbad (Súper cool)',year:2007,genre:'Comedia',rating:7.6,grad:'linear-gradient(135deg,#DB2777,#831843)',syn:'Dos amigos de preparatoria intentan conseguir alcohol para la fiesta del año antes de graduarse.'}
-];
-var novaGenre='Todos';
-var novaFilter='';
-function novaEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function novaEnc(s){return encodeURIComponent(s);}
-function novaLinks(novaMovie){
-  var q=novaEnc(novaMovie.title);
-  return [
-    {name:'Tubi',url:'https://tubitv.com/search/'+q},
-    {name:'Pluto TV',url:'https://pluto.tv/search?query='+q},
-    {name:'ViX',url:'https://www.vix.com/es/search?q='+q},
-    {name:'YouTube',url:'https://www.youtube.com/results?search_query='+q+'+pelicula+gratis'}
-  ];
-}
-function novaCard(novaMovie){
-  var novaLinksHtml=novaLinks(novaMovie).map(function(l){
-    return '<a class="nova-btn" href="'+l.url+'" target="_blank" rel="noopener">Buscar en '+l.name+'</a>';
-  }).join('');
-  var novaTrailer='https://www.youtube.com/results?search_query='+novaEnc('trailer '+novaMovie.title);
-  return '<article class="nova-card"><div class="nova-poster">'+novaEsc(novaMovie.title.charAt(0))+'</div><div class="nova-body"><b>'+novaEsc(novaMovie.title)+'</b><span class="nova-meta">'+novaMovie.year+' \u2022 '+novaEsc(novaMovie.genre)+' \u2022 \u2605 '+Number(novaMovie.rating).toFixed(1)+'</span><p class="nova-syn">'+novaEsc(novaMovie.syn)+'</p><button class="nova-playin" data-nova-juntos="1" data-nova-title="'+novaEsc(novaMovie.title)+'">\u25b6 Ver juntos en YouTube</button><button class="nova-playin" data-nova-title="'+novaEsc(novaMovie.title)+'">\u25b6 Ver adentro</button><div class="nova-links"><span class="nova-meta">Buscar en otras plataformas:</span>'+novaLinksHtml+'<a class="nova-btn" href="'+novaTrailer+'" target="_blank" rel="noopener">Tr\u00e1iler</a></div></div></article>';
-}
-function novaRender(){
-  var novaGrid=document.getElementById('nova-grid');
-  if(!novaGrid)return;
-  var novaList=NOVA_MOVIES.filter(function(novaMovie){
-    var novaOkGenre=(novaGenre==='Todos'||novaMovie.genre===novaGenre);
-    var novaOkText=(!novaFilter||(novaMovie.title+' '+novaMovie.genre).toLowerCase().indexOf(novaFilter)>=0);
-    return novaOkGenre&&novaOkText;
-  });
-  novaGrid.innerHTML=novaList.length?novaList.map(novaCard).join(''):'<div class="nova-empty">No encontr\u00e9 pel\u00edculas con ese nombre o g\u00e9nero.</div>';
-}
-function novaInit(){
-  var novaInput=document.getElementById('nova-q');
-  if(novaInput){novaInput.addEventListener('input',function(){novaFilter=novaInput.value.toLowerCase();novaRender();});}
-  var novaChips=document.querySelectorAll('#nova-chips .nova-chip');
-  novaChips.forEach(function(novaChip){
-    novaChip.addEventListener('click',function(){
-      novaGenre=novaChip.getAttribute('data-nova-genre')||'Todos';
-      novaChips.forEach(function(c){c.classList.toggle('nova-on',c===novaChip);});
-      novaRender();
-    });
-  });
-  novaRender();
-  var novaGrid2=document.getElementById('nova-grid');
-  if(novaGrid2){novaGrid2.addEventListener('click',function(novaEv){
-    var novaBtn=novaEv.target.closest?novaEv.target.closest('.nova-playin'):null;
-    if(!novaBtn)return;
-    var novaTitle=novaBtn.getAttribute('data-nova-title')||'';
-    if(novaBtn.getAttribute('data-nova-juntos')==='1'){
-      var novaSq=document.getElementById('sq');
-      if(novaSq){novaSq.value=novaTitle+' pelicula';}
-      if(typeof tab==='function'){tab(4);}
-      if(typeof srch==='function'){srch(novaTitle+' pelicula');}
-      return;
-    }
-    var novaModal=document.getElementById('nova-modal');
-    var novaFrame=document.getElementById('nova-frame');
-    var novaModalTitle=document.getElementById('nova-modal-title');
-    if(!novaModal||!novaFrame)return;
-    if(novaModalTitle){novaModalTitle.textContent=novaTitle;}
-    novaFrame.src='https://www.youtube-nocookie.com/embed?listType=search&list='+novaEnc(novaTitle+' trailer pelicula')+'&autoplay=1';
-    novaModal.classList.add('nova-open');
-  });}
-  var novaClose=document.getElementById('nova-close');
-  if(novaClose){novaClose.addEventListener('click',function(){
-    var novaModal=document.getElementById('nova-modal');
-    var novaFrame=document.getElementById('nova-frame');
-    if(novaFrame){novaFrame.src='';}
-    if(novaModal){novaModal.classList.remove('nova-open');}
-  });}
-  var novaModalBg=document.getElementById('nova-modal');
-  if(novaModalBg){novaModalBg.addEventListener('click',function(novaEv){
-    if(novaEv.target===novaModalBg){document.getElementById('nova-close').click();}
-  });}
-}
-if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',novaInit);}else{novaInit();}
-})();
-</script>
-
 </body></html>
