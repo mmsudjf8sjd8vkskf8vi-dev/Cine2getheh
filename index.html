@@ -698,6 +698,28 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 const $=i=>document.getElementById(i);
+// Versión de este cliente; debe coincidir con APP_VERSION en server.js.
+const APP_V='sync3-20261213';
+// Si el servidor ya tiene una versión nueva (este teléfono traía la página
+// vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
+// La guarda en sessionStorage evita un loop de recargas si algo falla.
+async function checkVersion(){
+  try{
+    const r=await fetch('/version',{cache:'no-store'});
+    if(!r.ok)return;
+    const j=await r.json();
+    if(j&&j.v&&j.v!==APP_V){
+      let guard=null;
+      try{guard=sessionStorage.getItem('velvetReloadFor')}catch(e){}
+      if(guard!==j.v){
+        try{sessionStorage.setItem('velvetReloadFor',j.v)}catch(e){}
+        location.reload();
+      }
+    }
+  }catch(e){}
+}
+setInterval(checkVersion,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
 let S,Q=[],V=[],cur=-1,ready=true,want=null,cr=null,inRoom=false,OWN=false,SCH=null,iReady=false;
 let YP=null,yReady=false,FBP=null,fbPlaying=false,fbPos=0,fbDur=0,fbPend=null;
 let kind='yt',mp4cors=false,mpend=null,mpUrl='',lastV=-9,mpT=0,mpW=false;
@@ -1412,18 +1434,26 @@ function reloadV(){
 function curT(){return pTime()}
 function seekBy(d){
   if(cur<0)return;
-  const t=Math.max(0,curT()+d);
+  // Base = posición autoritativa de la sala, NO la local: si este teléfono
+  // va atrasado (autoplay bloqueado/buffering), usar curT() arrastraría a
+  // todos hacia atrás al emitir el seek.
+  const t=Math.max(0,expT()+d);
   cmd(()=>P.seekTo(t),2600);
   emitSt(D.playing,t);
 }
 function toggle(){
   if(cur<0)return;
-  const t=curT();
+  // La intención es contraria al estado AUTORITATIVO de la sala (D), y la
+  // posición emitida también es la de la sala (expT), no la local: un
+  // teléfono pausado por autoplay va atrasado, y emitir su curT() hacía
+  // retroceder a todos; además su botón parecía "play" cuando la sala ya
+  // reproducía. Con D, tocar el botón siempre pausa/reanuda la sala.
+  const t=expT();
   if(D.playing){
     cmd(()=>P.pauseVideo(),2200);
     emitSt(false,t);
   }else{
-    cmd(()=>P.playVideo(),2200);
+    cmd(()=>{P.seekTo(t);P.playVideo()},2200);
     emitSt(true,t);
   }
 }
@@ -1986,6 +2016,7 @@ document.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>tab(i));
 
 renderMeBtn();
 vis();
+checkVersion();
 if(localStorage.t)conn();else guest();
 </script>
 
