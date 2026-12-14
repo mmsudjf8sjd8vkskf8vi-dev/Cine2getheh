@@ -758,7 +758,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='amigos2-20261214';
+const APP_V='fbshare1-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1983,6 +1983,18 @@ function fbItem(u){
   const clean=u.trim().replace(/[)\],.;!?]+$/,'');
   return{fb:clean,t:'Video de Facebook'};
 }
+function fbNeedsResolve(u){try{const x=new URL(u);return /(^|\.)facebook\.com$/i.test(x.hostname)&&/^\/share\//i.test(x.pathname)||/(^|\.)fb\.watch$/i.test(x.hostname)}catch(e){return false}}
+async function resolveFbItem(it){
+  if(!it||!it.fb||!fbNeedsResolve(it.fb))return it;
+  toast('Abriendo enlace de Facebook…');
+  try{
+    const r=await fetch('/api/fb-resolve?url='+encodeURIComponent(it.fb),{headers:{'x-t':localStorage.t}});
+    const j=await r.json();
+    if(j&&j.url)return{...it,fb:j.url};
+    toast((j&&j.e)||'Facebook no dejó abrir ese enlace corto. Ábrelo en Facebook, copia el enlace ya abierto y pégalo aquí.');
+  }catch(e){toast('Facebook no dejó abrir ese enlace corto. Ábrelo en Facebook, copia el enlace ya abierto y pégalo aquí.')}
+  return null;
+}
 function parseMediaInput(v){
   const clean=String(v||'').trim();
   const l=clean.match(/[?&]list=([\w-]+)/),i=clean.match(ID),fb=clean.match(FB_URL),m=clean.match(MP4);
@@ -1998,7 +2010,8 @@ async function addLink(){
   const p=parseMediaInput(v);
   if(!p)return toast('Enlace no válido. Usa YouTube, Facebook o un video directo .mp4/.m3u8');
   if(p.type==='pl')return imp(p.list);
-  const it=p.item;
+  const it=await resolveFbItem(p.item);
+  if(!it)return;
   S.emit('add',[it]);
   toast(it.u?'Video directo añadido':it.fb?'Video embebido añadido':'Video añadido');
 }
@@ -2040,7 +2053,9 @@ async function propose(){
   const m=raw.match(ID),fb=raw.match(FB_URL);
   if(!m&&!fb)return toast('Enlace no válido. Usa YouTube o Facebook');
   $('vk').value='';
-  S.emit('prop',m?{id:m[1],t:''}:fbItem(fb[0]));
+  if(m)return S.emit('prop',{id:m[1],t:''});
+  const it=await resolveFbItem(fbItem(fb[0]));
+  if(it)S.emit('prop',it);
 }
 function rv(){
   const el=$('vl');el.innerHTML='';
