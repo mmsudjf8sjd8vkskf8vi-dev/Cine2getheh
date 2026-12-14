@@ -788,7 +788,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='google7-20261214';
+const APP_V='guest1-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1692,8 +1692,8 @@ function toggle(){
     emitSt(true,t);
   }
 }
-function prevV(){if(!OWN)return toast('Solo el host cambia el video');if(cur>0&&S)S.emit('play',cur-1)}
-function nextV(){if(!OWN)return toast('Solo el host cambia el video');if(cur>=0&&cur<Q.length-1&&S)S.emit('play',cur+1)}
+function prevV(){if(cur>0&&S)S.emit('play',cur-1)}
+function nextV(){if(cur>=0&&cur<Q.length-1&&S)S.emit('play',cur+1)}
 function sc(e){
   const s=e&&e.data;
   if(s===1&&cur>=0&&Q[cur]&&!Q[cur].t&&!Q[cur].u){
@@ -2044,7 +2044,7 @@ function rl(){
     const b=document.createElement('div');b.className='t';b.textContent=(i===cur?'[ACTIVO] ':'')+(x.t||('Video '+(i+1)));
     const k=document.createElement('button');k.className='g sm';k.appendChild(svgEl('i-close'));
     k.onclick=e=>{e.stopPropagation();S.emit('rm',i)};
-    d.append(thumb(x),b,k);d.onclick=()=>{if(OWN)S.emit('play',i);else toast('Solo el host cambia el video')};el.appendChild(d);
+    d.append(thumb(x),b,k);d.onclick=()=>{if(S)S.emit('play',i)};el.appendChild(d);
   });
   $('cnt').textContent=Q.length+(Q.length===1?' video en la lista':' videos en la lista');
 }
@@ -2081,7 +2081,7 @@ async function addLink(){
   if(p&&p.type==='m3u8')return toast('El .m3u8 ya no está en Cinema Together. Usa YouTube o un .mp4');
   if(!p)return toast('Enlace no válido. Usa YouTube o un .mp4');
   if(p.type==='pl')return imp(p.list);
-  S.emit('add',[p.item]);
+  S.emit('add',[p.item],1);
   toast(p.item.u?'Video directo añadido':'Video añadido');
 }
 async function imp(list){
@@ -2131,10 +2131,10 @@ function rv(){
   [...V].sort((a,b)=>b.n-a.n).forEach((x,idx)=>{
     const key=x.id||'';
     const btns=[[{icon:'i-thumb',txt:' '+x.n},()=>S.emit('vote',key),x.me?'':undefined]];
-    if(OWN)btns.push([{icon:'i-plus',txt:' Lista'},()=>S.emit('pick',key,0)]);
+    btns.push([{icon:'i-plus',txt:' Lista'},()=>S.emit('pick',key,0)]);
     el.appendChild(mk(x,'Propuesto por '+x.by,btns,null,idx));
   });
-  $('win').style.display=OWN&&V.length?'block':'none';
+  $('win').style.display=V.length?'block':'none';
 }
 
 const CATS=[['Acción','acción'],['Terror','terror'],['Comedia','comedia'],['Drama','drama'],['Animación','animación'],['Sci-Fi','ciencia ficción']];

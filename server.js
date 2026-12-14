@@ -13,7 +13,7 @@ app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Ref
 // Versión del cliente: debe coincidir con APP_V en index.html. Si un teléfono
 // trae una copia vieja en caché (APK WebView / Safari), el cliente detecta la
 // diferencia contra /version y se recarga solo una vez.
-const APP_VERSION = 'google7-20261214';
+const APP_VERSION = 'guest1-20261214';
 
 // Acepta que en Render peguen el texto completo de Upstash, no solo el valor:
 //   UPSTASH_REDIS_REST_URL="https://...upstash.io"
@@ -894,18 +894,19 @@ io.on('connection', (s) => {
     if (m3u8Rejected) s.emit('notice', M3U8_MSG);
     save();
     qq(s.room);
-    if (r.q.length > n0 && canControl(r) && (p || r.cur < 0)) go(s.room, n0);
+    if (r.q.length > n0 && (p || r.cur < 0)) go(s.room, n0);
   });
 
-  // HOST MANDA: solo el dueño emite estado/play/next. Un invitado pausado
-  // por autoplay (iPhone) tocando botones pausaba la sala entera y se
-  // peleaba con el host. Si el dueño está desconectado, se permite a otro
-  // para que la sala no quede muerta.
+  // Cualquiera en la sala puede añadir y cambiar el video (play/next/pick).
+  // Play/pausa/adelantar (st) sigue siendo solo del host: un invitado
+  // pausado por autoplay (iPhone) tocando botones pausaba la sala entera.
+  // Si el dueño está desconectado, se permite a otro para que la sala
+  // no quede muerta.
   const canControl = (r) => r && (r.owner === s.k || !keys(s.room).includes(r.owner));
-  s.on('play', (i) => { if (canControl(rm())) go(s.room, Number(i)); });
+  s.on('play', (i) => { if (rm()) go(s.room, Number(i)); });
   s.on('next', (from) => {
     const r = rm();
-    if (r && canControl(r) && r.cur === from) go(s.room, r.cur + 1);
+    if (r && r.cur === from) go(s.room, r.cur + 1);
   });
 
   s.on('rm', (i) => {
@@ -992,7 +993,7 @@ io.on('connection', (s) => {
 
   s.on('pick', (id, p) => {
     const r = rm();
-    if (!r || r.owner !== s.k || !r.votes) return;
+    if (!r || !r.votes) return;
     if (cleanRoom(r)) { save(); qq(s.room); sendVotes(s.room); }
     const n = take(r, id);
     if (n < 0) return;
@@ -1004,7 +1005,7 @@ io.on('connection', (s) => {
 
   s.on('win', () => {
     const r = rm();
-    if (!r || r.owner !== s.k || !r.votes || !r.votes.length) return;
+    if (!r || !r.votes || !r.votes.length) return;
     if (cleanRoom(r)) { save(); qq(s.room); sendVotes(s.room); if (!r.votes.length) return; }
     const best = r.votes.reduce((a, b) => (b.v.length > a.v.length ? b : a));
     const n = take(r, best.id);
