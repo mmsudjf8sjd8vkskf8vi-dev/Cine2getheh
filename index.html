@@ -609,7 +609,7 @@ button.sm{padding:10px 15px;border-radius:16px}
     <button id="btnFwd" class="g" title="Adelantar 10s">10 <svg class="ico-svg"><use href="#i-fwd10"></use></svg></button>
     <button id="btnNext" class="g" title="Siguiente"><svg class="ico-svg"><use href="#i-next"></use></svg></button>
   </div>
-  <div id="tap" class="ban" >Toca reproducir en el video para unirte</div>
+  <div id="tap" class="ban" style="font-size:17px;font-weight:800;padding:16px;cursor:pointer">▶ Toca para ver juntos</div>
   <div id="sch" class="ban"><span id="schx" style="flex:1"></span></div>
   <div id="rdy" class="ban">
     <span id="rdyx" style="flex:1"></span>
@@ -699,7 +699,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='sync3-20261213';
+const APP_V='sync4-20261213';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1352,7 +1352,7 @@ VE.addEventListener('error',()=>{
 //  SINCRONIZACIÓN ESTABLE PARA YOUTUBE, FACEBOOK Y .MP4
 // =====================================================
 let off=0,ls=-1,ps=-1,lt=0,lp=0,lastCmd=0,remoteLockUntil=0,lastEmit=0,lastFix=0,lastTry=0,pp=false,pauseT,playT,np=0,ld=false,ldT=0,curRate=1;
-let syncSeq=0,remoteAt=0,playingSince=0,lastBufferAt=0,gestureAt=0,overVid=false;
+let syncSeq=0,remoteAt=0,playingSince=0,lastBufferAt=0,gestureAt=0,overVid=false,joined=false;
 const sn=()=>Date.now()+off;
 const expT=()=>D.playing?D.t+Math.max(0,(sn()-D.at)/1000):D.t;
 const busy=()=>ld||pState()===3||(Date.now()-lastCmd<2400)||(Date.now()<remoteLockUntil);
@@ -1400,9 +1400,17 @@ document.addEventListener('pointerdown',()=>{gestureAt=Date.now()},true);
 document.addEventListener('touchstart',()=>{gestureAt=Date.now()},{capture:true,passive:true});
 window.addEventListener('blur',()=>{if(overVid)gestureAt=Date.now()});
 function joinPlay(){
-  if(cur<0||!D.playing)return;
+  if(cur<0)return;
+  joined=true;
   $('tap').style.display='none';
+  if(!D.playing){toast('El host tiene la película en pausa');return}
+  // En iOS el seek deja el reproductor en BUFFERING->PAUSED: hay que volver
+  // a dar play DESPUÉS del seek, con reintentos cortos (antes se esperaba
+  // 5s en el intervalo y la deriva crecía en cada corrección).
   cmd(()=>{P.seekTo(expT());P.playVideo()},2600);
+  [350,900,1800].forEach(ms=>setTimeout(()=>{
+    if(D.playing&&pState()!==1&&pState()!==3)cmd(()=>P.playVideo(),1200);
+  },ms));
 }
 function load(it,t,pl){
   want={it,t:Math.max(0,+t||0),pl:!!pl};
@@ -1422,7 +1430,12 @@ function apply(){
     cmd(()=>playFB(it.fb,w.t,w.pl),3400);
   }else{
     if(!yok())return;
-    cmd(()=>playYT(it.id,w.t,w.pl),3600);
+    // Invitado sin gesto todavía (iPhone): cue, no load. loadVideoById sin
+    // gesto queda pausado en una posición vieja y la deriva crece; con cue
+    // + botón "Toca para ver juntos" arranca en la posición de la sala.
+    const canAuto=OWN||joined;
+    cmd(()=>playYT(it.id,w.t,w.pl&&canAuto),3600);
+    if(w.pl&&!canAuto)setTimeout(()=>{if(D.playing&&pState()!==1)$('tap').style.display='flex'},600);
   }
   
 }
@@ -1434,6 +1447,7 @@ function reloadV(){
 function curT(){return pTime()}
 function seekBy(d){
   if(cur<0)return;
+  if(!OWN){joinPlay();return} // invitado: solo se resincroniza, nunca manda estado
   // Base = posición autoritativa de la sala, NO la local: si este teléfono
   // va atrasado (autoplay bloqueado/buffering), usar curT() arrastraría a
   // todos hacia atrás al emitir el seek.
@@ -1443,6 +1457,11 @@ function seekBy(d){
 }
 function toggle(){
   if(cur<0)return;
+  // HOST MANDA: el invitado nunca emite estado. Su botón solo lo une a la
+  // sala (seek+play local). Antes, un invitado pausado por autoplay que
+  // tocaba el botón PAUSABA la sala entera (D.playing era true), el host
+  // volvía a dar play, y así se peleaban uno avanza / otro se pausa.
+  if(!OWN){joinPlay();return}
   // La intención es contraria al estado AUTORITATIVO de la sala (D), y la
   // posición emitida también es la de la sala (expT), no la local: un
   // teléfono pausado por autoplay va atrasado, y emitir su curT() hacía
@@ -1457,8 +1476,8 @@ function toggle(){
     emitSt(true,t);
   }
 }
-function prevV(){if(cur>0&&S)S.emit('play',cur-1)}
-function nextV(){if(cur>=0&&cur<Q.length-1&&S)S.emit('play',cur+1)}
+function prevV(){if(!OWN)return toast('Solo el host cambia el video');if(cur>0&&S)S.emit('play',cur-1)}
+function nextV(){if(!OWN)return toast('Solo el host cambia el video');if(cur>=0&&cur<Q.length-1&&S)S.emit('play',cur+1)}
 function sc(e){
   const s=e&&e.data;
   if(s===1&&cur>=0&&Q[cur]&&!Q[cur].t&&!Q[cur].u&&!Q[cur].fb){
@@ -1469,9 +1488,9 @@ function sc(e){
     clearTimeout(pauseT);pp=false;ld=false;
     if(D.playing&&Date.now()>remoteLockUntil){
       const ex=expT(),ct=pTime();
-      if(Math.abs(ex-ct)>2.5&&Date.now()-lastFix>8000){
+      if(Math.abs(ex-ct)>4&&Date.now()-lastFix>15000){
         lastFix=Date.now();
-        cmd(()=>P.seekTo(Math.max(0,ex)),2600);
+        cmd(()=>{P.seekTo(Math.max(0,ex));setTimeout(()=>{if(D.playing&&pState()!==1)P.playVideo()},450)},2600);
       }
     }
   }
@@ -1538,9 +1557,10 @@ setInterval(()=>{
   // (>2.5s) y cooldown (8s), sin depender de lastEmit/busy: antes cada
   // estado entrante refrescaba lastEmit y la deriva (DESV -16s) nunca se
   // corregía mientras los clientes se pausaban entre sí.
-  if(D.playing&&s===2&&now-lastTry>5000){
+  if(D.playing&&s===2&&now-lastTry>(joined||OWN?900:5000)){
     lastTry=now;
-    cmd(()=>P.playVideo(),2200);
+    if(joined||OWN)cmd(()=>P.playVideo(),1200);
+    else $('tap').style.display='flex';
   }else if(!D.playing&&s===1){
     setRate(1);
     cmd(()=>P.pauseVideo(),2200);
@@ -1551,14 +1571,14 @@ setInterval(()=>{
       setRate(err>0?1.04:0.96);
     }else{
       setRate(1);
-      if(abs>2.5&&now-lastFix>8000){
+      if(abs>4&&now-lastFix>15000){
         lastFix=now;
-        cmd(()=>P.seekTo(Math.max(0,ex)),2600);
+        cmd(()=>{P.seekTo(Math.max(0,ex));setTimeout(()=>{if(D.playing&&pState()!==1)P.playVideo()},450)},2600);
       }
     }
   }else if(!D.playing&&s===2){
     setRate(1);
-    if(Math.abs(ct-D.t)>2.5&&now-lastFix>8000){
+    if(Math.abs(ct-D.t)>4&&now-lastFix>15000){
       lastFix=now;
       cmd(()=>P.seekTo(D.t),2200);
     }
@@ -1651,11 +1671,13 @@ function conn(){
     cmd(()=>{
       if(Math.abs(ct-ex)>tol)P.seekTo(ex);
       if(D.playing){
-        if(pState()!==1)P.playVideo();
+        if(pState()!==1&&(OWN||joined))P.playVideo();
+        else if(pState()!==1)$('tap').style.display='flex';
       }else{
         if(pState()===1)P.pauseVideo();
       }
     },2600);
+    if(D.playing&&(OWN||joined))setTimeout(()=>{if(D.playing&&pState()===2)cmd(()=>P.playVideo(),1200)},500);
     lastFix=Date.now()+2600;
     lastTry=Date.now()+2000;
     lt=ex;lp=Date.now();np=0;
@@ -1745,7 +1767,7 @@ function enter(id,re,fromInvite){
 }
 function back(){
   if(S)S.emit('out');
-  cr=null;ls=-1;ps=-1;np=0;ld=false;remoteLockUntil=0;syncSeq=0;remoteAt=0;playingSince=0;setRate(1);
+  cr=null;ls=-1;ps=-1;np=0;ld=false;remoteLockUntil=0;syncSeq=0;remoteAt=0;playingSince=0;joined=false;setRate(1);
   D={playing:false,t:0,at:sn()};
   $('tap').style.display='none';$('dbg').textContent='';
   cmd(()=>P.stopVideo(),1200);
@@ -1796,7 +1818,7 @@ function rl(){
     const b=document.createElement('div');b.className='t';b.textContent=(i===cur?'[ACTIVO] ':'')+(x.t||('Video '+(i+1)));
     const k=document.createElement('button');k.className='g sm';k.appendChild(svgEl('i-close'));
     k.onclick=e=>{e.stopPropagation();S.emit('rm',i)};
-    d.append(thumb(x),b,k);d.onclick=()=>S.emit('play',i);el.appendChild(d);
+    d.append(thumb(x),b,k);d.onclick=()=>{if(OWN)S.emit('play',i);else toast('Solo el host cambia el video')};el.appendChild(d);
   });
   $('cnt').textContent=Q.length+(Q.length===1?' video en la lista':' videos en la lista');
 }
@@ -1991,7 +2013,7 @@ on('tap',joinPlay);
 const _vid=$('vid');if(_vid){_vid.addEventListener('mouseenter',()=>overVid=true);_vid.addEventListener('mouseleave',()=>overVid=false);_vid.addEventListener('touchstart',()=>{overVid=true},{passive:true})}
 on('btnFwd',()=>seekBy(10));
 on('btnNext',nextV);
-on('rdyb',()=>{iReady=true;$('rdyb').style.display='none';if(S)S.emit('ready')});
+on('rdyb',()=>{joined=true;iReady=true;$('rdyb').style.display='none';if(S)S.emit('ready')});
 on('btnNoWait',()=>{iReady=false;if(S)S.emit('nowait')});
 on('btnShare',share);
 on('btnReload',reloadV);

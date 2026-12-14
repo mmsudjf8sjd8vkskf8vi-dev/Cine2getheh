@@ -13,7 +13,7 @@ app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Ref
 // Versión del cliente: debe coincidir con APP_V en index.html. Si un teléfono
 // trae una copia vieja en caché (APK WebView / Safari), el cliente detecta la
 // diferencia contra /version y se recarga solo una vez.
-const APP_VERSION = 'sync3-20261213';
+const APP_VERSION = 'sync4-20261213';
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate', Pragma: 'no-cache', Expires: '0' };
 // La página y el manifest NUNCA se cachean: sin esto el WebView del APK y
 // Safari podían seguir corriendo un index.html viejo (con el ping-pong
@@ -385,13 +385,18 @@ io.on('connection', (s) => {
     }
     save();
     qq(s.room);
-    if (r.q.length > n0 && (p || r.cur < 0)) go(s.room, n0);
+    if (r.q.length > n0 && canControl(r) && (p || r.cur < 0)) go(s.room, n0);
   });
 
-  s.on('play', (i) => go(s.room, Number(i)));
+  // HOST MANDA: solo el dueño emite estado/play/next. Un invitado pausado
+  // por autoplay (iPhone) tocando botones pausaba la sala entera y se
+  // peleaba con el host. Si el dueño está desconectado, se permite a otro
+  // para que la sala no quede muerta.
+  const canControl = (r) => r && (r.owner === s.k || !keys(s.room).includes(r.owner));
+  s.on('play', (i) => { if (canControl(rm())) go(s.room, Number(i)); });
   s.on('next', (from) => {
     const r = rm();
-    if (r && r.cur === from) go(s.room, r.cur + 1);
+    if (r && canControl(r) && r.cur === from) go(s.room, r.cur + 1);
   });
 
   s.on('rm', (i) => {
@@ -417,7 +422,7 @@ io.on('connection', (s) => {
 
   s.on('st', (d) => {
     const r = rm();
-    if (!r || !isObj(d)) return;
+    if (!r || !isObj(d) || !canControl(r)) return;
     const t = Math.max(0, Math.min(+d.t || 0, 86400));
     setSt(r, !!d.playing, t, Date.now(), s.id);
     save();
@@ -499,6 +504,7 @@ io.on('connection', (s) => {
   s.on('wait', (a) => {
     const r = rm();
     if (!r) return reply(a, { e: 'Sin sala' });
+    if (!canControl(r)) return reply(a, { e: 'Solo el host puede empezar juntos' });
     if (r.cur < 0) return reply(a, { e: 'Primero agrega un video a la lista' });
     const t = r.st.t + (r.st.playing ? (Date.now() - r.st.at) / 1000 : 0);
     const token = crypto.randomBytes(8).toString('hex');
