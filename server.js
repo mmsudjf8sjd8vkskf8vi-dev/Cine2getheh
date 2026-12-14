@@ -217,12 +217,13 @@ function sendVotes(id) {
   }
 }
 
-// Estado autoritativo de reproducción: cada cambio lleva seq creciente y origen.
-// Un cliente que emite desde un estado viejo (seq ya superado) no puede pisar
-// el estado actual; el servidor le devuelve el estado vigente para resincronizar.
-function setSt(r, playing, t, at, by, seq) {
+// Estado autoritativo de reproducción: el servidor asigna seq creciente y
+// sella `at` con su propio reloj. Solo llegan acciones explícitas de botones
+// de la app; los cambios automáticos del reproductor ya no se propagan, así
+// que no hay ping-pong que rechazar ni resync que reaplicar al emisor.
+function setSt(r, playing, t, at, by) {
   const cur = (r.st && Number.isInteger(r.st.seq)) ? r.st.seq : 0;
-  r.st = { playing: !!playing, t: Math.max(0, +t || 0), at: at || Date.now(), seq: Number.isInteger(seq) && seq > cur ? seq : cur + 1, by: by || '' };
+  r.st = { playing: !!playing, t: Math.max(0, +t || 0), at: Date.now(), seq: cur + 1, by: by || '' };
   return r.st;
 }
 
@@ -408,12 +409,8 @@ io.on('connection', (s) => {
   s.on('st', (d) => {
     const r = rm();
     if (!r || !isObj(d)) return;
-    const curSeq = (r.st && Number.isInteger(r.st.seq)) ? r.st.seq : 0;
-    // Emisión desde un estado viejo (eco tardío / ping-pong): no pisa el actual.
-    if (Number.isInteger(d.seq) && d.seq <= curSeq) { s.emit('st', r.st); return; }
-    const at = Math.abs((+d.at || 0) - Date.now()) < 4000 ? +d.at : Date.now();
     const t = Math.max(0, Math.min(+d.t || 0, 86400));
-    setSt(r, !!d.playing, t, at, s.id, Number.isInteger(d.seq) ? d.seq : null);
+    setSt(r, !!d.playing, t, Date.now(), s.id);
     save();
     // A todos, incluido el origen: el cliente reconoce su eco por `by` y no lo reaplica.
     io.to(s.room).emit('st', r.st);

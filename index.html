@@ -1365,7 +1365,9 @@ function emitSt(playing,t){
   lt=safeT;
   lp=Date.now();
   setRate(1);
-  syncSeq++;
+  // Solo acciones explícitas de botones de la app llegan aquí (toggle/seekBy).
+  // El seq lo asigna el servidor; no incrementarlo localmente evita que dos
+  // clientes se rechacen entre sí y se reapliquen estados viejos.
   if(S&&S.connected)S.emit('st',{playing:D.playing,t:D.t,at:D.at,seq:syncSeq});
 }
 // Unirse tocando el aviso (iOS bloquea autoplay): reproduce SOLO en este
@@ -1437,7 +1439,7 @@ function sc(e){
     clearTimeout(pauseT);pp=false;ld=false;
     if(D.playing&&Date.now()>remoteLockUntil){
       const ex=expT(),ct=pTime();
-      if(Math.abs(ex-ct)>2.0&&Date.now()-lastFix>5500){
+      if(Math.abs(ex-ct)>2.5&&Date.now()-lastFix>8000){
         lastFix=Date.now();
         cmd(()=>P.seekTo(Math.max(0,ex)),2600);
       }
@@ -1445,30 +1447,13 @@ function sc(e){
   }
   const nowS=Date.now();
   if(s===3)lastBufferAt=nowS;
-  const wasPlayingFor=(ls===1&&playingSince)?nowS-playingSince:0;
   if(s===1&&ls!==1)playingSince=nowS;
   if(s!==1)playingSince=0;
-  // Solo se propaga lo que parece acción real del usuario en el reproductor:
-  // play/pausa sostenidos, lejos de un estado remoto recién aplicado y sin
-  // buffering reciente. Una pausa por autoplay bloqueado (iOS) o por stall
-  // llega pegada al play remoto o tras buffering: esa NO pausa a los demás,
-  // solo muestra "toca reproducir" en este teléfono.
-  if(!busy()&&nowS-lastEmit>1800&&nowS-remoteAt>4000){
-    if(s===1&&ls!==1&&!D.playing){
-      clearTimeout(playT);
-      playT=setTimeout(()=>{
-        if(pState()===1&&!D.playing&&Date.now()-remoteAt>4000&&Date.now()-lastBufferAt>2000)emitSt(true,pTime());
-      },800);
-    }else if(s===2&&ls===1&&D.playing&&(wasPlayingFor>4000||nowS-gestureAt<1500)&&nowS-lastBufferAt>2500){
-      pp=true;clearTimeout(pauseT);
-      pauseT=setTimeout(()=>{
-        pp=false;
-        if(pState()===2&&!busy()&&D.playing&&Date.now()-remoteAt>4000&&Date.now()-lastBufferAt>2500){
-          emitSt(false,pTime());
-        }
-      },900);
-    }
-  }
+  // NUNCA propagar cambios detectados del reproductor (onStateChange):
+  // buffering/autoplay bloqueado en iOS y los seeks de corrección generan
+  // PAUSED/PLAYING automáticos que antes se reenviaban a la sala y hacían
+  // que un teléfono pausara al otro en ping-pong. Solo los botones de la
+  // app (toggle, -10/+10, siguiente/anterior, empezar juntos) propagan.
   if(s===0&&!busy()&&S)S.emit('next',cur);
   ls=s;
 }
@@ -1516,41 +1501,38 @@ setInterval(()=>{
     return;
   }
 
-  if(!busy()&&now-lastEmit>2200&&now-remoteAt>4000&&now-lastBufferAt>2000&&Math.abs(jump)>3.2){
-    cmd(()=>{},2200);
-    emitSt(s===1,ct);
-    lt=ct;lp=now;dbg.textContent='↔';
-    return;
-  }
-
-  if(!busy()&&now-lastEmit>2600&&!pp){
-    if(D.playing&&s===2&&now-lastTry>3600){
-      lastTry=now;
-      cmd(()=>P.playVideo(),2200);
-    }else if(!D.playing&&s===1){
+  // Sin emisión por saltos detectados: un seek de corrección de deriva
+  // no debe convertirse en estado nuevo para la sala.
+  // Aplicar el estado de la sala SOLO en este teléfono (nunca emitir desde
+  // aquí). La corrección de deriva es un seek silencioso con histéresis
+  // (>2.5s) y cooldown (8s), sin depender de lastEmit/busy: antes cada
+  // estado entrante refrescaba lastEmit y la deriva (DESV -16s) nunca se
+  // corregía mientras los clientes se pausaban entre sí.
+  if(D.playing&&s===2&&now-lastTry>5000){
+    lastTry=now;
+    cmd(()=>P.playVideo(),2200);
+  }else if(!D.playing&&s===1){
+    setRate(1);
+    cmd(()=>P.pauseVideo(),2200);
+  }else if(D.playing&&s===1){
+    const err=ex-ct;
+    const abs=Math.abs(err);
+    if(kind==='mp4'&&abs<=3.2&&abs>1.2){
+      setRate(err>0?1.04:0.96);
+    }else{
       setRate(1);
-      cmd(()=>P.pauseVideo(),2200);
-    }else if(D.playing&&s===1){
-      const err=ex-ct;
-      const abs=Math.abs(err);
-      if(kind==='mp4'&&abs<=3.2&&abs>1.2){
-        setRate(err>0?1.04:0.96);
-      }else{
-        setRate(1);
-        if(abs>1.8&&now-lastFix>6500){
-          lastFix=now;
-          cmd(()=>P.seekTo(Math.max(0,ex)),2600);
-        }
-      }
-    }else if(!D.playing&&s===2){
-      setRate(1);
-      if(Math.abs(ct-D.t)>1.8&&now-lastFix>5000){
+      if(abs>2.5&&now-lastFix>8000){
         lastFix=now;
-        cmd(()=>P.seekTo(D.t),2200);
+        cmd(()=>P.seekTo(Math.max(0,ex)),2600);
       }
     }
+  }else if(!D.playing&&s===2){
+    setRate(1);
+    if(Math.abs(ct-D.t)>2.5&&now-lastFix>8000){
+      lastFix=now;
+      cmd(()=>P.seekTo(D.t),2200);
+    }
   }
-
   lt=ct;lp=now;
   const d=ct-ex;
   dbg.textContent=!D.playing?'PAUSA':(Math.abs(d)<1.5?'SYNC ':'DESV ')+(d>=0?'+':'')+d.toFixed(1)+'s';
@@ -1615,7 +1597,7 @@ function conn(){
   S.on('st',d=>{
     if(!d)return;
     if(Number.isInteger(d.seq)){
-      if(d.seq<syncSeq)return; // estado viejo, no reaplicar
+      if(d.seq<=syncSeq&&!(d.by&&S&&d.by===S.id))return; // ya aplicado o viejo: no reaplicar (evita toggle por resync)
       syncSeq=d.seq;
     }
     if(d.by&&S&&d.by===S.id)return; // eco propio
