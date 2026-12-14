@@ -699,7 +699,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='sync4-20261213';
+const APP_V='sync5-20261213';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1399,18 +1399,91 @@ function emitSt(playing,t){
 document.addEventListener('pointerdown',()=>{gestureAt=Date.now()},true);
 document.addEventListener('touchstart',()=>{gestureAt=Date.now()},{capture:true,passive:true});
 window.addEventListener('blur',()=>{if(overVid)gestureAt=Date.now()});
-function joinPlay(){
+let resumePoll=null,resumeAudioBlocked=false,resumeSaved=null;
+function showTap(label){
+  const el=$('tap');
+  el.textContent=label||'▶ Toca para ver juntos';
+  el.style.display='flex';
+}
+function restoreAudio(){
+  if(!resumeSaved)return;
+  const s=resumeSaved;resumeSaved=null;
+  try{
+    if(kind==='mp4'){VE.muted=s.muted;VE.volume=s.volume}
+    else if(kind==='yt'&&yok()){
+      if(s.muted){if(YP.mute)YP.mute()}
+      else{if(YP.unMute)YP.unMute();if(YP.setVolume&&typeof s.volume==='number')YP.setVolume(s.volume)}
+    }
+  }catch(e){}
+  // Si iOS pausa al devolver el sonido, no entrar en ciclo mute/play/unmute:
+  // se pide un toque real y ese gesto sí puede reanudar con sonido.
+  setTimeout(()=>{
+    if(D.playing&&!OWN&&pState()===2){resumeAudioBlocked=true;showTap('▶ Toca para seguir viendo')}
+  },900);
+}
+function resumePlay(){
+  if(cur<0||!D.playing)return;
+  if(!OWN&&resumeAudioBlocked){showTap('▶ Toca para seguir viendo');return}
+  if(kind==='fb'){P.playVideo();return}
+  if(!resumeSaved){
+    try{
+      resumeSaved=kind==='mp4'
+        ?{muted:!!VE.muted,volume:typeof VE.volume==='number'?VE.volume:1}
+        :{muted:!!(yok()&&YP.isMuted&&YP.isMuted()),volume:(yok()&&YP.getVolume)?YP.getVolume():100};
+    }catch(e){resumeSaved={muted:false,volume:kind==='mp4'?1:100}}
+  }
+  // iOS deja arrancar en silencio sin gesto, pero no con sonido. Por eso el
+  // invitado reanuda mute -> play -> (ya PLAYING) unmute. Antes playVideo()
+  // con sonido fallaba en silencio y quedaba pausado aunque el host quitara
+  // la pausa.
+  cmd(()=>{
+    try{
+      if(kind==='mp4'){
+        VE.muted=true;
+        const r=VE.play();
+        if(r&&r.catch)r.catch(()=>{if(D.playing&&!OWN)showTap('▶ Toca para seguir viendo')});
+      }else if(yok()){
+        if(YP.mute)YP.mute();
+        if(YP.setPlaybackRate)YP.setPlaybackRate(1);
+        YP.playVideo();
+      }
+    }catch(e){}
+  },1600);
+  clearInterval(resumePoll);
+  let tries=0;
+  resumePoll=setInterval(()=>{
+    tries++;
+    if(!D.playing){clearInterval(resumePoll);restoreAudio();return}
+    if(pState()===1){clearInterval(resumePoll);$('tap').style.display='none';restoreAudio();return}
+    if(tries>=8){
+      clearInterval(resumePoll);
+      if(!OWN)showTap('▶ Toca para seguir viendo');
+    }
+  },300);
+}
+function joinPlay(fromTap){
   if(cur<0)return;
   joined=true;
+  resumeAudioBlocked=false;
   $('tap').style.display='none';
   if(!D.playing){toast('El host tiene la película en pausa');return}
   // En iOS el seek deja el reproductor en BUFFERING->PAUSED: hay que volver
   // a dar play DESPUÉS del seek, con reintentos cortos (antes se esperaba
   // 5s en el intervalo y la deriva crecía en cada corrección).
-  cmd(()=>{P.seekTo(expT());P.playVideo()},2600);
-  [350,900,1800].forEach(ms=>setTimeout(()=>{
-    if(D.playing&&pState()!==1&&pState()!==3)cmd(()=>P.playVideo(),1200);
-  },ms));
+  cmd(()=>{P.seekTo(expT())},2600);
+  if(fromTap){
+    // Toque real: puede reanudar con sonido directamente.
+    resumeSaved=null;
+    setTimeout(()=>cmd(()=>P.playVideo(),1600),80);
+    [500,1100,1900].forEach(ms=>setTimeout(()=>{
+      if(D.playing&&pState()!==1&&pState()!==3)resumePlay();
+    },ms));
+  }else{
+    setTimeout(resumePlay,80);
+    [600,1400,2300].forEach(ms=>setTimeout(()=>{
+      if(D.playing&&pState()!==1&&pState()!==3)resumePlay();
+    },ms));
+  }
 }
 function load(it,t,pl){
   want={it,t:Math.max(0,+t||0),pl:!!pl};
@@ -1490,7 +1563,7 @@ function sc(e){
       const ex=expT(),ct=pTime();
       if(Math.abs(ex-ct)>4&&Date.now()-lastFix>15000){
         lastFix=Date.now();
-        cmd(()=>{P.seekTo(Math.max(0,ex));setTimeout(()=>{if(D.playing&&pState()!==1)P.playVideo()},450)},2600);
+        cmd(()=>{P.seekTo(Math.max(0,ex));setTimeout(()=>{if(D.playing&&pState()!==1)resumePlay()},450)},2600);
       }
     }
   }
@@ -1516,7 +1589,7 @@ setInterval(()=>{
 
   if(D.playing&&s!==1&&s!==3){
     if(!np)np=now;
-    else if(now-np>2800)$('tap').style.display='flex';
+    else if(now-np>2800)showTap(joined?'▶ Toca para seguir viendo':'▶ Toca para ver juntos');
   }else{
     np=0;
     if(!D.playing||s===1)$('tap').style.display='none';
@@ -1546,7 +1619,7 @@ setInterval(()=>{
 
   if(s!==1&&s!==2){
     lt=ct;lp=now;dbg.textContent='…';
-    if(D.playing&&!busy()&&now-lastTry>3600){lastTry=now;cmd(()=>P.playVideo(),2200)}
+    if(D.playing&&!busy()&&now-lastTry>3600){lastTry=now;resumePlay()}
     return;
   }
 
@@ -1559,8 +1632,8 @@ setInterval(()=>{
   // corregía mientras los clientes se pausaban entre sí.
   if(D.playing&&s===2&&now-lastTry>(joined||OWN?900:5000)){
     lastTry=now;
-    if(joined||OWN)cmd(()=>P.playVideo(),1200);
-    else $('tap').style.display='flex';
+    if(joined||OWN)resumePlay();
+    else showTap(joined?'▶ Toca para seguir viendo':'▶ Toca para ver juntos');
   }else if(!D.playing&&s===1){
     setRate(1);
     cmd(()=>P.pauseVideo(),2200);
@@ -1573,7 +1646,7 @@ setInterval(()=>{
       setRate(1);
       if(abs>4&&now-lastFix>15000){
         lastFix=now;
-        cmd(()=>{P.seekTo(Math.max(0,ex));setTimeout(()=>{if(D.playing&&pState()!==1)P.playVideo()},450)},2600);
+        cmd(()=>{P.seekTo(Math.max(0,ex));setTimeout(()=>{if(D.playing&&pState()!==1)resumePlay()},450)},2600);
       }
     }
   }else if(!D.playing&&s===2){
@@ -1652,6 +1725,7 @@ function conn(){
     }
     if(d.by&&S&&d.by===S.id)return; // eco propio
     remoteAt=Date.now();
+    if(!d.playing)resumeAudioBlocked=false;
     D={playing:!!d.playing,t:Math.max(0,+d.t||0),at:+d.at||sn()};
     lastEmit=Date.now();
     
@@ -1671,13 +1745,13 @@ function conn(){
     cmd(()=>{
       if(Math.abs(ct-ex)>tol)P.seekTo(ex);
       if(D.playing){
-        if(pState()!==1&&(OWN||joined))P.playVideo();
-        else if(pState()!==1)$('tap').style.display='flex';
+        if(pState()!==1&&(OWN||joined))resumePlay();
+        else if(pState()!==1)showTap('▶ Toca para ver juntos');
       }else{
         if(pState()===1)P.pauseVideo();
       }
     },2600);
-    if(D.playing&&(OWN||joined))setTimeout(()=>{if(D.playing&&pState()===2)cmd(()=>P.playVideo(),1200)},500);
+    if(D.playing&&(OWN||joined))setTimeout(()=>{if(D.playing&&pState()===2)resumePlay()},500);
     lastFix=Date.now()+2600;
     lastTry=Date.now()+2000;
     lt=ex;lp=Date.now();np=0;
@@ -2009,7 +2083,7 @@ on('btnBack',back);
 on('btnPrev',prevV);
 on('btnRew',()=>seekBy(-10));
 on('btnToggle',toggle);
-on('tap',joinPlay);
+on('tap',()=>joinPlay(true));
 const _vid=$('vid');if(_vid){_vid.addEventListener('mouseenter',()=>overVid=true);_vid.addEventListener('mouseleave',()=>overVid=false);_vid.addEventListener('touchstart',()=>{overVid=true},{passive:true})}
 on('btnFwd',()=>seekBy(10));
 on('btnNext',nextV);
