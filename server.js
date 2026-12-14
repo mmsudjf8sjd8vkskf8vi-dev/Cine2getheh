@@ -13,7 +13,7 @@ app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Ref
 // Versión del cliente: debe coincidir con APP_V en index.html. Si un teléfono
 // trae una copia vieja en caché (APK WebView / Safari), el cliente detecta la
 // diferencia contra /version y se recarga solo una vez.
-const APP_VERSION = 'google2-20261214';
+const APP_VERSION = 'google3-20261214';
 
 // Acepta que en Render peguen el texto completo de Upstash, no solo el valor:
 //   UPSTASH_REDIS_REST_URL="https://...upstash.io"
@@ -284,6 +284,26 @@ async function verifyFirebaseToken(idToken) {
   if (!okSig) throw new Error('sig');
   return body;
 }
+// Flujo APK: Google bloquea OAuth dentro de WebView y el redirect pierde
+// el estado inicial. La app abre el login en el navegador del teléfono y
+// recoge el resultado aquí con un código temporal de un solo uso.
+const googleStates = new Map();
+app.post('/api/google-start', (q, r) => {
+  const now = Date.now();
+  for (const [k, v] of googleStates) if (v.exp < now) googleStates.delete(k);
+  if (googleStates.size > 500) return E(r, 'Inténtalo en un momento');
+  const state = crypto.randomBytes(18).toString('hex');
+  googleStates.set(state, { exp: now + 10 * 60 * 1000, result: null });
+  r.json({ state });
+});
+app.get('/api/google-poll', (q, r) => {
+  r.set(NO_STORE);
+  const st = googleStates.get(str(q.query.state, 64));
+  if (!st || st.exp < Date.now()) return r.json({ pending: false, expired: true });
+  if (!st.result) return r.json({ pending: true });
+  googleStates.delete(str(q.query.state, 64));
+  r.json({ pending: false, ...st.result });
+});
 app.post('/api/google-login', async (q, r) => {
   try {
     const body = isObj(q.body) ? q.body : {};
@@ -308,7 +328,10 @@ app.post('/api/google-login', async (q, r) => {
     if (!u.n) u.n = 'Invitado' + Math.floor(1000 + Math.random() * 9000);
     if (!u.photo && okPhoto(str(claims.picture, 500))) u.photo = str(claims.picture, 500);
     save();
-    r.json({ t: tok(k), ...prof(u), google: true });
+    const out = { t: tok(k), ...prof(u), google: true };
+    const st = googleStates.get(str(body.state, 64));
+    if (st && st.exp > Date.now()) st.result = out;
+    r.json(out);
   } catch (e) {
     r.status(401).json({ e: 'No pude confirmar tu cuenta de Google. Inténtalo otra vez.' });
   }
