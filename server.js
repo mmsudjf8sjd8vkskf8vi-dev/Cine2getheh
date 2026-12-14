@@ -13,14 +13,15 @@ app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Ref
 // Versión del cliente: debe coincidir con APP_V en index.html. Si un teléfono
 // trae una copia vieja en caché (APK WebView / Safari), el cliente detecta la
 // diferencia contra /version y se recarga solo una vez.
-const APP_VERSION = 'sync5-20261213';
+const APP_VERSION = 'amigos1-20261214';
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate', Pragma: 'no-cache', Expires: '0' };
 // La página y el manifest NUNCA se cachean: sin esto el WebView del APK y
 // Safari podían seguir corriendo un index.html viejo (con el ping-pong
 // play/pausa ya corregido en el servidor) aunque Render sirviera el nuevo.
 app.get(['/', '/index.html'], (q, r) => r.sendFile(__dirname + '/index.html', { headers: NO_STORE }));
 app.get('/manifest.json', (q, r) => r.sendFile(__dirname + '/manifest.json', { headers: NO_STORE }));
-app.get('/version', (q, r) => { r.set(NO_STORE); r.json({ v: APP_VERSION }); });
+app.get('/version', (q, r) => { r.set(NO_STORE); r.json({ v: APP_VERSION, store: process.env.UPSTASH_URL ? 'upstash' : 'file' }); });
+app.get('/sw.js', (q, r) => r.sendFile(__dirname + '/sw.js', { headers: { ...NO_STORE, 'Service-Worker-Allowed': '/' } }));
 // Iconos propios (sin depender de sitios externos): iPhone/Android los usan al instalar
 const ICONS = {
   '/icon-192.png': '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',
@@ -42,7 +43,7 @@ app.use((err, q, r, next) => {
 const F = __dirname + '/data.json';
 const UR = process.env.UPSTASH_URL;
 const UT = process.env.UPSTASH_TOKEN;
-let db = { users: {}, rooms: {}, tokens: {} };
+let db = { users: {}, rooms: {}, tokens: {}, meta: {} };
 let tm = null;
 let saving = Promise.resolve();
 
@@ -123,7 +124,8 @@ app.post('/api/guest', (q, r) => {
   const body = isObj(q.body) ? q.body : {};
   const n = str(body.n, 20).trim() || ('Invitado' + Math.floor(1000 + Math.random() * 9000));
   const k = 'u:' + crypto.randomBytes(8).toString('hex');
-  db.users[k] = { n, h: '', rooms: [], e: '', c: 0, photo: '', frame: 'none' };
+  db.users[k] = { n, h: '', rooms: [], e: '', c: 0, photo: '', frame: 'none', friends: [], reqIn: [], reqOut: [], blocked: [], invites: [], pushSubs: [], fcmTokens: [] };
+  ensureUser(db.users[k]);
   r.json({ t: tok(k), ...prof(db.users[k]) });
 });
 
@@ -177,6 +179,185 @@ app.get('/api/search', async (q, r) => {
     if (cache.size > 500) cache.clear();
     r.json({ items });
   } catch (e) { E(r, 'No pude buscar'); }
+});
+
+
+// ---- Amigos, invitaciones y notificaciones (Web Push + FCM preparado) ----
+// La clave privada VAPID NUNCA va en el repo (es público): se lee de
+// VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY en Render o, si no hay, se genera una
+// vez y se guarda solo en la persistencia del servidor (Upstash/data.json).
+let webpush = null;
+try { webpush = require('web-push'); } catch (e) { /* sin dependencia: push web desactivado */ }
+let vapid = null;
+function ensureVapid() {
+  if (vapid) return vapid;
+  const pub = process.env.VAPID_PUBLIC_KEY, priv = process.env.VAPID_PRIVATE_KEY;
+  if (pub && priv) { vapid = { publicKey: pub, privateKey: priv }; return vapid; }
+  if (!webpush) return null;
+  if (!db.meta) db.meta = {};
+  if (!db.meta.vapid || !db.meta.vapid.publicKey) {
+    db.meta.vapid = webpush.generateVAPIDKeys();
+    save();
+  }
+  vapid = db.meta.vapid;
+  return vapid;
+}
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function ensureUser(u) {
+  if (!u) return u;
+  if (!Array.isArray(u.rooms)) u.rooms = [];
+  if (!Array.isArray(u.friends)) u.friends = [];
+  if (!Array.isArray(u.reqIn)) u.reqIn = [];
+  if (!Array.isArray(u.reqOut)) u.reqOut = [];
+  if (!Array.isArray(u.blocked)) u.blocked = [];
+  if (!Array.isArray(u.invites)) u.invites = [];
+  if (!Array.isArray(u.pushSubs)) u.pushSubs = [];
+  if (!Array.isArray(u.fcmTokens)) u.fcmTokens = [];
+  if (!u.code || typeof u.code !== 'string') {
+    const base = (u.n || 'VELVET').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5) || 'VELVET';
+    let code;
+    do {
+      let suf = '';
+      for (let i = 0; i < 3; i++) suf += CODE_CHARS[crypto.randomInt(CODE_CHARS.length)];
+      code = base + '-' + suf;
+    } while (Object.values(db.users).some((x) => x && x.code === code));
+    u.code = code;
+    save();
+  }
+  // Invitaciones vencidas (2 h) fuera.
+  const cut = Date.now() - 2 * 3600e3;
+  u.invites = u.invites.filter((i) => i && i.ts > cut && db.rooms[i.room]);
+  return u;
+}
+const byCode = (code) => {
+  const c = str(code, 20).trim().toUpperCase();
+  if (!/^[A-Z]{2,10}-[A-Z0-9]{3}$/.test(c)) return null;
+  for (const [k, u] of Object.entries(db.users)) if (u && u.code === c) return k;
+  return null;
+};
+const userSocks = (k) => [...io.sockets.sockets.values()].filter((x) => x.k === k);
+const isOnline = (k) => userSocks(k).length > 0;
+const frPub = (k) => {
+  const u = ensureUser(db.users[k]) || {};
+  return { code: u.code || '', n: u.n || 'Invitado', e: u.e || '', c: u.c || 0,
+    photo: typeof u.photo === 'string' ? u.photo : '', frame: u.frame || 'none', online: isOnline(k) };
+};
+function frState(k) {
+  const u = ensureUser(db.users[k]);
+  return {
+    code: u.code,
+    friends: u.friends.filter((f) => db.users[f]).map(frPub),
+    reqIn: u.reqIn.filter((f) => db.users[f]).map(frPub),
+    reqOut: u.reqOut.filter((f) => db.users[f]).map(frPub),
+    blocked: u.blocked.filter((f) => db.users[f]).map(frPub),
+    invites: u.invites.map((i) => ({ id: i.id, from: i.fromName, fromCode: i.fromCode, room: i.room, roomName: i.roomName, ts: i.ts }))
+  };
+}
+const emitFr = (k) => { for (const x of userSocks(k)) x.emit('fr:state', frState(k)); };
+
+async function sendWebPush(k, title, body, url) {
+  const u = db.users[k];
+  const v = ensureVapid();
+  if (!u || !webpush || !v || !u.pushSubs || !u.pushSubs.length) return 0;
+  try {
+    webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:velvet@example.com', v.publicKey, v.privateKey);
+  } catch (e) { return 0; }
+  let sent = 0;
+  const keep = [];
+  for (const sub of u.pushSubs.slice(0, 5)) {
+    try {
+      await webpush.sendNotification(sub, JSON.stringify({ title, body, url: url || '/' }), { TTL: 3600 });
+      sent++; keep.push(sub);
+    } catch (e) {
+      if (!(e && (e.statusCode === 404 || e.statusCode === 410))) keep.push(sub);
+    }
+  }
+  if (keep.length !== u.pushSubs.length) { u.pushSubs = keep; save(); }
+  return sent;
+}
+
+// FCM (APK cerrado): preparado, sin credenciales inventadas. Se activa solo
+// si en Render existen FCM_PROJECT_ID y FCM_SERVICE_ACCOUNT_JSON (la cuenta
+// de servicio de Firebase de Martínez). Sin eso, no hace nada.
+let fcmTok = { v: '', exp: 0 };
+async function sendFcm(k, title, body, url) {
+  const u = db.users[k];
+  const proj = process.env.FCM_PROJECT_ID, raw = process.env.FCM_SERVICE_ACCOUNT_JSON;
+  if (!u || !proj || !raw || !u.fcmTokens || !u.fcmTokens.length) return 0;
+  try {
+    if (!fcmTok.v || Date.now() > fcmTok.exp - 60000) {
+      const sa = JSON.parse(raw);
+      const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+      const now = Math.floor(Date.now() / 1000);
+      const unsigned = b64({ alg: 'RS256', typ: 'JWT' }) + '.' + b64({
+        iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging',
+        aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600
+      });
+      const sig = crypto.createSign('RSA-SHA256').update(unsigned).sign(sa.private_key, 'base64url');
+      const r = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=' + unsigned + '.' + sig
+      });
+      const j = await r.json();
+      if (!j.access_token) return 0;
+      fcmTok = { v: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
+    }
+    let sent = 0;
+    for (const token of u.fcmTokens.slice(0, 5)) {
+      const r = await fetch('https://fcm.googleapis.com/v1/projects/' + proj + '/messages:send', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + fcmTok.v, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: { token, notification: { title, body }, data: { url: url || '/' } } })
+      });
+      if (r.ok) sent++;
+    }
+    return sent;
+  } catch (e) { return 0; }
+}
+const notify = (k, title, body, url) => { sendWebPush(k, title, body, url).catch(() => {}); sendFcm(k, title, body, url).catch(() => {}); };
+
+const authUser = (q) => {
+  const k = db.tokens[q.headers['x-t']];
+  return k && db.users[k] ? k : null;
+};
+app.get('/api/push/key', (q, r) => {
+  if (!authUser(q)) return E(r, 'Sin sesión');
+  const v = ensureVapid();
+  r.json({ key: v ? v.publicKey : '', push: !!v });
+});
+const okSub = (sub) => isObj(sub) && typeof sub.endpoint === 'string' &&
+  /^https:\/\/[^\s"'<>]{10,500}$/.test(sub.endpoint) && isObj(sub.keys) &&
+  /^[A-Za-z0-9_-]{40,200}$/.test(str(sub.keys.p256dh, 200)) &&
+  /^[A-Za-z0-9_-]{10,100}$/.test(str(sub.keys.auth, 100));
+app.post('/api/push/subscribe', (q, r) => {
+  const k = authUser(q);
+  if (!k) return E(r, 'Sin sesión');
+  const sub = isObj(q.body) ? q.body.sub : null;
+  if (!okSub(sub)) return E(r, 'Suscripción no válida');
+  const u = ensureUser(db.users[k]);
+  const clean = { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth } };
+  u.pushSubs = [clean, ...u.pushSubs.filter((x) => x.endpoint !== clean.endpoint)].slice(0, 5);
+  save();
+  r.json({ ok: true });
+});
+app.post('/api/push/unsubscribe', (q, r) => {
+  const k = authUser(q);
+  if (!k) return E(r, 'Sin sesión');
+  const ep = isObj(q.body) ? str(q.body.endpoint, 600) : '';
+  const u = ensureUser(db.users[k]);
+  u.pushSubs = u.pushSubs.filter((x) => x.endpoint !== ep);
+  save();
+  r.json({ ok: true });
+});
+app.post('/api/fcm/register', (q, r) => {
+  const k = authUser(q);
+  if (!k) return E(r, 'Sin sesión');
+  const token = isObj(q.body) ? str(q.body.token, 500).trim() : '';
+  if (!/^[A-Za-z0-9_:.-]{20,500}$/.test(token)) return E(r, 'Token no válido');
+  const u = ensureUser(db.users[k]);
+  u.fcmTokens = [token, ...u.fcmTokens.filter((x) => x !== token)].slice(0, 5);
+  save();
+  r.json({ ok: true, fcm: !!(process.env.FCM_PROJECT_ID && process.env.FCM_SERVICE_ACCOUNT_JSON) });
 });
 
 // ---- Salas ----
@@ -297,6 +478,7 @@ io.on('connection', (s) => {
     if (!n) return reply(a, { e: 1 });
     const u = me();
     u.n = n;
+    if (u.code && u.code.startsWith('INVIT-') && !/^invitado/i.test(n)) { delete u.code; ensureUser(u); }
     u.e = [...str(d.e, 60)].slice(0, 20).join('');
     u.c = [0, 1, 2, 3, 4, 5].includes(+d.c) ? +d.c : 0;
     if (typeof d.photo === 'string') u.photo = okPhoto(d.photo) ? d.photo : '';
@@ -551,6 +733,121 @@ io.on('connection', (s) => {
     }
   });
 
+
+  // ---- Amigos e invitaciones ----
+  s.on('fr:list', (a) => { if (me()) reply(a, frState(s.k)); });
+  s.on('fr:add', (d, a) => {
+    if (!me() || !isObj(d)) return reply(a, { e: 'Datos no válidos' });
+    const u = ensureUser(me());
+    const tk = byCode(d.code);
+    if (!tk) return reply(a, { e: 'No encontré ese código de amigo' });
+    if (tk === s.k) return reply(a, { e: 'Ese es tu propio código' });
+    const t = ensureUser(db.users[tk]);
+    if (u.blocked.includes(tk) || t.blocked.includes(s.k)) return reply(a, { e: 'No se puede agregar a esta persona' });
+    if (u.friends.includes(tk)) return reply(a, { e: 'Ya son amigos' });
+    if (u.reqOut.includes(tk)) return reply(a, { e: 'Ya le mandaste solicitud' });
+    if (u.reqIn.includes(tk)) { // se cruzaron las solicitudes: quedan amigos
+      u.reqIn = u.reqIn.filter((x) => x !== tk);
+      t.reqOut = t.reqOut.filter((x) => x !== s.k);
+      u.friends.push(tk); t.friends.push(s.k);
+      save(); emitFr(s.k); emitFr(tk);
+      notify(tk, 'VELVET SCREEN', u.n + ' aceptó tu solicitud de amistad', '/');
+      return reply(a, { ok: true, friends: true });
+    }
+    if (u.reqOut.length >= 50 || t.reqIn.length >= 100) return reply(a, { e: 'Demasiadas solicitudes, espera un poco' });
+    u.reqOut.push(tk); t.reqIn.push(s.k);
+    save(); emitFr(s.k); emitFr(tk);
+    for (const x of userSocks(tk)) x.emit('fr:req', { from: u.n, code: u.code });
+    notify(tk, 'VELVET SCREEN', u.n + ' te mandó una solicitud de amistad', '/');
+    reply(a, { ok: true });
+  });
+  s.on('fr:accept', (d, a) => {
+    if (!me() || !isObj(d)) return reply(a, { e: 'Datos no válidos' });
+    const u = ensureUser(me());
+    const tk = byCode(d.code);
+    if (!tk || !u.reqIn.includes(tk)) return reply(a, { e: 'Esa solicitud ya no está' });
+    const t = ensureUser(db.users[tk]);
+    u.reqIn = u.reqIn.filter((x) => x !== tk);
+    t.reqOut = t.reqOut.filter((x) => x !== s.k);
+    if (!u.friends.includes(tk)) u.friends.push(tk);
+    if (!t.friends.includes(s.k)) t.friends.push(s.k);
+    save(); emitFr(s.k); emitFr(tk);
+    for (const x of userSocks(tk)) x.emit('fr:accepted', { from: u.n, code: u.code });
+    notify(tk, 'VELVET SCREEN', u.n + ' aceptó tu solicitud de amistad', '/');
+    reply(a, { ok: true });
+  });
+  s.on('fr:reject', (d, a) => {
+    if (!me() || !isObj(d)) return reply(a, { e: 'Datos no válidos' });
+    const u = ensureUser(me());
+    const tk = byCode(d.code);
+    if (tk) {
+      u.reqIn = u.reqIn.filter((x) => x !== tk);
+      const t = ensureUser(db.users[tk]);
+      t.reqOut = t.reqOut.filter((x) => x !== s.k);
+      save(); emitFr(s.k); emitFr(tk);
+    }
+    reply(a, { ok: true });
+  });
+  s.on('fr:remove', (d, a) => {
+    if (!me() || !isObj(d)) return reply(a, { e: 'Datos no válidos' });
+    const u = ensureUser(me());
+    const tk = byCode(d.code);
+    if (tk) {
+      u.friends = u.friends.filter((x) => x !== tk);
+      const t = ensureUser(db.users[tk]);
+      t.friends = t.friends.filter((x) => x !== s.k);
+      save(); emitFr(s.k); emitFr(tk);
+    }
+    reply(a, { ok: true });
+  });
+  s.on('fr:block', (d, a) => {
+    if (!me() || !isObj(d)) return reply(a, { e: 'Datos no válidos' });
+    const u = ensureUser(me());
+    const tk = byCode(d.code);
+    if (tk && tk !== s.k) {
+      const t = ensureUser(db.users[tk]);
+      u.friends = u.friends.filter((x) => x !== tk);
+      t.friends = t.friends.filter((x) => x !== s.k);
+      u.reqIn = u.reqIn.filter((x) => x !== tk);
+      u.reqOut = u.reqOut.filter((x) => x !== tk);
+      t.reqIn = t.reqIn.filter((x) => x !== s.k);
+      t.reqOut = t.reqOut.filter((x) => x !== s.k);
+      if (!u.blocked.includes(tk)) u.blocked.push(tk);
+      save(); emitFr(s.k); emitFr(tk);
+    }
+    reply(a, { ok: true });
+  });
+  s.on('fr:unblock', (d, a) => {
+    if (!me() || !isObj(d)) return reply(a, { e: 'Datos no válidos' });
+    const u = ensureUser(me());
+    const tk = byCode(d.code);
+    if (tk) { u.blocked = u.blocked.filter((x) => x !== tk); save(); emitFr(s.k); }
+    reply(a, { ok: true });
+  });
+  s.on('fr:invite', (d, a) => {
+    if (!me() || !isObj(d)) return reply(a, { e: 'Datos no válidos' });
+    const r = rm();
+    if (!r || !s.room) return reply(a, { e: 'Primero entra a tu sala' });
+    const u = ensureUser(me());
+    const tk = byCode(d.code);
+    if (!tk || !u.friends.includes(tk)) return reply(a, { e: 'Solo puedes invitar a tus amigos aceptados' });
+    const t = ensureUser(db.users[tk]);
+    if (t.blocked.includes(s.k)) return reply(a, { e: 'No se puede invitar a esta persona' });
+    const inv = { id: crypto.randomBytes(6).toString('hex'), from: s.k, fromName: u.n, fromCode: u.code,
+      room: s.room, roomName: r.name, ts: Date.now() };
+    t.invites = [inv, ...t.invites.filter((i) => !(i.from === s.k && i.room === s.room))].slice(0, 20);
+    save(); emitFr(tk);
+    for (const x of userSocks(tk)) x.emit('fr:invite', { id: inv.id, from: u.n, fromCode: u.code, room: s.room, roomName: r.name, ts: inv.ts });
+    notify(tk, 'VELVET SCREEN', u.n + ' te está invitando a ver una película', '/?sala=' + encodeURIComponent(s.room));
+    reply(a, { ok: true, online: isOnline(tk) });
+  });
+  s.on('fr:inviteDismiss', (d) => {
+    if (!me() || !isObj(d)) return;
+    const u = ensureUser(me());
+    u.invites = u.invites.filter((i) => i.id !== str(d.id, 30));
+    save(); emitFr(s.k);
+  });
+
   const leaveRoom = () => {
     const id = s.room;
     if (!id) return;
@@ -585,6 +882,8 @@ io.on('connection', (s) => {
 
 (async () => {
   const d = await load();
-  if (d) db = { users: d.users || {}, rooms: d.rooms || {}, tokens: d.tokens || {} };
+  if (d) db = { users: d.users || {}, rooms: d.rooms || {}, tokens: d.tokens || {}, meta: d.meta || {} };
+  for (const u of Object.values(db.users)) ensureUser(u);
+  ensureVapid();
   srv.listen(process.env.PORT || 3000, () => console.log('Listo'));
 })();
