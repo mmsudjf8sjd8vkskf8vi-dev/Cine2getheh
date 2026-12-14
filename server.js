@@ -86,7 +86,7 @@ const prof = (u) => ({
   e: u.e || '',
   c: u.c || 0,
   photo: typeof u.photo === 'string' ? u.photo : '',
-  frame: typeof u.frame === 'string' ? u.frame : 'rgb-spin'
+  frame: typeof u.frame === 'string' ? u.frame : 'none'
 });
 const MEDIA_URL = /https?:\/\/[^"'\s<>\\]+?\.(?:m3u8|mp4|webm|m4v|mov)(?:\?[^"'\s<>\\]*)?/i;
 
@@ -96,7 +96,7 @@ app.post('/api/guest', (q, r) => {
   const body = isObj(q.body) ? q.body : {};
   const n = str(body.n, 20).trim() || ('Invitado' + Math.floor(1000 + Math.random() * 9000));
   const k = 'u:' + crypto.randomBytes(8).toString('hex');
-  db.users[k] = { n, h: '', rooms: [], e: '', c: 0, photo: '', frame: 'rgb-spin' };
+  db.users[k] = { n, h: '', rooms: [], e: '', c: 0, photo: '', frame: 'none' };
   r.json({ t: tok(k), ...prof(db.users[k]) });
 });
 
@@ -175,7 +175,7 @@ const people = (id) => {
       e: u.e || '',
       c: u.c || 0,
       photo: typeof u.photo === 'string' ? u.photo : '',
-      frame: typeof u.frame === 'string' ? u.frame : 'rgb-spin',
+      frame: typeof u.frame === 'string' ? u.frame : 'none',
       o: x.k === rm.owner
     };
   });
@@ -263,7 +263,7 @@ io.on('connection', (s) => {
     u.e = [...str(d.e, 60)].slice(0, 20).join('');
     u.c = [0, 1, 2, 3, 4, 5].includes(+d.c) ? +d.c : 0;
     if (typeof d.photo === 'string') u.photo = d.photo.slice(0, 3400000);
-    if (typeof d.frame === 'string') u.frame = d.frame.slice(0, 40);
+    if (typeof d.frame === 'string') u.frame = d.frame.startsWith('rgb-') ? 'none' : d.frame.slice(0, 40);
     save();
     if (s.room && db.rooms[s.room]) io.to(s.room).emit('ppl', people(s.room));
     reply(a, prof(u));
