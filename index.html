@@ -245,9 +245,7 @@ button.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 13px; white-spa
 
 #mv { display: none; width: 100%; height: 100%; background: rgb(0, 0, 0); object-fit: contain; }
 
-#fbpl { display: none; width: 100%; height: 100%; background: rgb(5, 6, 12); }
 
-#fbpl iframe { border: 0px; display: block; width: 100% !important; height: 100% !important; }
 
 #room > :not(.tabs) { position: relative; z-index: 1; }
 
@@ -639,7 +637,7 @@ button.sm{padding:10px 15px;border-radius:16px}
       </label>
     </div>
   </div>
-  <div id="vid"><div id="pl"></div><video id="mv" controls playsinline preload="auto" style="display: none;"></video><div id="fbpl" style="display: none;"></div></div>
+  <div id="vid"><div id="pl"></div><video id="mv" controls playsinline preload="auto" style="display: none;"></video></div>
   <div class="ctl">
     <button id="btnPrev" class="g" title="Anterior"><svg class="ico-svg"><use href="#i-prev"></use></svg></button>
     <button id="btnRew" class="g" title="Retroceder 10s"><svg class="ico-svg"><use href="#i-rew10"></use></svg> 10</button>
@@ -660,7 +658,7 @@ button.sm{padding:10px 15px;border-radius:16px}
     <button id="btnWait" class="g sm"><svg class="ico-svg"><use href="#i-sync"></use></svg> Empezar juntos</button>
     <button id="btnSched" class="g sm"><svg class="ico-svg"><use href="#i-cal"></use></svg> Función</button>
   </div>
-  <div class="row"><input id="lk" placeholder="Enlace de YouTube, Facebook o .mp4/.m3u8"><button id="btnAdd"><svg class="ico-svg"><use href="#i-plus"></use></svg> Añadir</button></div>
+  <div class="row"><input id="lk" placeholder="Enlace de YouTube o .mp4/.m3u8"><button id="btnAdd"><svg class="ico-svg"><use href="#i-plus"></use></svg> Añadir</button></div>
   <div class="tabs">
     <button class="on"><svg class="ico-svg ico-tab"><use href="#i-people"></use></svg>Gente</button>
     <button><svg class="ico-svg ico-tab"><use href="#i-chat"></use></svg>Chat</button>
@@ -673,7 +671,7 @@ button.sm{padding:10px 15px;border-radius:16px}
     <div class="pn"><div id="chat"></div><div class="row chat-bar"><input id="cm" placeholder="Escribe un mensaje…"><button id="btnSend" aria-label="Enviar"><svg class="ico-svg"><use href="#i-send"></use></svg></button></div></div>
     <div class="pn"><div id="cnt"></div><div id="ql"></div></div>
     <div class="pn">
-      <div class="row" style="padding:0 0 8px"><input id="vk" placeholder="Enlace de YouTube o Facebook para proponer"><button id="btnProp">Proponer</button></div>
+      <div class="row" style="padding:0 0 8px"><input id="vk" placeholder="Enlace de YouTube para proponer"><button id="btnProp">Proponer</button></div>
       <button id="win" class="g" style="display:none;margin-bottom:8px"><svg class="ico-svg"><use href="#i-trophy"></use></svg> Poner el más votado</button>
       <div id="vl"></div>
     </div>
@@ -758,7 +756,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='fbshare1-20261214';
+const APP_V='nofb1-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -780,11 +778,12 @@ async function checkVersion(){
 setInterval(checkVersion,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
 let S,Q=[],V=[],cur=-1,ready=true,want=null,cr=null,inRoom=false,OWN=false,SCH=null,iReady=false;
-let YP=null,yReady=false,FBP=null,fbPlaying=false,fbPos=0,fbDur=0,fbPend=null;
+let YP=null,yReady=false;
 let kind='yt',mp4cors=false,mpend=null,mpUrl='',lastV=-9,mpT=0,mpW=false;
 let HLS=null;
 const ID=/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
 const MP4=/https?:\/\/[^\s]+?\.(?:mp4|webm|m4v|mov|m3u8)(?:\?[^\s]*)?/i;
+// Solo para detectar enlaces de Facebook y avisar que ya no se aceptan.
 const FB_URL=/https?:\/\/(?:www\.|m\.|web\.)?(?:facebook\.com\/(?:[^\/\s]+\/videos\/|reel\/|watch\/?\?v=|video\.php\?v=|share\/(?:v|r)\/[^\/\s]+|[^\/\s]+\/posts\/[^\/\s]+)|fb\.watch\/[^\s"'<>]+)[^\s"'<>]*/i;
 const PAL=[['#ffffff','#d4d4d8'],['#b27ce6','#dc74ac'],['#52a8e0','#6b78d6'],['#dc8b4c','#d89c3e'],['#dc6e6e','#dc8e52'],['#4bc29a','#36adc2']];
 const AV_SVG=['av-wolf','av-ghost','av-crown','av-cat','av-skull','av-star','av-alien','av-flame','av-bolt','av-heart','av-dj','av-moon'];
@@ -1198,17 +1197,12 @@ function saveProf(){
 }
 
 // =====================================================
-//  REPRODUCTOR UNIFICADO: YouTube, Facebook, .mp4 y .m3u8
+//  REPRODUCTOR UNIFICADO: YouTube, .mp4 y .m3u8
 // =====================================================
 const VE=$('mv');
-const FBE=$('fbpl');
 const yok=()=>!!(YP&&yReady);
-function fbState(){
-  if(!FBE.querySelector('iframe'))return -1;
-  return fbPlaying?1:2;
-}
 function vstate(){
-  if(kind==='fb')return fbState();
+  if(kind!=='mp4')return yok()?YP.getPlayerState():-1;
   if(!VE.getAttribute('src'))return -1;
   if(VE.error)return -1;
   if(VE.ended)return 0;
@@ -1218,11 +1212,6 @@ function vstate(){
 }
 function safeSeek(sec){
   const target=Math.max(0,+sec||0);
-  if(kind==='fb'){
-    fbPos=target;
-    if(fbPend)fbPend.t=target;
-    return;
-  }
   if(kind!=='mp4'){
     if(yok())try{YP.seekTo(target,true)}catch(e){}
     return;
@@ -1236,11 +1225,6 @@ function safeSeek(sec){
 const P={
   seekTo:(t)=>safeSeek(t),
   playVideo:()=>{
-    if(kind==='fb'){
-      fbPlaying=true;
-      sc({data:1});
-      return;
-    }
     if(kind==='mp4'){
       if(VE.readyState>=1){
         const r=VE.play();if(r&&r.catch)r.catch(()=>{if(D.playing)$('tap').style.display='flex'});
@@ -1253,11 +1237,6 @@ const P={
     }
   },
   pauseVideo:()=>{
-    if(kind==='fb'){
-      fbPlaying=false;
-      sc({data:2});
-      return;
-    }
     if(kind==='mp4'){
       if(mpend)mpend.pl=false;
       try{VE.pause()}catch(e){}
@@ -1266,14 +1245,12 @@ const P={
     }
   },
   stopVideo:()=>{
-    fbPlaying=false;fbPos=0;fbDur=0;fbPend=null;
-    FBE.innerHTML='';
     if(kind==='mp4'){mpend=null;killHls();try{VE.pause();VE.removeAttribute('src');VE.load()}catch(e){}}
     else if(yok()){try{YP.stopVideo()}catch(e){}}
   },
-  getCurrentTime:()=>kind==='fb'?(fbPos||0):kind==='mp4'?(VE.currentTime||0):(yok()?YP.getCurrentTime():0),
-  getDuration:()=>kind==='fb'?(fbDur||0):kind==='mp4'?(VE.duration||0):(yok()?YP.getDuration():0),
-  getPlayerState:()=>kind==='fb'?fbState():kind==='mp4'?vstate():(yok()?YP.getPlayerState():-1),
+  getCurrentTime:()=>kind==='mp4'?(VE.currentTime||0):(yok()?YP.getCurrentTime():0),
+  getDuration:()=>kind==='mp4'?(VE.duration||0):(yok()?YP.getDuration():0),
+  getPlayerState:()=>kind==='mp4'?vstate():(yok()?YP.getPlayerState():-1),
   setPlaybackRate:(r)=>{
     const rate=Math.max(0.5,Math.min(1.5,+r||1));
     if(kind==='mp4'){if(VE.readyState>=2)try{VE.playbackRate=rate}catch(e){}}
@@ -1285,10 +1262,9 @@ function vis(){
   const y=$('pl');
   if(y)y.style.display=kind==='yt'?'':'none';
   VE.style.display=kind==='mp4'?'block':'none';
-  FBE.style.display=kind==='fb'?'block':'none';
 }
 function playYT(id,t,pl){
-  kind='yt';vis();mpend=null;fbPend=null;fbPlaying=false;FBE.innerHTML='';
+  kind='yt';vis();mpend=null;
   killHls();
   if(VE.getAttribute('src')){try{VE.pause();VE.removeAttribute('src');VE.load()}catch(e){}}
   if(!yok())return;
@@ -1296,29 +1272,6 @@ function playYT(id,t,pl){
   try{if(typeof YP.setPlaybackRate==='function')YP.setPlaybackRate(1)}catch(e){}
   if(pl)YP.loadVideoById(id,sec);
   else YP.cueVideoById(id,sec);
-}
-function fbEmbedSrc(u,pl){
-  const clean=String(u||'').trim().replace(/[)\],.;!?]+$/,'');
-  return 'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(clean)+'&show_text=false&autoplay='+(pl?'true':'false');
-}
-function renderFB(u,sec,pl){
-  FBP=null;fbPlaying=false;fbPos=Math.max(0,+sec||0);fbDur=0;fbPend={t:fbPos,pl:!!pl};
-  FBE.innerHTML='';
-  const ifr=document.createElement('iframe');
-  ifr.src=fbEmbedSrc(u,pl!==false);
-  ifr.allow='autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';
-  ifr.allowFullscreen=true;
-  ifr.loading='eager';
-  ifr.onload=()=>{ld=false;if(pl!==false)fbPlaying=true};
-  FBE.appendChild(ifr);
-  setTimeout(()=>{ld=false},3500);
-}
-function playFB(u,t,pl){
-  kind='fb';vis();mpend=null;
-  killHls();
-  if(VE.getAttribute('src')){try{VE.pause();VE.removeAttribute('src');VE.load()}catch(e){}}
-  if(yok()){try{YP.stopVideo()}catch(e){}}
-  renderFB(u,Math.max(0,+t||0),pl!==false);
 }
 function killHls(){if(HLS){try{HLS.destroy()}catch(e){}HLS=null}}
 function isHls(u){return /\.m3u8(?:\?|$)/i.test(String(u))}
@@ -1339,7 +1292,7 @@ function attachHls(u){
   });
 }
 function playMp4(u,t,pl){
-  kind='mp4';fbPend=null;fbPlaying=false;FBE.innerHTML='';
+  kind='mp4';
   if(yok()){try{YP.stopVideo()}catch(e){}}
   vis();killHls();
   mpUrl=u;
@@ -1360,7 +1313,6 @@ function setSrc(u,cors){
   try{VE.load()}catch(e){}
 }
 function loadTxt(){
-  if(kind==='fb')return 'Cargando Facebook…';
   if(kind!=='mp4')return 'Cargando…';
   if(VE.readyState<1)return 'Conectando…';
   const d=VE.duration;
@@ -1408,7 +1360,7 @@ VE.addEventListener('error',()=>{
 });
 
 // =====================================================
-//  SINCRONIZACIÓN ESTABLE PARA YOUTUBE, FACEBOOK Y .MP4
+//  SINCRONIZACIÓN ESTABLE PARA YOUTUBE Y .MP4
 // =====================================================
 let off=0,ls=-1,ps=-1,lt=0,lp=0,lastCmd=0,remoteLockUntil=0,lastEmit=0,lastFix=0,lastTry=0,pp=false,pauseT,playT,np=0,ld=false,ldT=0,curRate=1;
 let syncSeq=0,remoteAt=0,playingSince=0,lastBufferAt=0,gestureAt=0,overVid=false,joined=false;
@@ -1483,7 +1435,6 @@ function restoreAudio(){
 function resumePlay(){
   if(cur<0||!D.playing)return;
   if(!OWN&&resumeAudioBlocked){showTap('▶ Toca para seguir viendo');return}
-  if(kind==='fb'){P.playVideo();return}
   if(!resumeSaved){
     try{
       resumeSaved=kind==='mp4'
@@ -1559,7 +1510,7 @@ function apply(){
   if(it.u){
     cmd(()=>playMp4(it.u,w.t,w.pl),3200);
   }else if(it.fb){
-    cmd(()=>playFB(it.fb,w.t,w.pl),3400);
+    toast('Ese video era de Facebook y ya no está en Velvet');
   }else{
     if(!yok())return;
     // Invitado sin gesto todavía (iPhone): cue, no load. loadVideoById sin
@@ -1612,7 +1563,7 @@ function prevV(){if(!OWN)return toast('Solo el host cambia el video');if(cur>0&&
 function nextV(){if(!OWN)return toast('Solo el host cambia el video');if(cur>=0&&cur<Q.length-1&&S)S.emit('play',cur+1)}
 function sc(e){
   const s=e&&e.data;
-  if(s===1&&cur>=0&&Q[cur]&&!Q[cur].t&&!Q[cur].u&&!Q[cur].fb){
+  if(s===1&&cur>=0&&Q[cur]&&!Q[cur].t&&!Q[cur].u){
     try{const t=P.getVideoData&&P.getVideoData().title;if(t&&S)S.emit('ti',{i:cur,t})}catch(err){}
   }
   if(s===1){
@@ -1640,9 +1591,6 @@ function sc(e){
 }
 setInterval(()=>{
   if(!inRoom||cur<0){return}
-  if(kind==='fb'&&fbPlaying){
-    fbPos+=0.45;
-  }
   const s=pState(),ct=pTime(),now=Date.now(),ex=expT(),dbg=$('dbg');
   
 
@@ -1769,6 +1717,7 @@ function conn(){
     });
   });
   S.on('chat',addChat);
+  S.on('notice',m=>{if(typeof m==='string'&&m)toast(m)});
   S.on('q',d=>{if(!d)return;Q=Array.isArray(d.q)?d.q:[];cur=typeof d.cur==='number'?d.cur:-1;rl()});
   S.on('go',d=>{
     if(!d)return;
@@ -1797,10 +1746,6 @@ function conn(){
     const ex=expT();
     if(kind==='mp4'&&VE.readyState<1){
       if(mpend){mpend.t=ex;mpend.pl=D.playing}
-      return;
-    }
-    if(kind==='fb'&&!FBE.querySelector('iframe')){
-      if(fbPend){fbPend.t=ex;fbPend.pl=D.playing}
       return;
     }
     const tol=kind==='mp4'?2.5:1.3;
@@ -1921,14 +1866,14 @@ window.onYouTubeIframeAPIReady=()=>{
     height:'100%',
     playerVars:{playsinline:1,rel:0,origin:location.origin},
     events:{
-      onReady:()=>{yReady=true;vis();if(want&&want.it&&!want.it.u&&!want.it.fb)apply()},
+      onReady:()=>{yReady=true;vis();if(want&&want.it&&!want.it.u)apply()},
       onStateChange:e=>{if(kind==='yt')sc(e)}
     }
   });
 };
 
 function thumb(x){
-  if(x.u||x.fb){const d=document.createElement('div');d.className='th';d.appendChild(svgEl('i-film','ico-svg ico-lg'));return d}
+  if(x.u){const d=document.createElement('div');d.className='th';d.appendChild(svgEl('i-film','ico-svg ico-lg'));return d}
   const im=new Image();im.loading='lazy';im.src='https://i.ytimg.com/vi/'+encodeURIComponent(x.id)+'/mqdefault.jpg';
   return im;
 }
@@ -1979,41 +1924,23 @@ function mp4Item(u){
   try{n=decodeURIComponent(u.split('?')[0].split('/').pop()).replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[._-]+/g,' ').trim()||n}catch(e){}
   return{u:fixUrl(u),t:n.slice(0,100)};
 }
-function fbItem(u){
-  const clean=u.trim().replace(/[)\],.;!?]+$/,'');
-  return{fb:clean,t:'Video de Facebook'};
-}
-function fbNeedsResolve(u){try{const x=new URL(u);return /(^|\.)facebook\.com$/i.test(x.hostname)&&/^\/share\//i.test(x.pathname)||/(^|\.)fb\.watch$/i.test(x.hostname)}catch(e){return false}}
-async function resolveFbItem(it){
-  if(!it||!it.fb||!fbNeedsResolve(it.fb))return it;
-  toast('Abriendo enlace de Facebook…');
-  try{
-    const r=await fetch('/api/fb-resolve?url='+encodeURIComponent(it.fb),{headers:{'x-t':localStorage.t}});
-    const j=await r.json();
-    if(j&&j.url)return{...it,fb:j.url};
-    toast((j&&j.e)||'Facebook no dejó abrir ese enlace corto. Ábrelo en Facebook, copia el enlace ya abierto y pégalo aquí.');
-  }catch(e){toast('Facebook no dejó abrir ese enlace corto. Ábrelo en Facebook, copia el enlace ya abierto y pégalo aquí.')}
-  return null;
-}
 function parseMediaInput(v){
   const clean=String(v||'').trim();
-  const l=clean.match(/[?&]list=([\w-]+)/),i=clean.match(ID),fb=clean.match(FB_URL),m=clean.match(MP4);
+  if(FB_URL.test(clean)||/^https?:\/\/(?:[\w-]+\.)?(?:facebook\.com|fb\.watch)\//i.test(clean))return{type:'fb'};
+  const l=clean.match(/[?&]list=([\w-]+)/),i=clean.match(ID),m=clean.match(MP4);
   if(l)return{type:'pl',list:l[1]};
   if(i)return{type:'item',item:{id:i[1],t:''}};
-  if(fb)return{type:'item',item:fbItem(fb[0])};
   if(m)return{type:'item',item:mp4Item(m[0])};
-  if(/^https?:\/\/(?:[\w-]+\.)?facebook\.com\//i.test(clean))return{type:'item',item:fbItem(clean)};
   return null;
 }
 async function addLink(){
   const v=$('lk').value.trim();if(!v)return;$('lk').value='';
   const p=parseMediaInput(v);
-  if(!p)return toast('Enlace no válido. Usa YouTube, Facebook o un video directo .mp4/.m3u8');
+  if(p&&p.type==='fb')return toast('Facebook ya no está en Velvet. Usa YouTube o un video directo .mp4/.m3u8');
+  if(!p)return toast('Enlace no válido. Usa YouTube o un video directo .mp4/.m3u8');
   if(p.type==='pl')return imp(p.list);
-  const it=await resolveFbItem(p.item);
-  if(!it)return;
-  S.emit('add',[it]);
-  toast(it.u?'Video directo añadido':it.fb?'Video embebido añadido':'Video añadido');
+  S.emit('add',[p.item]);
+  toast(p.item.u?'Video directo añadido':'Video añadido');
 }
 async function imp(list){
   toast('Importando lista…');
@@ -2050,18 +1977,17 @@ function impViejo(list){
 
 async function propose(){
   const raw=$('vk').value.trim();
-  const m=raw.match(ID),fb=raw.match(FB_URL);
-  if(!m&&!fb)return toast('Enlace no válido. Usa YouTube o Facebook');
+  if(FB_URL.test(raw)||/^https?:\/\/(?:[\w-]+\.)?(?:facebook\.com|fb\.watch)\//i.test(raw))return toast('Facebook ya no está en Velvet. Usa YouTube');
+  const m=raw.match(ID);
+  if(!m)return toast('Enlace no válido. Usa YouTube');
   $('vk').value='';
-  if(m)return S.emit('prop',{id:m[1],t:''});
-  const it=await resolveFbItem(fbItem(fb[0]));
-  if(it)S.emit('prop',it);
+  S.emit('prop',{id:m[1],t:''});
 }
 function rv(){
   const el=$('vl');el.innerHTML='';
   if(!V.length)el.innerHTML='<div class="empty">Nadie ha propuesto nada.<br>Pega un enlace arriba o usa Votar en la Cartelera.</div>';
   [...V].sort((a,b)=>b.n-a.n).forEach((x,idx)=>{
-    const key=x.id||x.fb||'';
+    const key=x.id||'';
     const btns=[[{icon:'i-thumb',txt:' '+x.n},()=>S.emit('vote',key),x.me?'':undefined]];
     if(OWN)btns.push([{icon:'i-plus',txt:' Lista'},()=>S.emit('pick',key,0)]);
     el.appendChild(mk(x,'Propuesto por '+x.by,btns,null,idx));
@@ -2129,8 +2055,8 @@ function addChat(d){
   const b=document.createElement('b');b.textContent=(d.e&&d.e!=='📷'&&!String(d.e).startsWith('av-')?d.e+' ':'')+d.n;
   e.append(b,document.createTextNode(d.m||''));
   const txt=String(d.m||'');
-  const ym=txt.match(ID),fbm=!ym&&txt.match(FB_URL),mm=!ym&&!fbm&&txt.match(MP4);
-  const item=ym?{id:ym[1],t:''}:fbm?fbItem(fbm[0]):mm?mp4Item(mm[0]):null;
+  const ym=txt.match(ID),mm=!ym&&txt.match(MP4);
+  const item=ym?{id:ym[1],t:''}:mm?mp4Item(mm[0]):null;
   if(item){
     const a=document.createElement('div');a.className='acts';
     [[{icon:'i-play',txt:' Reproducir'},1],[{icon:'i-plus',txt:' Añadir'},0]].forEach(([l,p])=>{
@@ -2139,13 +2065,6 @@ function addChat(d){
       k.appendChild(document.createTextNode(l.txt));
       k.onclick=()=>S.emit('add',[item],p);a.appendChild(k);
     });
-    if(item.fb){
-      const ext=document.createElement('button');
-      ext.className='g sm';
-      ext.textContent='Abrir en pestaña';
-      ext.onclick=()=>window.open(item.fb,'_blank','noopener');
-      a.appendChild(ext);
-    }
     e.appendChild(a);
   }
   const c=$('chat');c.appendChild(e);while(c.children.length>200)c.firstChild.remove();c.scrollTop=c.scrollHeight;

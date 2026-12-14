@@ -13,7 +13,7 @@ app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Ref
 // Versión del cliente: debe coincidir con APP_V en index.html. Si un teléfono
 // trae una copia vieja en caché (APK WebView / Safari), el cliente detecta la
 // diferencia contra /version y se recarga solo una vez.
-const APP_VERSION = 'fbshare1-20261214';
+const APP_VERSION = 'nofb1-20261214';
 
 // Acepta que en Render peguen el texto completo de Upstash, no solo el valor:
 //   UPSTASH_REDIS_REST_URL="https://...upstash.io"
@@ -136,75 +136,40 @@ const prof = (u) => ({
 });
 const MEDIA_URL = /https?:\/\/[^"'\s<>\\]+?\.(?:m3u8|mp4|webm|m4v|mov)(?:\?[^"'\s<>\\]*)?/i;
 const FB_HOST = /^https?:\/\/(?:[\w-]+\.)?(?:facebook\.com|fb\.watch)\//i;
+const FB_MSG = 'Facebook ya no está en Velvet. Usa YouTube o un video directo .mp4/.m3u8';
+const isFbItem = (x) => !!x && (typeof x.fb === 'string' || x.id === 'fb' || FB_HOST.test(String(x.u || x.id || '')));
+// Salas viejas pueden traer videos de Facebook en cola/votos: se quitan al
+// cargar/entrar sin romper cur ni el estado de reproducción.
+function cleanRoom(r) {
+  if (!r || !Array.isArray(r.q)) return false;
+  const oldQ = r.q, oldCur = r.cur;
+  const kept = [];
+  let newCur = -1;
+  oldQ.forEach((x, i) => {
+    if (isFbItem(x)) return;
+    if (i === oldCur) newCur = kept.length;
+    kept.push(x);
+  });
+  const oldVotes = Array.isArray(r.votes) ? r.votes : [];
+  const votes = oldVotes.filter((v) => v && !FB_HOST.test(String(v.id || '')));
+  const changed = kept.length !== oldQ.length || votes.length !== oldVotes.length;
+  if (!changed) return false;
+  r.q = kept;
+  r.votes = votes;
+  if (oldCur >= 0 && newCur < 0) {
+    // El que sonaba era de Facebook: parar y apuntar al siguiente que quede.
+    r.cur = kept.length ? Math.min(oldCur, kept.length - 1) : -1;
+    r.st = { playing: false, t: 0, at: Date.now(), seq: ((r.st && r.st.seq) || 0) + 1, by: '' };
+    r.wait = null; r.waitToken = null;
+  } else {
+    r.cur = newCur;
+  }
+  return true;
+}
 const YT_ID = /^[\w-]{11}$/;
 const FRAMES = ['neon', 'gold', 'double', 'red', 'blue', 'green', 'purple', 'cyan', 'pink', 'none'];
 const okPhoto = (p) => typeof p === 'string' && p.length <= 600000 &&
   (/^https?:\/\/[^\s"'<>]+$/i.test(p) || /^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(p));
-
-// Enlaces cortos de Facebook (/share/r/..., /share/v/..., fb.watch) NO sirven
-// en el embed oficial: sale "Video no disponible". Hay que seguir la
-// redirección hasta la URL final (reel/video) y embeber esa. Solo se sigue
-// dentro de hosts de Facebook (anti-SSRF), sin descargar el video ni saltar
-// privacidad: si el video es privado, el embed oficial seguirá sin mostrarlo.
-const fbHostOk = (h) => /(^|\.)facebook\.com$/i.test(h) || /(^|\.)fb\.watch$/i.test(h);
-const fbNeedsResolve = (u) => {
-  try {
-    const x = new URL(u);
-    return fbHostOk(x.hostname) && (/^\/share\//i.test(x.pathname) || /(^|\.)fb\.watch$/i.test(x.hostname));
-  } catch (e) { return false; }
-};
-function fbCanonical(raw) {
-  let x;
-  try { x = new URL(raw); } catch (e) { return ''; }
-  if (!fbHostOk(x.hostname) || /(^|\.)fb\.watch$/i.test(x.hostname)) return '';
-  const path = x.pathname.replace(/\/+$/, '') || '/';
-  if (/^\/share\//i.test(path)) return '';
-  const v = x.searchParams.get('v');
-  if ((/^\/watch$/i.test(path) || /^\/video\.php$/i.test(path)) && v && /^[\w-]+$/.test(v)) {
-    return 'https://www.facebook.com/watch/?v=' + encodeURIComponent(v);
-  }
-  if (/^\/reel\/[\w-]+$/i.test(path) || /^\/[^/]+\/videos\/[\w-]+$/i.test(path) ||
-      /^\/[^/]+\/posts\/[\w-]+$/i.test(path) || /^\/videos\/[\w-]+$/i.test(path)) {
-    return 'https://www.facebook.com' + path + '/';
-  }
-  return '';
-}
-async function resolveFacebook(raw) {
-  const direct = fbCanonical(raw);
-  if (direct) return direct;
-  if (!fbNeedsResolve(raw)) return '';
-  let cur;
-  try { cur = new URL(raw); } catch (e) { return ''; }
-  cur.protocol = 'https:';
-  for (let hop = 0; hop < 5; hop++) {
-    if (!fbHostOk(cur.hostname)) return '';
-    const done = fbCanonical(cur.toString());
-    if (done) return done;
-    let r;
-    try {
-      r = await fetch(cur.toString(), {
-        method: 'GET', redirect: 'manual',
-        signal: AbortSignal.timeout(6000),
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; VelvetScreen/1.0)' }
-      });
-    } catch (e) { return ''; }
-    const loc = r.headers.get('location');
-    try { if (r.body) await r.body.cancel(); } catch (e) {}
-    if (!loc || r.status < 300 || r.status >= 400) return fbCanonical(cur.toString());
-    try { cur = new URL(loc, cur); } catch (e) { return ''; }
-    if (cur.protocol !== 'https:' && cur.protocol !== 'http:') return '';
-    cur.protocol = 'https:';
-  }
-  return fbCanonical(cur.toString());
-}
-app.get('/api/fb-resolve', async (q, r) => {
-  if (!db.tokens[q.headers['x-t']]) return E(r, 'Sin sesión');
-  const url = str(q.query.url, 600).trim();
-  if (!FB_HOST.test(url)) return E(r, 'Ese enlace no es de Facebook');
-  const final = await resolveFacebook(url);
-  if (!final) return E(r, 'Facebook no dejó abrir ese enlace corto. Ábrelo en Facebook, copia el enlace ya abierto y pégalo aquí.');
-  r.json({ url: final });
-});
 
 // ---- Invitados (sin usuario ni clave) ----
 app.post('/api/guest', (q, r) => {
@@ -507,7 +472,9 @@ function setSt(r, playing, t, at, by) {
 
 function go(id, i) {
   const r = db.rooms[id];
-  if (!r || !Number.isInteger(i) || i < 0 || i >= r.q.length) return;
+  if (!r) return;
+  if (cleanRoom(r)) { save(); qq(id); }
+  if (!Number.isInteger(i) || i < 0 || i >= r.q.length) return;
   r.cur = i;
   setSt(r, true, 0, Date.now(), '');
   save();
@@ -608,6 +575,7 @@ io.on('connection', (s) => {
     const id = str(d.id, 20).toUpperCase();
     const r = db.rooms[id];
     if (!r) return reply(a, { e: 'No existe esa sala' });
+    if (cleanRoom(r)) save();
     const mine = me().rooms.includes(id);
     if (r.priv && !mine && !(d.pass && ok(str(d.pass, 100), r.pass))) {
       return reply(a, { e: 'Clave incorrecta', needPass: true });
@@ -631,32 +599,28 @@ io.on('connection', (s) => {
     }
   });
 
-  // Videos de YouTube ({id,t}), Facebook embebido ({fb,t}) o directos ({u,t})
-  s.on('add', async (items, p) => {
+  // Videos de YouTube ({id,t}) o directos ({u,t}). Facebook ya no se acepta.
+  s.on('add', (items, p) => {
     const r = rm();
     if (!r || !Array.isArray(items)) return;
+    if (cleanRoom(r)) { save(); qq(s.room); }
     const n0 = r.q.length;
+    let fbRejected = false;
     for (const x of items.slice(0, 500)) {
       if (r.q.length >= 5000) break;
       if (!isObj(x)) continue;
       const raw = str(x.u || x.fb || x.id, 600).trim();
       if (!raw) continue;
+      if (isFbItem(x) || FB_HOST.test(raw)) { fbRejected = true; continue; }
       const isUrl = /^https?:\/\//i.test(raw);
       const media = isUrl && MEDIA_URL.test(raw);
-      const page = isUrl && !media;
-      // Solo se aceptan páginas de Facebook como embebido.
-      if (page && !FB_HOST.test(raw)) continue;
-      const id = media ? 'mp4' : page ? 'fb' : raw;
-      if (!media && !page && !YT_ID.test(id)) continue;
-      const it = { id, t: str(x.t, 100) };
+      if (isUrl && !media) continue;
+      if (!media && !YT_ID.test(raw)) continue;
+      const it = { id: media ? 'mp4' : raw, t: str(x.t, 100) };
       if (media) it.u = raw;
-      if (page) {
-        // Enlace corto share/fb.watch: guardar la URL final, no la corta.
-        it.fb = fbNeedsResolve(raw) ? await resolveFacebook(raw) : (fbCanonical(raw) || raw);
-        if (!it.fb) continue;
-      }
       r.q.push(it);
     }
+    if (fbRejected) s.emit('notice', FB_MSG);
     save();
     qq(s.room);
     if (r.q.length > n0 && canControl(r) && (p || r.cur < 0)) go(s.room, n0);
@@ -714,15 +678,15 @@ io.on('connection', (s) => {
   });
 
   // ---- Votación ----
-  s.on('prop', async (x) => {
+  s.on('prop', (x) => {
     const r = rm();
     if (!r || !isObj(x) || !me()) return;
-    let raw = str(x.id || x.fb, 600).trim();
+    if (cleanRoom(r)) { save(); qq(s.room); }
+    const raw = str(x.id || x.fb || x.u, 600).trim();
     if (!raw) return;
+    if (isFbItem(x) || FB_HOST.test(raw)) return s.emit('notice', FB_MSG);
     if (/^https?:\/\//i.test(raw)) {
-      if (!MEDIA_URL.test(raw) && !FB_HOST.test(raw)) return;
-      if (fbNeedsResolve(raw)) { raw = await resolveFacebook(raw); if (!raw) return; }
-      else if (FB_HOST.test(raw)) raw = fbCanonical(raw) || raw;
+      if (!MEDIA_URL.test(raw)) return;
     } else if (!YT_ID.test(raw)) return;
     r.votes = r.votes || [];
     if (r.votes.length >= 50 || r.votes.some((v) => v.id === raw)) return;
@@ -747,9 +711,8 @@ io.on('connection', (s) => {
     const v = r.votes.splice(i, 1)[0];
     const isUrl = /^https?:\/\//i.test(v.id);
     const media = isUrl && MEDIA_URL.test(v.id);
-    const it = { id: media ? 'mp4' : isUrl ? 'fb' : v.id.slice(0, 11), t: v.t };
+    const it = { id: media ? 'mp4' : v.id.slice(0, 11), t: v.t };
     if (media) it.u = v.id.slice(0, 600);
-    if (isUrl && !media) it.fb = v.id.slice(0, 600);
     r.q.push(it);
     return r.q.length - 1;
   };
@@ -978,6 +941,9 @@ io.on('connection', (s) => {
   const d = await load();
   if (d) db = { users: d.users || {}, rooms: d.rooms || {}, tokens: d.tokens || {}, meta: d.meta || {} };
   for (const u of Object.values(db.users)) ensureUser(u);
+  let cleaned = false;
+  for (const r of Object.values(db.rooms)) cleaned = cleanRoom(r) || cleaned;
+  if (cleaned) save();
   ensureVapid();
   srv.listen(process.env.PORT || 3000, () => console.log('Listo'));
 })();
