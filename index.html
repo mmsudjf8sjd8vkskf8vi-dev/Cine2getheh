@@ -788,7 +788,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='google4-20261214';
+const APP_V='google7-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1057,7 +1057,7 @@ function applyGoogleProfile(j){
 async function finishGoogleLogin(idToken,state){
   const r=await fetch('/api/google-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,currentToken:localStorage.t||'',state:state||''})});
   const j=await r.json().catch(()=>({}));
-  if(!r.ok||j.e)throw new Error(j.e||'google');
+  if(!r.ok||!j.t)throw new Error(j.error||j.code||'google');
   localStorage.t=j.t;localStorage.google='1';localStorage.removeItem('googleState');
   applyGoogleProfile(j);
   toast('Ya iniciaste sesión con Google ✓');
@@ -1105,7 +1105,7 @@ window.__nativeGoogleResult=async function(idToken,err){
   try{
     const r=await fetch('/api/google-native-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,currentToken:localStorage.t||''})});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok||j.e)throw new Error(j.code||j.e||'google');
+    if(!r.ok||!j.t)throw new Error(j.error||j.code||'google');
     localStorage.t=j.t;localStorage.google='1';localStorage.removeItem('googleState');
     applyGoogleProfile(j);
     refreshGoogleBtn();
@@ -1167,7 +1167,7 @@ async function guest(){
   try{
     const r=await fetch('/api/guest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:localStorage.n||''})});
     const j=await r.json();
-    if(j.e)return toast(j.e);
+    if(!r.ok||!j.t)return toast(j.error||j.e||'No pude conectar');
     localStorage.t=j.t;
     if(!localStorage.n)localStorage.n=j.n;
     if(!localStorage.e)localStorage.e=j.e||'av-wolf';

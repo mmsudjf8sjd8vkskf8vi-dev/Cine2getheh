@@ -13,7 +13,7 @@ app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Ref
 // Versión del cliente: debe coincidir con APP_V en index.html. Si un teléfono
 // trae una copia vieja en caché (APK WebView / Safari), el cliente detecta la
 // diferencia contra /version y se recarga solo una vez.
-const APP_VERSION = 'google6-20261214';
+const APP_VERSION = 'google7-20261214';
 
 // Acepta que en Render peguen el texto completo de Upstash, no solo el valor:
 //   UPSTASH_REDIS_REST_URL="https://...upstash.io"
@@ -83,27 +83,35 @@ async function load() {
   return null;
 }
 
+function persist() {
+  const s = JSON.stringify(db);
+  // Serializa los guardados para que no se crucen entre sí.
+  saving = saving.then(async () => {
+    if (UR) {
+      await fetch(UR + '/set/db', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + UT },
+        body: s
+      }).catch(() => {});
+    } else {
+      // Escritura atómica: primero a un temporal y luego renombrar.
+      try {
+        fs.writeFileSync(F + '.tmp', s);
+        fs.renameSync(F + '.tmp', F);
+      } catch (e) { /* disco no disponible */ }
+    }
+  }).catch(() => {});
+  return saving;
+}
 function save() {
   clearTimeout(tm);
-  tm = setTimeout(() => {
-    const s = JSON.stringify(db);
-    // Serializa los guardados para que no se crucen entre sí.
-    saving = saving.then(async () => {
-      if (UR) {
-        await fetch(UR + '/set/db', {
-          method: 'POST',
-          headers: { Authorization: 'Bearer ' + UT },
-          body: s
-        }).catch(() => {});
-      } else {
-        // Escritura atómica: primero a un temporal y luego renombrar.
-        try {
-          fs.writeFileSync(F + '.tmp', s);
-          fs.renameSync(F + '.tmp', F);
-        } catch (e) { /* disco no disponible */ }
-      }
-    }).catch(() => {});
-  }, 800);
+  tm = setTimeout(persist, 800);
+}
+// Para login Google: persistir YA (token + vinculación) antes de responder,
+// si no un reinicio de Render en esos 800 ms dejaba la sesión sin guardar.
+async function saveNow() {
+  clearTimeout(tm);
+  await persist();
 }
 
 // ---- Utilidades ----
@@ -389,10 +397,11 @@ app.post('/api/google-login', async (q, r) => {
     const k = googleUserKey({ ...claims, firebaseUid: claims.sub, sub: '' }, guestKey);
     if (!k) return E(r, 'Hay demasiados usuarios, intenta más tarde');
     const out = { t: tok(k), ...prof(db.users[k]), google: true };
-    if (st && st.exp > Date.now()) { st.result = out; save(); }
+    if (st && st.exp > Date.now()) st.result = out;
+    await saveNow();
     r.json(out);
   } catch (e) {
-    r.status(401).json({ e: 'No pude confirmar tu cuenta de Google. Inténtalo otra vez.' });
+    r.status(401).json({ error: 'No pude confirmar tu cuenta de Google. Inténtalo otra vez.', e: 'No pude confirmar tu cuenta de Google. Inténtalo otra vez.' });
   }
 });
 // Login NATIVO dentro del APK (selector de cuenta de Android, sin Chrome):
@@ -433,11 +442,13 @@ app.post('/api/google-native-login', async (q, r) => {
     const guestKey = db.tokens[str(body.currentToken, 100)] || '';
     const k = googleUserKey(claims, guestKey);
     if (!k) return E(r, 'Hay demasiados usuarios, intenta más tarde');
-    r.json({ t: tok(k), ...prof(db.users[k]), google: true });
+    const out = { t: tok(k), ...prof(db.users[k]), google: true };
+    await saveNow();
+    r.json(out);
   } catch (e) {
     if (e && e.code === 'no-web-client')
-      return r.status(501).json({ e: 'Falta activar el cliente web de Google.', code: 'no-web-client' });
-    r.status(401).json({ e: 'No pude confirmar tu cuenta de Google. Inténtalo otra vez.' });
+      return r.status(501).json({ error: 'Falta activar el cliente web de Google.', e: 'Falta activar el cliente web de Google.', code: 'no-web-client' });
+    r.status(401).json({ error: 'No pude confirmar tu cuenta de Google. Inténtalo otra vez.', e: 'No pude confirmar tu cuenta de Google. Inténtalo otra vez.' });
   }
 });
 
