@@ -1096,27 +1096,11 @@ async function pollGoogleState(state){
   };
   poll();
 }
-// Respaldo Chrome: guarda el estado para retomar el poll aunque Android
-// recargue la app al volver del navegador (antes se perdía y seguía invitado).
-async function googleLoginBrowser(){
-  try{
-    toast('Abriendo Google en tu navegador…');
-    const r=await fetch('/api/google-start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({currentToken:localStorage.t||''})});
-    const j=await r.json().catch(()=>({}));
-    if(!j.state)throw new Error('state');
-    localStorage.googleState=j.state;
-    const url=location.origin+'/?googleState='+j.state;
-    if(window.VelvetAndroid&&VelvetAndroid.openBrowser)VelvetAndroid.openBrowser(url);
-    else window.open(url,'_blank');
-    toast('Termina en el navegador y vuelve aquí');
-    pollGoogleState(j.state);
-  }catch(e){toast('No pude abrir Google. Sigues como invitado.')}
-}
 // Nativo dentro del APK: selector de cuenta de Android, sin salir a Chrome.
 window.__nativeGoogleResult=async function(idToken,err){
   if(!idToken){
-    if(err==='cancelled'){toast('Se cerró Google, no pasó nada');return}
-    googleLoginBrowser();return;
+    if(err==='cancelled'||err==='error-12501'){toast('Se cerró Google, no pasó nada');return}
+    toast('No pude entrar con Google dentro de la app'+(err?' ('+err+')':'')+'. Toca otra vez.');return;
   }
   try{
     const r=await fetch('/api/google-native-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,currentToken:localStorage.t||''})});
@@ -1127,7 +1111,7 @@ window.__nativeGoogleResult=async function(idToken,err){
     refreshGoogleBtn();
     toast('Ya iniciaste sesión con Google ✓');
     setTimeout(()=>location.reload(),700);
-  }catch(e){googleLoginBrowser()}
+  }catch(e){toast('Google entró, pero no pude guardar tu sesión. Toca otra vez.')}
 };
 async function googleLogin(){
   const state=new URLSearchParams(location.search).get('googleState')||'';
@@ -1140,9 +1124,9 @@ async function googleLogin(){
       const cfgJ=await cfgR.json().catch(()=>({}));
       if(cfgJ.webClientId){toast('Abriendo Google…');VelvetAndroid.googleSignIn(cfgJ.webClientId);return}
     }catch(e){}
-    googleLoginBrowser();return;
+    toast('Falta configurar Google en la app.');return;
   }
-  if(window.VelvetAndroid&&!state){googleLoginBrowser();return}
+  if(window.VelvetAndroid&&!state){toast('Actualiza la app para entrar con Google.');return}
   try{
     toast('Abriendo Google…');
     const m=await googleAuthModules();
