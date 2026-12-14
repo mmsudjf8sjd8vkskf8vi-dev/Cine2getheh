@@ -13,7 +13,7 @@ app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Ref
 // Versión del cliente: debe coincidir con APP_V en index.html. Si un teléfono
 // trae una copia vieja en caché (APK WebView / Safari), el cliente detecta la
 // diferencia contra /version y se recarga solo una vez.
-const APP_VERSION = 'amigos1-20261214';
+const APP_VERSION = 'amigos2-20261214';
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate', Pragma: 'no-cache', Expires: '0' };
 // La página y el manifest NUNCA se cachean: sin esto el WebView del APK y
 // Safari podían seguir corriendo un index.html viejo (con el ping-pong

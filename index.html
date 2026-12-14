@@ -512,6 +512,27 @@ button.sm{padding:10px 15px;border-radius:16px}
 #frBan{display:none;position:fixed;top:14px;left:14px;right:14px;z-index:60;background:rgba(20,21,26,.96);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:14px;box-shadow:0 18px 44px rgba(0,0,0,.6);backdrop-filter:blur(14px)}
 #frBan .t{font-weight:800;margin-bottom:10px}
 #frBan .row{padding:0}
+/* Amigos simple: cápsula + hoja */
+.fr-capsule-wrap{padding:14px 2px 4px}
+#btnFriends{position:relative;height:40px;padding:0 16px;border-radius:999px;gap:8px;font-size:13.5px;font-weight:800;background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(10px) saturate(160%);-webkit-backdrop-filter:blur(10px) saturate(160%)}
+#btnFriends .ico-svg{width:16px;height:16px}
+#frDot{display:none;width:8px;height:8px;border-radius:50%;background:#fff;flex:0 0 auto}
+#mdFriends{align-items:flex-end;padding:0}
+#mdFriends .card{width:100%;max-width:430px;border-radius:26px 26px 0 0;padding:16px 16px 22px;gap:10px}
+.fr-sheet-head{display:flex;align-items:center;justify-content:space-between}
+.fr-sheet-head h3{margin:0;font-size:19px}
+.fr-code-row{display:flex;align-items:center;gap:10px;padding:2px 2px 4px}
+.fr-code-row .inf{flex:1;min-width:0}
+.fr-code-row .fr-code{font-size:17px}
+.fr-add{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px;backdrop-filter:blur(10px) saturate(160%)}
+.fr-add input{flex:1;min-width:0;width:auto;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:9px 12px!important;font-size:14px;color:#fff;outline:none;text-transform:uppercase}
+.fr-add input::placeholder{color:rgba(255,255,255,.55);text-transform:none}
+.fr-add button{flex:none;height:36px;padding:0 16px;border-radius:999px;font-size:13px}
+#mdFriends .fr-row{border-radius:999px;padding:7px 8px 7px 12px;margin-bottom:8px}
+#mdFriends .fr-row button{height:34px;padding:0 13px;border-radius:999px;font-size:12.5px}
+#mdFriends .empty{padding:10px 4px;font-size:13.5px}
+#btnPush{align-self:center;height:34px;padding:0 14px;border-radius:999px;font-size:12.5px}
+#frIosGuide{text-align:center;font-size:12px;margin:0}
 </style>
 </head>
 <body>
@@ -599,19 +620,8 @@ button.sm{padding:10px 15px;border-radius:16px}
     <input id="rpass" type="password" placeholder="Clave de la sala" style="display:none">
   </div>
 
-  <div class="fr-sec" id="frSec">
-    <h3>Amigos</h3>
-    <p class="mu" style="margin:0 0 10px">Agrégalos una vez y ya no mandas enlace cada vez.</p>
-    <div class="fr-row"><div class="inf"><div class="mu" style="font-size:12px">Tu código de amigo</div><div class="fr-code" id="frMyCode">…</div></div>
-      <button class="g sm" id="btnFrShare" type="button">Compartir</button></div>
-    <div class="row" style="padding:0 0 10px"><input id="frCodeIn" placeholder="Código de tu amigo (ej. PABLO-7K2)" autocomplete="off"><button id="btnFrAdd" type="button">Agregar</button></div>
-    <div id="frInvites"></div>
-    <div id="frReqs"></div>
-    <div id="frList"></div>
-    <div id="frBlocked"></div>
-    <div class="fr-row"><div class="inf"><div class="nm">Notificaciones</div><div class="mu" id="frPushState" style="font-size:12.5px">Para que te avise cuando te inviten.</div></div>
-      <button class="g sm" id="btnPush" type="button">Activar</button></div>
-    <p class="mu" id="frIosGuide" style="display:none;font-size:12.5px;margin:0">En iPhone: abre Velvet en Safari, toca Compartir → Añadir a pantalla de inicio. Luego abre Velvet desde ese icono y toca Activar notificaciones. Así te llegan aunque la app esté cerrada.</p>
+  <div class="fr-capsule-wrap">
+    <button id="btnFriends" type="button"><svg class="ico-svg"><use href="#i-people"></use></svg>Amigos<span id="frDot"></span></button>
   </div>
 </div>
 
@@ -711,6 +721,18 @@ button.sm{padding:10px 15px;border-radius:16px}
 </div></div>
 
 
+<div id="mdFriends" class="modal"><div class="card">
+  <div class="fr-sheet-head"><h3>Amigos</h3><button id="btnCloseFriends" type="button" class="g sm" aria-label="Cerrar"><svg class="ico-svg"><use href="#i-close"></use></svg></button></div>
+  <div class="fr-code-row"><div class="inf"><div class="mu" style="font-size:11.5px">Tu código</div><div class="fr-code" id="frMyCode">…</div></div>
+    <button class="g sm" id="btnFrShare" type="button">Compartir</button></div>
+  <div class="fr-add"><input id="frCodeIn" placeholder="Código de tu amigo" autocomplete="off"><button id="btnFrAdd" type="button">Agregar</button></div>
+  <div id="frInvites"></div>
+  <div id="frReqs"></div>
+  <div id="frList"></div>
+  <button class="g sm" id="btnPush" type="button" style="display:none">Activar notificaciones</button>
+  <p class="mu" id="frIosGuide" style="display:none">En iPhone agrégala a pantalla de inicio para que te lleguen avisos.</p>
+</div></div>
+
 <div id="mdInvite" class="modal"><div class="card" style="width:100%;max-width:400px">
   <h3>Invitar a ver la película</h3>
   <div id="invFriends"></div>
@@ -736,7 +758,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='amigos1-20261214';
+const APP_V='amigos2-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -2137,7 +2159,7 @@ function frPersonRow(x,btns){
   const inf=document.createElement('div');inf.className='inf';
   const nm=document.createElement('div');nm.className='nm';nm.textContent=x.n;
   const sub=document.createElement('div');sub.className='mu';sub.style.fontSize='12px';
-  sub.textContent=x.code+(x.online?' · conectado':'');
+  sub.textContent=x.online?'Conectado':'Desconectado';
   inf.append(nm,sub);d.append(dot,a,inf);
   btns.forEach(([label,fn,cls])=>{
     const b=document.createElement('button');b.type='button';b.className=(cls||'g')+' sm';b.textContent=label;
@@ -2153,8 +2175,16 @@ function frEmit(ev,code,okMsg){
     frRefresh();
   });
 }
+function frInviteFriend(x){
+  if(!S||!S.connected)return toast('Sin conexión');
+  S.emit('fr:invite',{code:x.code},a=>{
+    if(a&&a.e)return toast(a.e==='Primero entra a tu sala'?'Entra a tu sala y desde ahí invítalo':a.e);
+    toast(a&&a.online?'Invitación enviada a '+x.n:'Invitación guardada para '+x.n);
+  });
+}
 function renderFriends(){
   const mc=$('frMyCode');if(mc)mc.textContent=FR.code||'…';
+  const dot=$('frDot');if(dot)dot.style.display=((FR.reqIn||[]).length||(FR.invites||[]).length)?'block':'none';
   const inv=$('frInvites');inv.innerHTML='';
   (FR.invites||[]).forEach(i=>{
     const d=document.createElement('div');d.className='fr-row';
@@ -2179,18 +2209,14 @@ function renderFriends(){
   const li=$('frList');li.innerHTML='';
   if(!(FR.friends||[]).length){
     const e=document.createElement('div');e.className='empty';
-    e.textContent='Aún no tienes amigos. Comparte tu código o agrega el de tu amigo.';
+    e.textContent='Aún no tienes amigos. Comparte tu código.';
     li.appendChild(e);
   }
   (FR.friends||[]).forEach(x=>{
     li.appendChild(frPersonRow(x,[
-      ['Quitar',()=>{if(confirm('¿Quitar a '+x.n+' de tus amigos?'))frEmit('fr:remove',x.code)}],
-      ['Bloquear',()=>{if(confirm('¿Bloquear a '+x.n+'? Ya no podrá invitarte.'))frEmit('fr:block',x.code)}]
+      ['Invitar',()=>frInviteFriend(x),''],
+      ['✕',()=>{if(confirm('¿Quitar a '+x.n+' de tus amigos?'))frEmit('fr:remove',x.code)}]
     ]));
-  });
-  const bl=$('frBlocked');bl.innerHTML='';
-  (FR.blocked||[]).forEach(x=>{
-    bl.appendChild(frPersonRow(x,[['Desbloquear',()=>frEmit('fr:unblock',x.code)]]));
   });
   renderInviteFriends();
 }
@@ -2198,17 +2224,11 @@ function renderInviteFriends(){
   const box=$('invFriends');if(!box)return;box.innerHTML='';
   if(!(FR.friends||[]).length){
     const e=document.createElement('div');e.className='empty';
-    e.textContent='Aún no tienes amigos agregados. Agrégalos en Mis Salas con su código.';
+    e.textContent='Aún no tienes amigos. Agrégalos en Amigos, en Mis Salas.';
     box.appendChild(e);return;
   }
   FR.friends.forEach(x=>{
-    box.appendChild(frPersonRow(x,[['Invitar',()=>{
-      if(!S||!S.connected)return toast('Sin conexión');
-      S.emit('fr:invite',{code:x.code},a=>{
-        if(a&&a.e)return toast(a.e);
-        toast(a&&a.online?'Invitación enviada a '+x.n:'Invitación guardada para '+x.n+', la verá al abrir Velvet');
-      });
-    },'']]));
+    box.appendChild(frPersonRow(x,[['Invitar',()=>frInviteFriend(x),'']]));
   });
 }
 function frRefresh(){
@@ -2244,22 +2264,20 @@ function urlB64ToU8(b64){
 }
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const isStandalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-function pushState(txt){const e=$('frPushState');if(e)e.textContent=txt}
+function pushState(txt){const b=$('btnPush');if(b)b.style.display=txt?'':'none'}
 async function refreshPushState(){
-  if(isIOS&&!isStandalone){$('frIosGuide').style.display='block';pushState('En iPhone primero agrégala a pantalla de inicio.');return}
-  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
-    pushState('Este navegador no deja notificaciones. En la app abierta sí te llegan las invitaciones.');return;
-  }
+  const guide=$('frIosGuide'),btn=$('btnPush');
+  if(guide)guide.style.display='none';
+  if(isIOS&&!isStandalone){if(guide)guide.style.display='block';pushState('');return}
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){pushState('');return}
   if(Notification.permission==='granted'){
     try{
       const reg=await navigator.serviceWorker.ready;
       const sub=await reg.pushManager.getSubscription();
-      pushState(sub?'Notificaciones activadas. Te avisamos cuando te inviten.':'Toca Activar para que te avisen.');
-      if(sub)$('btnPush').textContent='Activadas ✓';
-    }catch(e){pushState('Toca Activar para que te avisen.')}
-  }else if(Notification.permission==='denied'){
-    pushState('Están bloqueadas en ajustes del navegador. Actívalas ahí para recibir avisos.');
-  }else pushState('Para que te avise cuando te inviten, aunque esté cerrada.');
+      pushState(sub?'':'Activar notificaciones');
+    }catch(e){pushState('Activar notificaciones')}
+  }else if(Notification.permission==='denied')pushState('');
+  else pushState('Activar notificaciones');
 }
 async function enablePush(){
   if(isIOS&&!isStandalone){$('frIosGuide').style.display='block';return toast('En iPhone: Compartir → Añadir a pantalla de inicio, y ábrela desde ahí')}
@@ -2302,6 +2320,8 @@ on('btnNoWait',()=>{iReady=false;if(S)S.emit('nowait')});
 on('btnShare',()=>{renderInviteFriends();openModal('mdInvite')});
 on('btnShareWa',()=>{closeModal('mdInvite');share()});
 on('btnCloseInvite',()=>closeModal('mdInvite'));
+on('btnFriends',()=>{frRefresh();refreshPushState();openModal('mdFriends')});
+on('btnCloseFriends',()=>closeModal('mdFriends'));
 on('btnFrAdd',frAddFromInput);
 on('btnFrShare',frShareCode);
 on('btnPush',enablePush);
