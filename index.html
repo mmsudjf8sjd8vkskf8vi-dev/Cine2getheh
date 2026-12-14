@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es" style="--a1: #e06c6c; --a2: #e09856; --ac: linear-gradient(135deg,#e06c6c,#e09856);">
+<html lang="es" style="--a1: #ffffff; --a2: #d4d4d8; --ac: linear-gradient(135deg,#ffffff,#d4d4d8);">
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <style>
 @charset "utf-8";
 
-:root { --bg: #07080f; --s1: rgba(18,21,36,.78); --s2: rgba(27,32,54,.90); --s3: rgba(40,47,76,.96); --tx: #f8fafc; --mu: #9ba5bd; --a1: #ff6b6b; --a2: #ff9f43; --ac: linear-gradient(135deg,#ff5f6d 0%,#ff9f43 100%); --bd: rgba(255,255,255,.10); --bd2: rgba(255,255,255,.20); --sh: 0 18px 42px rgba(0,0,0,.58); }
+:root { --bg: #0c0d10; --s1: rgba(255,255,255,.10); --s2: rgba(255,255,255,.13); --s3: rgba(255,255,255,.16); --tx: #ffffff; --mu: #a1a1aa; --a1: #ffffff; --a2: #d4d4d8; --ac: linear-gradient(135deg,#ffffff,#d4d4d8); --bd: rgba(255,255,255,.10); --bd2: rgba(255,255,255,.16); --sh: 0 14px 34px rgba(0,0,0,.45); }
 
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -368,9 +368,97 @@ button.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 13px; white-spa
 .grid button.sel { border-color: rgb(255, 255, 255); transform: scale(1.08); box-shadow: 0 6px 14px rgba(0,0,0,.42),0 0 0 2px color-mix(in srgb,var(--a1) 30%,transparent); }
 
 #cd { display: none; position: fixed; inset: 0px; place-items: center; font-size: 140px; font-weight: 900; background: rgba(3, 4, 10, 0.78); backdrop-filter: blur(12px); z-index: 40; animation: 0.9s ease-in-out 0s infinite normal none running pulseSoft; }
+
+/* ===== Diseño S4 · Negro liquid glass (elegido por Martínez) ===== */
+body{background:radial-gradient(560px 320px at 12% -6%,rgba(255,255,255,.07),transparent 70%),radial-gradient(520px 300px at 92% 4%,rgba(255,255,255,.05),transparent 72%),#0c0d10;color:#fff}
+.s{background:transparent;padding:24px 18px;gap:20px}
+h1{background:none;-webkit-text-fill-color:#fff;color:#fff}
+#intro{background:radial-gradient(560px 320px at 50% 38%,rgba(255,255,255,.08),transparent 70%),#0c0d10}
+.intro-cone,.intro-sparks,.intro-beam{display:none}
+.intro-ring{border-color:rgba(255,255,255,.18);box-shadow:none}
+.intro-box,.logo{background:#fff;color:#111;box-shadow:0 16px 34px rgba(0,0,0,.5),inset 0 1px 0 #fff;animation:none}
+.intro-title{background:none;-webkit-text-fill-color:#fff;color:#fff}
+.intro-line{background:rgba(255,255,255,.14)} .intro-line::after{background:#fff}
+input{background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:15px 17px;backdrop-filter:blur(10px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 18px rgba(0,0,0,.3)}
+input::placeholder{color:#8a8f98}
+input:focus{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.14);box-shadow:0 0 0 3px rgba(255,255,255,.10)}
+input[type=checkbox]{accent-color:#fff;width:20px;height:20px}
+button{background:#fff;color:#111;border:1px solid rgba(255,255,255,.9);border-radius:18px;padding:14px 18px;box-shadow:0 10px 22px rgba(0,0,0,.45),inset 0 1px 0 #fff}
+button:hover{filter:none;background:#e4e4e7;border-color:#e4e4e7;box-shadow:0 12px 24px rgba(0,0,0,.5),inset 0 1px 0 #fff}
+button:active{transform:scale(.96);filter:none}
+button.g{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16);backdrop-filter:blur(10px) saturate(160%)}
+button.g:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.22);box-shadow:0 10px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.2)}
+button.g:active{background:rgba(255,255,255,.22)}
+button.sm{padding:10px 15px;border-radius:16px}
+.card{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.13);border-radius:26px;padding:22px;gap:16px;box-shadow:0 16px 36px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(10px) saturate(160%)}
+.row{gap:12px}
+.it,.p{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.11);padding:14px 16px;border-radius:20px;margin-bottom:12px;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(10px) saturate(160%)}
+.it:hover{border-color:rgba(255,255,255,.25)}
+.it.on{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.16);box-shadow:0 12px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+.th{background:linear-gradient(135deg,#2a2d33,#17191d);color:#d4d4d8;border-color:rgba(255,255,255,.10)}
+.ico{background:#fff;color:#111;box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 1px 0 #fff}
+.empty{background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.20)}
+#room{gap:16px}
+#top{padding:16px 16px 4px}
+#room .row{padding:0 16px}
+#dbg,.my-color-chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);color:#fff;height:34px;backdrop-filter:blur(10px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 6px 16px rgba(0,0,0,.35)}
+.my-color-chip{padding:0 10px 0 12px;font-size:11.5px}
+.my-color-chip input[type=color]{width:18px;height:18px;border-color:rgba(255,255,255,.35)}
+#vid{border:none;box-shadow:0 16px 36px rgba(0,0,0,.6)}
+.ctl{gap:12px;padding:2px 16px}
+.ctl button{height:54px;border-radius:20px;font-size:14px}
+.ctl button.main-ctl{flex:1.35;height:58px;border-radius:22px;background:#fff;color:#111;border-color:#fff;box-shadow:0 14px 28px rgba(0,0,0,.55),inset 0 1px 0 #fff}
+.ban{margin:0 16px;padding:13px 16px;border-radius:18px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 24px rgba(0,0,0,.4);backdrop-filter:blur(10px)}
+.acts2{gap:12px;padding:4px 16px}
+.acts2 button{border-radius:16px;padding:11px 17px;font-size:13px}
+.tabs{left:16px;right:16px;bottom:16px;gap:6px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);padding:8px;box-shadow:0 18px 38px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16);backdrop-filter:blur(12px) saturate(160%)}
+.tabs button{color:#a1a1aa;padding:8px 2px;background:transparent;border-color:transparent;box-shadow:none}
+.tabs button:hover{color:#fff;background:transparent}
+.tabs button.on{background:#fff;border-color:#fff;color:#111;box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 1px 0 #fff}
+.pn{padding:8px 16px 100px}
+#chat{gap:12px}
+.m{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.11);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.m.me{background:#fff;color:#111;border-color:#fff}
+.av-ring.fr-neon,.av-ring.fr-gold,.av-ring.fr-double,.av-ring.fr-red,.av-ring.fr-blue,.av-ring.fr-green,.av-ring.fr-purple,.av-ring.fr-cyan,.av-ring.fr-pink{box-shadow:0 0 0 2px #0c0d10,0 0 0 4px rgba(255,255,255,.55)}
+.prof-prev,.av-grid{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.11)}
+.cat-tabs{gap:8px}.cat-tabs button.act{background:#fff;color:#111;border-color:#fff}
+.av-pick,.grid button{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.12);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.av-pick.sel,.grid button.sel,.fr-row button.sel{border-color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.18)}
+.fr-row{gap:8px}
+.chips{gap:9px;margin:6px 0 12px}
+.chips button{background:rgba(255,255,255,.11);color:#fff;border:1px solid rgba(255,255,255,.13);padding:9px 15px;box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(10px)}
+.chips button:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.25)}
+#toast{background:#fff;color:#111;border-color:#fff;box-shadow:0 14px 32px rgba(0,0,0,.55)}
+.modal{background:rgba(0,0,0,.62);backdrop-filter:blur(8px)}
+#cd{background:rgba(12,13,16,.88);color:#fff;backdrop-filter:blur(8px);animation:none}
+#dbg:empty{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Crear sala · diseño 2 Cápsula */
+.create-room{padding:6px 2px 2px}
+.create-room h3{font-size:24px;font-weight:900;margin:0 0 4px;color:#fff}
+.create-room p{margin:0 0 18px;font-size:14px}
+.create-capsule{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px;backdrop-filter:blur(10px) saturate(160%);-webkit-backdrop-filter:blur(10px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 32px rgba(0,0,0,.35)}
+.create-capsule input{flex:1;min-width:0;width:auto;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important;padding:12px 14px!important;font-size:16px;color:#fff;outline:none}
+.create-capsule input::placeholder{color:rgba(255,255,255,.55)}
+.create-capsule button{flex:none;background:#fff!important;color:#111!important;border:0;border-radius:999px;padding:13px 24px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:none}
+.create-priv{display:flex;align-items:center;gap:10px;margin:18px 4px 0;cursor:pointer;color:#fff;font-size:15px}
+.create-priv input{appearance:none;-webkit-appearance:none;width:22px!important;height:22px;padding:0!important;backdrop-filter:none!important;box-shadow:none!important;flex:none;border:2px solid rgba(255,255,255,.75);border-radius:50%;background:transparent;cursor:pointer;position:relative;margin:0}
+.create-priv input:checked{background:#fff;border-color:#fff}
+.create-priv input:checked::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#111}
+#rpass{margin-top:14px;border-radius:999px!important;padding:14px 18px!important}
+
+/* Perfil de invitado · cápsula chica */
+#me{height:44px;max-width:48vw;padding:5px 15px 5px 6px!important;border-radius:999px!important;gap:9px;background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 24px rgba(0,0,0,.35)!important;backdrop-filter:blur(10px) saturate(160%);-webkit-backdrop-filter:blur(10px) saturate(160%)}
+#me:hover{background:rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.24)!important}
+#me:active{transform:scale(.96)}
+#me .av-ring.sz-sm{width:32px;height:32px;flex:0 0 32px}
+#me .av-core{border-radius:50%}
+#me .av-core img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#me .me-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:800;line-height:1}
 </style>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#07080f">
+<meta name="theme-color" content="#0c0d10">
 <title>VELVET SCREEN</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/716/716429.png">
@@ -447,14 +535,17 @@ button.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 13px; white-spa
 </div>
 
 <div id="rooms" class="s on">
-  <div class="bar"><h2>Mis Salas</h2><button class="g sm" id="me"></button></div>
+  <div class="bar"><h2>Mis Salas</h2><button class="g sm" id="me" type="button" title="Editar perfil" aria-label="Editar perfil"></button></div>
   <div id="rl"></div>
-  <div class="card">
-    <h3 style="display:flex;align-items:center;gap:6px"><svg class="ico-svg"><use href="#i-spark"></use></svg> Nueva sala</h3>
-    <input id="rname" placeholder="Nombre de la sala (ej. Noche de pelis)">
-    <label class="row" style="padding:0;cursor:pointer"><input id="rpriv" type="checkbox" style="width:auto"> <span>Sala privada con clave</span></label>
+  <div class="create-room">
+    <h3>Crear sala</h3>
+    <p class="mu">Para ver con tus amigos</p>
+    <div class="create-capsule">
+      <input id="rname" placeholder="Nombre…" autocomplete="off">
+      <button id="btnCreate">Crear</button>
+    </div>
+    <label class="create-priv"><input id="rpriv" type="checkbox"> <span>Privada con clave</span></label>
     <input id="rpass" type="password" placeholder="Clave de la sala" style="display:none">
-    <button id="btnCreate"><svg class="ico-svg"><use href="#i-plus"></use></svg> Crear sala</button>
   </div>
 </div>
 
@@ -468,7 +559,7 @@ button.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 13px; white-spa
       <span id="dbg" class="mu"></span>
       <label class="my-color-chip" title="Elige solo tu color de interfaz e iconos">
         <span>Color</span>
-        <input id="myColorPick" type="color" value="#ff6b6b" aria-label="Cambiar mi color de interfaz">
+        <input id="myColorPick" type="color" value="#ffffff" aria-label="Cambiar mi color de interfaz">
       </label>
     </div>
   </div>
@@ -480,7 +571,7 @@ button.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 13px; white-spa
     <button id="btnFwd" class="g" title="Adelantar 10s">10 <svg class="ico-svg"><use href="#i-fwd10"></use></svg></button>
     <button id="btnNext" class="g" title="Siguiente"><svg class="ico-svg"><use href="#i-next"></use></svg></button>
   </div>
-  <div id="tap" class="ban" style="border-color:#f97316">Toca reproducir en el video para unirte</div>
+  <div id="tap" class="ban" >Toca reproducir en el video para unirte</div>
   <div id="sch" class="ban"><span id="schx" style="flex:1"></span></div>
   <div id="rdy" class="ban">
     <span id="rdyx" style="flex:1"></span>
@@ -576,7 +667,7 @@ let HLS=null;
 const ID=/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
 const MP4=/https?:\/\/[^\s]+?\.(?:mp4|webm|m4v|mov|m3u8)(?:\?[^\s]*)?/i;
 const FB_URL=/https?:\/\/(?:www\.|m\.|web\.)?(?:facebook\.com\/(?:[^\/\s]+\/videos\/|reel\/|watch\/?\?v=|video\.php\?v=|share\/(?:v|r)\/[^\/\s]+|[^\/\s]+\/posts\/[^\/\s]+)|fb\.watch\/[^\s"'<>]+)[^\s"'<>]*/i;
-const PAL=[['#e06c6c','#e09856'],['#b27ce6','#dc74ac'],['#52a8e0','#6b78d6'],['#dc8b4c','#d89c3e'],['#dc6e6e','#dc8e52'],['#4bc29a','#36adc2']];
+const PAL=[['#ffffff','#d4d4d8'],['#b27ce6','#dc74ac'],['#52a8e0','#6b78d6'],['#dc8b4c','#d89c3e'],['#dc6e6e','#dc8e52'],['#4bc29a','#36adc2']];
 const AV_SVG=['av-wolf','av-ghost','av-crown','av-cat','av-skull','av-star','av-alien','av-flame','av-bolt','av-heart','av-dj','av-moon'];
 const EMO_CATS={
   cine:['🎬','🍿','🎟️','🎞️','🎥','🎭','🎧','🎶','🎤','🪩','🪄','🥂'],
@@ -708,7 +799,8 @@ function renderMeBtn(){
   b.innerHTML='';
   b.appendChild(buildAvatar({av:localStorage.e||'av-wolf',c:+localStorage.c||0,n:localStorage.n||'',photo:getPhoto(),frame:getFrame()},'sm'));
   const sp=document.createElement('span');
-  sp.textContent=localStorage.n||'Perfil';
+  sp.className='me-name';
+  sp.textContent=localStorage.n||'Invitado';
   b.appendChild(sp);
 }
 
@@ -1803,6 +1895,7 @@ $('vk').onkeydown=e=>{if(e.key==='Enter')propose()};
 const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
 on('me',openProf);
 on('btnCreate',create);
+const _rn=$('rname');if(_rn)_rn.addEventListener('keydown',e=>{if(e.key==='Enter')create()});
 on('btnBack',back);
 on('btnPrev',prevV);
 on('btnRew',()=>seekBy(-10));
