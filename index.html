@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0d10">
-<title>VELVET SCREEN</title>
+<title>CINEMA TOGETHER</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Velvet Screen">
+<meta name="apple-mobile-web-app-title" content="Cinema Together">
 <style>
 @charset "utf-8";
 
@@ -532,6 +532,22 @@ button.sm{padding:10px 15px;border-radius:16px}
 #btnPush{align-self:center;height:34px;padding:0 14px;border-radius:999px;font-size:12.5px}
 #frIosGuide{text-align:center;font-size:12px;margin:0}
 
+
+/* Intro 6 · cinta de cine */
+#intro{background:radial-gradient(620px 360px at 50% 42%,rgba(255,255,255,.10),transparent 70%),#07080b;gap:14px}
+.intro-beam-light{position:absolute;top:-18%;left:50%;width:130vmax;height:82vmax;transform:translateX(-50%);background:conic-gradient(from 168deg at 50% 0%,transparent 40%,rgba(255,255,255,.13) 49%,rgba(255,255,255,.20) 50%,rgba(255,255,255,.13) 51%,transparent 60%);filter:blur(12px);opacity:0;animation:introBeamLight 2.2s ease-out forwards;pointer-events:none}
+.intro-film{position:absolute;left:-8%;width:116%;height:74px;overflow:hidden;background:#111318;border-top:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18);box-shadow:0 14px 34px rgba(0,0,0,.55);opacity:0}
+.intro-film-top{top:7%;transform:rotate(-4deg);animation:introFilmIn .8s cubic-bezier(.22,1,.36,1) forwards}
+.intro-film-bottom{bottom:7%;transform:rotate(-4deg);animation:introFilmIn .8s cubic-bezier(.22,1,.36,1) .12s forwards}
+.intro-frames{height:100%;width:200%;background:repeating-linear-gradient(90deg,transparent 0 12px,rgba(255,255,255,.20) 12px 22px,transparent 22px 34px),linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08));background-size:34px 12px,100% 34px;background-position:0 7px,0 20px;background-repeat:repeat-x,no-repeat;animation:introFrames 1.15s linear infinite}
+.intro-film-bottom .intro-frames{animation-direction:reverse}
+#intro .intro-box{width:92px;height:92px;border-radius:28px;animation:introLogo 1s cubic-bezier(.22,1,.36,1) .25s both}
+#intro .intro-title{font-size:34px;line-height:1.08;letter-spacing:.16em;animation:introText .8s cubic-bezier(.22,1,.36,1) .55s forwards}
+#intro .intro-sub{animation:introText .7s ease-out .85s forwards}
+@keyframes introBeamLight{0%{opacity:0}35%{opacity:1}100%{opacity:.55}}
+@keyframes introFilmIn{from{opacity:0;translate:0 -18px}to{opacity:1;translate:0 0}}
+@keyframes introFrames{to{background-position:-68px 7px,0 20px}}
+@media (prefers-reduced-motion:reduce){.intro-frames,.intro-beam-light{animation:none}.intro-film{opacity:1}}
 </style>
 </head>
 <body>
@@ -584,24 +600,18 @@ button.sm{padding:10px 15px;border-radius:16px}
   <symbol id="av-moon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"></path></symbol>
 </svg>
 
-<div id="intro">
-  <div class="intro-cone"></div>
-  <div class="intro-sweep"></div>
-  <div class="intro-ring"></div>
-  <div class="intro-ring r2"></div>
-  <div class="intro-sparks">
-    <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
-    <span class="spark s4"></span><span class="spark s5"></span><span class="spark s6"></span>
-  </div>
-  <div class="intro-box"><div class="intro-beam"></div><svg class="ico-hero"><use href="#i-brand"></use></svg></div>
-  <div class="intro-title">VELVET SCREEN</div>
-  <div class="intro-sub">Private Screening Room</div>
-  <div class="intro-line"></div>
+<div id="intro" aria-label="Cinema Together">
+  <div class="intro-beam-light"></div>
+  <div class="intro-film intro-film-top"><div class="intro-frames"></div></div>
+  <div class="intro-box"><svg class="ico-hero"><use href="#i-brand"></use></svg></div>
+  <div class="intro-title">CINEMA<br>TOGETHER</div>
+  <div class="intro-sub">Cine con amigos</div>
+  <div class="intro-film intro-film-bottom"><div class="intro-frames"></div></div>
 </div>
 
 <div id="auth" class="s" style="justify-content:center">
   <div class="logo"><svg class="ico-hero"><use href="#i-brand"></use></svg></div>
-  <h1>VELVET SCREEN</h1>
+  <h1>CINEMA TOGETHER</h1>
   <p class="mu" style="text-align:center">Preparando tu sala de cine… la primera vez puede tardar unos segundos.</p>
 </div>
 
@@ -756,7 +766,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='novol1-20261214';
+const APP_V='cinema1-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -952,7 +962,7 @@ function closeModal(id){
 setTimeout(()=>{
   const el=$('intro');
   if(el){el.classList.add('hide');setTimeout(()=>el.remove(),540)}
-},1550);
+},2400);
 
 function getInviteRoom(){
   const p=new URLSearchParams(location.search);
@@ -1004,7 +1014,7 @@ $('pan').addEventListener('scroll',()=>{
 function share(){
   if(!cr)return;
   const link=location.origin+'/?sala='+encodeURIComponent(cr);
-  const t='Únete a mi sala "'+$('rn').textContent+'" en VELVET SCREEN:\n'+link;
+  const t='Únete a mi sala "'+$('rn').textContent+'" en CINEMA TOGETHER:\n'+link;
   if(navigator.clipboard)navigator.clipboard.writeText(link).catch(()=>{});
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 }
@@ -1489,7 +1499,7 @@ function apply(){
   if(it.u){
     cmd(()=>playMp4(it.u,w.t,w.pl),3200);
   }else if(it.fb){
-    toast('Ese video era de Facebook y ya no está en Velvet');
+    toast('Ese video era de Facebook y ya no está en Cinema Together');
   }else{
     if(!yok())return;
     // Invitado sin gesto todavía (iPhone): cue, no load. loadVideoById sin
@@ -1920,8 +1930,8 @@ function parseMediaInput(v){
 async function addLink(){
   const v=$('lk').value.trim();if(!v)return;$('lk').value='';
   const p=parseMediaInput(v);
-  if(p&&p.type==='fb')return toast('Facebook ya no está en Velvet. Usa YouTube o un .mp4');
-  if(p&&p.type==='m3u8')return toast('El .m3u8 ya no está en Velvet. Usa YouTube o un .mp4');
+  if(p&&p.type==='fb')return toast('Facebook ya no está en Cinema Together. Usa YouTube o un .mp4');
+  if(p&&p.type==='m3u8')return toast('El .m3u8 ya no está en Cinema Together. Usa YouTube o un .mp4');
   if(!p)return toast('Enlace no válido. Usa YouTube o un .mp4');
   if(p.type==='pl')return imp(p.list);
   S.emit('add',[p.item]);
@@ -1962,7 +1972,7 @@ function impViejo(list){
 
 async function propose(){
   const raw=$('vk').value.trim();
-  if(FB_URL.test(raw)||/^https?:\/\/(?:[\w-]+\.)?(?:facebook\.com|fb\.watch)\//i.test(raw))return toast('Facebook ya no está en Velvet. Usa YouTube');
+  if(FB_URL.test(raw)||/^https?:\/\/(?:[\w-]+\.)?(?:facebook\.com|fb\.watch)\//i.test(raw))return toast('Facebook ya no está en Cinema Together. Usa YouTube');
   const m=raw.match(ID);
   if(!m)return toast('Enlace no válido. Usa YouTube');
   $('vk').value='';
@@ -2163,7 +2173,7 @@ function frAddFromInput(){
 function frShareCode(){
   if(!FR.code)return toast('Espera un segundo y vuelve a tocar');
   const link=location.origin+'/?amigo='+encodeURIComponent(FR.code);
-  const t='Agrégame en VELVET SCREEN para ver películas juntos. Mi código es '+FR.code+':\n'+link;
+  const t='Agrégame en CINEMA TOGETHER para ver películas juntos. Mi código es '+FR.code+':\n'+link;
   if(navigator.clipboard)navigator.clipboard.writeText(link).catch(()=>{});
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
 }

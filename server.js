@@ -13,7 +13,7 @@ app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Ref
 // Versión del cliente: debe coincidir con APP_V en index.html. Si un teléfono
 // trae una copia vieja en caché (APK WebView / Safari), el cliente detecta la
 // diferencia contra /version y se recarga solo una vez.
-const APP_VERSION = 'novol1-20261214';
+const APP_VERSION = 'cinema1-20261214';
 
 // Acepta que en Render peguen el texto completo de Upstash, no solo el valor:
 //   UPSTASH_REDIS_REST_URL="https://...upstash.io"
@@ -136,8 +136,8 @@ const prof = (u) => ({
 });
 const MEDIA_URL = /https?:\/\/[^\"'\s<>\\]+?\.mp4(?:\?[^\"'\s<>\\]*)?/i;
 const FB_HOST = /^https?:\/\/(?:[\w-]+\.)?(?:facebook\.com|fb\.watch)\//i;
-const FB_MSG = 'Facebook ya no está en Velvet. Usa YouTube o un .mp4';
-const M3U8_MSG = 'El .m3u8 ya no está en Velvet. Usa YouTube o un .mp4';
+const FB_MSG = 'Facebook ya no está en Cinema Together. Usa YouTube o un .mp4';
+const M3U8_MSG = 'El .m3u8 ya no está en Cinema Together. Usa YouTube o un .mp4';
 const M3U8_URL = /\.m3u8(?:\?|$)/i;
 const isFbItem = (x) => !!x && (typeof x.fb === 'string' || x.id === 'fb' || FB_HOST.test(String(x.u || x.id || '')));
 // Salas viejas pueden traer Facebook/.m3u8 u otros formatos en cola/votos:
@@ -296,7 +296,7 @@ function ensureUser(u) {
   if (!Array.isArray(u.pushSubs)) u.pushSubs = [];
   if (!Array.isArray(u.fcmTokens)) u.fcmTokens = [];
   if (!u.code || typeof u.code !== 'string') {
-    const base = (u.n || 'VELVET').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5) || 'VELVET';
+    const base = (u.n || 'CINEMA').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5) || 'CINEMA';
     let code;
     do {
       let suf = '';
@@ -842,14 +842,14 @@ io.on('connection', (s) => {
       t.reqOut = t.reqOut.filter((x) => x !== s.k);
       u.friends.push(tk); t.friends.push(s.k);
       save(); emitFr(s.k); emitFr(tk);
-      notify(tk, 'VELVET SCREEN', u.n + ' aceptó tu solicitud de amistad', '/');
+      notify(tk, 'CINEMA TOGETHER', u.n + ' aceptó tu solicitud de amistad', '/');
       return reply(a, { ok: true, friends: true });
     }
     if (u.reqOut.length >= 50 || t.reqIn.length >= 100) return reply(a, { e: 'Demasiadas solicitudes, espera un poco' });
     u.reqOut.push(tk); t.reqIn.push(s.k);
     save(); emitFr(s.k); emitFr(tk);
     for (const x of userSocks(tk)) x.emit('fr:req', { from: u.n, code: u.code });
-    notify(tk, 'VELVET SCREEN', u.n + ' te mandó una solicitud de amistad', '/');
+    notify(tk, 'CINEMA TOGETHER', u.n + ' te mandó una solicitud de amistad', '/');
     reply(a, { ok: true });
   });
   s.on('fr:accept', (d, a) => {
@@ -864,7 +864,7 @@ io.on('connection', (s) => {
     if (!t.friends.includes(s.k)) t.friends.push(s.k);
     save(); emitFr(s.k); emitFr(tk);
     for (const x of userSocks(tk)) x.emit('fr:accepted', { from: u.n, code: u.code });
-    notify(tk, 'VELVET SCREEN', u.n + ' aceptó tu solicitud de amistad', '/');
+    notify(tk, 'CINEMA TOGETHER', u.n + ' aceptó tu solicitud de amistad', '/');
     reply(a, { ok: true });
   });
   s.on('fr:reject', (d, a) => {
@@ -929,7 +929,7 @@ io.on('connection', (s) => {
     t.invites = [inv, ...t.invites.filter((i) => !(i.from === s.k && i.room === s.room))].slice(0, 20);
     save(); emitFr(tk);
     for (const x of userSocks(tk)) x.emit('fr:invite', { id: inv.id, from: u.n, fromCode: u.code, room: s.room, roomName: r.name, ts: inv.ts });
-    notify(tk, 'VELVET SCREEN', u.n + ' te está invitando a ver una película', '/?sala=' + encodeURIComponent(s.room));
+    notify(tk, 'CINEMA TOGETHER', u.n + ' te está invitando a ver una película', '/?sala=' + encodeURIComponent(s.room));
     reply(a, { ok: true, online: isOnline(tk) });
   });
   s.on('fr:inviteDismiss', (d) => {

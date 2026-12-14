@@ -1,10 +1,10 @@
-// VELVET SCREEN service worker: notificaciones push de invitaciones y solicitudes.
+// CINEMA TOGETHER service worker: notificaciones push de invitaciones y solicitudes.
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
-  const title = d.title || 'VELVET SCREEN';
+  const title = d.title || 'CINEMA TOGETHER';
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || 'Tienes una invitación',
     icon: '/icon-192.png',
