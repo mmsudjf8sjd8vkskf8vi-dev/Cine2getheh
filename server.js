@@ -14,13 +14,38 @@ app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Ref
 // trae una copia vieja en caché (APK WebView / Safari), el cliente detecta la
 // diferencia contra /version y se recarga solo una vez.
 const APP_VERSION = 'amigos2-20261214';
+
+// Acepta que en Render peguen el texto completo de Upstash, no solo el valor:
+//   UPSTASH_REDIS_REST_URL="https://...upstash.io"
+//   UPSTASH_REDIS_REST_TOKEN="..."
+// con comillas, espacios o las dos líneas juntas en cualquiera de las variables.
+function upstashUrl(raw) {
+  const t = String(raw || '');
+  const m = t.match(/https?:\/\/[^\s"'<>]+/i) || t.match(/[a-z0-9.-]+\.upstash\.io/i);
+  if (!m) return '';
+  let u = m[0].replace(/[),.;]+$/, '');
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  return u.replace(/\/+$/, '');
+}
+function upstashToken(raw) {
+  const t = String(raw || '');
+  const named = t.match(/UPSTASH_(?:REDIS_REST_)?TOKEN\s*=\s*"?([^"\s]+)"?/i);
+  if (named) return named[1].replace(/^["']+|["']+$/g, '');
+  // Valor suelto: quita comillas/espacios y cualquier URL pegada junto.
+  const clean = t.replace(/https?:\/\/[^\s"'<>]+/gi, ' ').replace(/["']/g, ' ');
+  const parts = clean.split(/\s+/).map(x => x.replace(/^[^A-Za-z0-9._~+/=-]+|[^A-Za-z0-9._~+/=-]+$/g, '')).filter(x => x.length >= 12 && !/UPSTASH|TOKEN|REST/i.test(x));
+  return parts.sort((a, b) => b.length - a.length)[0] || '';
+}
+const UR = upstashUrl(process.env.UPSTASH_URL || process.env.UPSTASH_REDIS_REST_URL || process.env.UPSTASH_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN);
+const UT = upstashToken(process.env.UPSTASH_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || process.env.UPSTASH_URL || process.env.UPSTASH_REDIS_REST_URL);
+
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate', Pragma: 'no-cache', Expires: '0' };
 // La página y el manifest NUNCA se cachean: sin esto el WebView del APK y
 // Safari podían seguir corriendo un index.html viejo (con el ping-pong
 // play/pausa ya corregido en el servidor) aunque Render sirviera el nuevo.
 app.get(['/', '/index.html'], (q, r) => r.sendFile(__dirname + '/index.html', { headers: NO_STORE }));
 app.get('/manifest.json', (q, r) => r.sendFile(__dirname + '/manifest.json', { headers: NO_STORE }));
-app.get('/version', (q, r) => { r.set(NO_STORE); r.json({ v: APP_VERSION, store: process.env.UPSTASH_URL ? 'upstash' : 'file' }); });
+app.get('/version', (q, r) => { r.set(NO_STORE); r.json({ v: APP_VERSION, store: (UR && UT) ? 'upstash' : 'file' }); });
 app.get('/sw.js', (q, r) => r.sendFile(__dirname + '/sw.js', { headers: { ...NO_STORE, 'Service-Worker-Allowed': '/' } }));
 // Iconos propios (sin depender de sitios externos): iPhone/Android los usan al instalar
 const ICONS = {
@@ -41,8 +66,6 @@ app.use((err, q, r, next) => {
 
 // ---- Base de datos (Upstash Redis si hay variables; si no, archivo local) ----
 const F = __dirname + '/data.json';
-const UR = process.env.UPSTASH_URL;
-const UT = process.env.UPSTASH_TOKEN;
 let db = { users: {}, rooms: {}, tokens: {}, meta: {} };
 let tm = null;
 let saving = Promise.resolve();
