@@ -13,7 +13,7 @@ app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Ref
 // Versión del cliente: debe coincidir con APP_V en index.html. Si un teléfono
 // trae una copia vieja en caché (APK WebView / Safari), el cliente detecta la
 // diferencia contra /version y se recarga solo una vez.
-const APP_VERSION = 'google4-20261214';
+const APP_VERSION = 'google5-20261214';
 
 // Acepta que en Render peguen el texto completo de Upstash, no solo el valor:
 //   UPSTASH_REDIS_REST_URL="https://...upstash.io"
@@ -344,9 +344,9 @@ function googleUserKey(claims, guestKey) {
   if (guestKey && guestKey !== k) mergeGuestInto(k, guestKey);
   const u = ensureUser(db.users[k]);
   const gName = str(claims.name, 20).trim();
-  if (gName && (!u.n || /^invitado/i.test(u.n))) u.n = gName;
+  if (gName) u.n = gName; // elegir/cambiar cuenta actualiza el perfil, no deja Invitado
   if (!u.n) u.n = 'Invitado' + Math.floor(1000 + Math.random() * 9000);
-  if (!u.photo && okPhoto(str(claims.picture, 500))) u.photo = str(claims.picture, 500);
+  if (okPhoto(str(claims.picture, 500))) u.photo = str(claims.picture, 500);
   save();
   return k;
 }
@@ -790,11 +790,11 @@ io.on('connection', (s) => {
     const n = str(d.n, 20).trim();
     if (!n) return reply(a, { e: 1 });
     const u = me();
-    u.n = n;
+    if (!((u.googleUid || u.googleSub) && /^invitado/i.test(n) && u.n && !/^invitado/i.test(u.n))) u.n = n;
     if (u.code && u.code.startsWith('INVIT-') && !/^invitado/i.test(n)) { delete u.code; ensureUser(u); }
     u.e = [...str(d.e, 60)].slice(0, 20).join('');
     u.c = [0, 1, 2, 3, 4, 5].includes(+d.c) ? +d.c : 0;
-    if (typeof d.photo === 'string') u.photo = okPhoto(d.photo) ? d.photo : '';
+    if (typeof d.photo === 'string' && !((u.googleUid || u.googleSub) && !d.photo && u.photo && /^invitado/i.test(n))) u.photo = okPhoto(d.photo) ? d.photo : '';
     if (typeof d.frame === 'string') u.frame = FRAMES.includes(d.frame) ? d.frame : 'none';
     save();
     if (s.room && db.rooms[s.room]) io.to(s.room).emit('ppl', people(s.room));

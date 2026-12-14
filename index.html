@@ -1044,17 +1044,22 @@ function share(){
 
 function refreshGoogleBtn(){
   const t=$('btnGoogleTxt');
-  if(t)t.textContent=localStorage.google==='1'?'Google conectado ✓':'Iniciar sesión con Google';
+  if(t)t.textContent=localStorage.google==='1'?'Google conectado ✓ · Cambiar cuenta':'Iniciar sesión con Google';
+}
+function applyGoogleProfile(j){
+  if(!j)return;
+  if(j.n&&!/^invitado/i.test(j.n))localStorage.n=j.n;
+  if(j.e)localStorage.e=j.e;
+  if(j.c!==undefined)localStorage.c=j.c;
+  if(j.photo){localStorage.pimg=j.photo;localStorage.photo=j.photo}
+  renderMeBtn();
 }
 async function finishGoogleLogin(idToken,state){
   const r=await fetch('/api/google-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,currentToken:localStorage.t||'',state:state||''})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok||j.e)throw new Error(j.e||'google');
   localStorage.t=j.t;localStorage.google='1';localStorage.removeItem('googleState');
-  if(j.n)localStorage.n=j.n;
-  if(j.e)localStorage.e=j.e;
-  if(j.c!==undefined)localStorage.c=j.c;
-  if(j.photo)localStorage.photo=j.photo;
+  applyGoogleProfile(j);
   toast('Ya iniciaste sesión con Google ✓');
   if(!state)setTimeout(()=>location.reload(),700);
 }
@@ -1079,8 +1084,7 @@ async function pollGoogleState(state){
       if(pj&&pj.t){
         googlePolling=false;
         localStorage.t=pj.t;localStorage.google='1';localStorage.removeItem('googleState');
-        if(pj.n)localStorage.n=pj.n;
-        if(pj.photo)localStorage.photo=pj.photo;
+        applyGoogleProfile(pj);
         refreshGoogleBtn();
         toast('Ya iniciaste sesión con Google ✓');
         setTimeout(()=>location.reload(),700);return;
@@ -1119,8 +1123,7 @@ window.__nativeGoogleResult=async function(idToken,err){
     const j=await r.json().catch(()=>({}));
     if(!r.ok||j.e)throw new Error(j.code||j.e||'google');
     localStorage.t=j.t;localStorage.google='1';localStorage.removeItem('googleState');
-    if(j.n)localStorage.n=j.n;
-    if(j.photo)localStorage.photo=j.photo;
+    applyGoogleProfile(j);
     refreshGoogleBtn();
     toast('Ya iniciaste sesión con Google ✓');
     setTimeout(()=>location.reload(),700);
@@ -1130,7 +1133,7 @@ async function googleLogin(){
   const state=new URLSearchParams(location.search).get('googleState')||'';
   // Con googleState hay que completar la vinculación aunque este navegador
   // ya diga "conectado": si no, el APK se queda esperando como invitado.
-  if(localStorage.google==='1'&&!state){toast('Ya estás conectado con Google ✓');return}
+  // Aunque ya esté conectado, tocar abre el selector para elegir/cambiar cuenta.
   if(window.VelvetAndroid&&!state&&VelvetAndroid.googleSignIn){
     try{
       const cfgR=await fetch('/api/firebase-config',{cache:'no-store'});
@@ -1827,7 +1830,8 @@ function conn(){
       if(!p)return;
       if(p.google)localStorage.google='1';else localStorage.removeItem('google');
       refreshGoogleBtn();
-      if(!localStorage.n&&p.n)localStorage.n=p.n;
+      if(p.google)applyGoogleProfile(p);
+      else if(!localStorage.n&&p.n)localStorage.n=p.n;
       if(!localStorage.e)localStorage.e=p.e||'av-wolf';
       if(localStorage.c===undefined)localStorage.c=p.c||0;
       if(!/^#[0-9a-f]{6}$/i.test(localStorage.customHex||''))accent(+localStorage.c||0);
