@@ -788,7 +788,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='google3-20261214';
+const APP_V='google4-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1050,7 +1050,7 @@ async function finishGoogleLogin(idToken,state){
   const r=await fetch('/api/google-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,currentToken:localStorage.t||'',state:state||''})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok||j.e)throw new Error(j.e||'google');
-  localStorage.t=j.t;localStorage.google='1';
+  localStorage.t=j.t;localStorage.google='1';localStorage.removeItem('googleState');
   if(j.n)localStorage.n=j.n;
   if(j.e)localStorage.e=j.e;
   if(j.c!==undefined)localStorage.c=j.c;
@@ -1067,41 +1067,79 @@ async function googleAuthModules(){
   const app=appMod.getApps().length?appMod.getApp():appMod.initializeApp(cfgJ.config);
   return {authMod,auth:authMod.getAuth(app)};
 }
-async function googleLogin(){
-  if(localStorage.google==='1'){toast('Ya estás conectado con Google ✓');return}
-  const state=new URLSearchParams(location.search).get('googleState')||'';
-  // Dentro del APK (WebView) Google bloquea el login y el redirect pierde
-  // el estado inicial: se abre en el navegador y la app recoge el resultado.
-  if(window.VelvetAndroid&&!state){
+let googlePolling=false;
+async function pollGoogleState(state){
+  if(!state||googlePolling)return;
+  googlePolling=true;
+  const t0=Date.now();
+  const poll=async()=>{
     try{
-      toast('Abriendo Google en tu navegador…');
-      const r=await fetch('/api/google-start',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
-      const j=await r.json().catch(()=>({}));
-      if(!j.state)throw new Error('state');
-      const url=location.origin+'/?googleState='+j.state;
-      if(VelvetAndroid.openBrowser)VelvetAndroid.openBrowser(url);
-      else window.open(url,'_blank');
-      toast('Termina en el navegador y vuelve aquí');
-      const t0=Date.now();
-      const poll=async()=>{
-        try{
-          const pr=await fetch('/api/google-poll?state='+j.state,{cache:'no-store'});
-          const pj=await pr.json().catch(()=>({}));
-          if(pj&&pj.t){
-            localStorage.t=pj.t;localStorage.google='1';
-            if(pj.n)localStorage.n=pj.n;
-            if(pj.photo)localStorage.photo=pj.photo;
-            toast('Ya iniciaste sesión con Google ✓');
-            setTimeout(()=>location.reload(),700);return;
-          }
-          if(pj&&pj.expired){toast('Se venció el inicio con Google, inténtalo otra vez');return}
-        }catch(e){}
-        if(Date.now()-t0<10*60*1000)setTimeout(poll,2000);
-      };
-      setTimeout(poll,2000);
-    }catch(e){toast('No pude abrir Google. Sigues como invitado.')}
-    return;
+      const pr=await fetch('/api/google-poll?state='+encodeURIComponent(state),{cache:'no-store'});
+      const pj=await pr.json().catch(()=>({}));
+      if(pj&&pj.t){
+        googlePolling=false;
+        localStorage.t=pj.t;localStorage.google='1';localStorage.removeItem('googleState');
+        if(pj.n)localStorage.n=pj.n;
+        if(pj.photo)localStorage.photo=pj.photo;
+        refreshGoogleBtn();
+        toast('Ya iniciaste sesión con Google ✓');
+        setTimeout(()=>location.reload(),700);return;
+      }
+      if(pj&&pj.expired){googlePolling=false;localStorage.removeItem('googleState');return}
+    }catch(e){}
+    if(Date.now()-t0<10*60*1000)setTimeout(poll,2000);
+    else googlePolling=false;
+  };
+  poll();
+}
+// Respaldo Chrome: guarda el estado para retomar el poll aunque Android
+// recargue la app al volver del navegador (antes se perdía y seguía invitado).
+async function googleLoginBrowser(){
+  try{
+    toast('Abriendo Google en tu navegador…');
+    const r=await fetch('/api/google-start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({currentToken:localStorage.t||''})});
+    const j=await r.json().catch(()=>({}));
+    if(!j.state)throw new Error('state');
+    localStorage.googleState=j.state;
+    const url=location.origin+'/?googleState='+j.state;
+    if(window.VelvetAndroid&&VelvetAndroid.openBrowser)VelvetAndroid.openBrowser(url);
+    else window.open(url,'_blank');
+    toast('Termina en el navegador y vuelve aquí');
+    pollGoogleState(j.state);
+  }catch(e){toast('No pude abrir Google. Sigues como invitado.')}
+}
+// Nativo dentro del APK: selector de cuenta de Android, sin salir a Chrome.
+window.__nativeGoogleResult=async function(idToken,err){
+  if(!idToken){
+    if(err==='cancelled'){toast('Se cerró Google, no pasó nada');return}
+    googleLoginBrowser();return;
   }
+  try{
+    const r=await fetch('/api/google-native-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,currentToken:localStorage.t||''})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.e)throw new Error(j.code||j.e||'google');
+    localStorage.t=j.t;localStorage.google='1';localStorage.removeItem('googleState');
+    if(j.n)localStorage.n=j.n;
+    if(j.photo)localStorage.photo=j.photo;
+    refreshGoogleBtn();
+    toast('Ya iniciaste sesión con Google ✓');
+    setTimeout(()=>location.reload(),700);
+  }catch(e){googleLoginBrowser()}
+};
+async function googleLogin(){
+  const state=new URLSearchParams(location.search).get('googleState')||'';
+  // Con googleState hay que completar la vinculación aunque este navegador
+  // ya diga "conectado": si no, el APK se queda esperando como invitado.
+  if(localStorage.google==='1'&&!state){toast('Ya estás conectado con Google ✓');return}
+  if(window.VelvetAndroid&&!state&&VelvetAndroid.googleSignIn){
+    try{
+      const cfgR=await fetch('/api/firebase-config',{cache:'no-store'});
+      const cfgJ=await cfgR.json().catch(()=>({}));
+      if(cfgJ.webClientId){toast('Abriendo Google…');VelvetAndroid.googleSignIn(cfgJ.webClientId);return}
+    }catch(e){}
+    googleLoginBrowser();return;
+  }
+  if(window.VelvetAndroid&&!state){googleLoginBrowser();return}
   try{
     toast('Abriendo Google…');
     const m=await googleAuthModules();
@@ -1129,8 +1167,14 @@ function checkGoogleRedirect(){
     const t=$('btnGoogleTxt');
     if(t)t.textContent='Continuar con Google';
     toast('Toca Continuar con Google');
+  }else if(localStorage.googleState&&localStorage.google!=='1'){
+    pollGoogleState(localStorage.googleState);
   }
 }
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&localStorage.googleState&&localStorage.google!=='1'&&!new URLSearchParams(location.search).get('googleState'))
+    pollGoogleState(localStorage.googleState);
+});
 
 async function guest(){
   try{
@@ -1776,11 +1820,13 @@ setInterval(()=>{
 function conn(){
   if(S)S.disconnect();
   S=io({auth:{t:localStorage.t}});
-  S.on('connect_error',e=>{if(e&&e.message==='auth'){S.disconnect();localStorage.removeItem('t');guest()}});
+  S.on('connect_error',e=>{if(e&&e.message==='auth'){S.disconnect();localStorage.removeItem('t');localStorage.removeItem('google');refreshGoogleBtn();guest()}});
   S.on('connect',()=>{
     calib();
     S.emit('whoami',p=>{
       if(!p)return;
+      if(p.google)localStorage.google='1';else localStorage.removeItem('google');
+      refreshGoogleBtn();
       if(!localStorage.n&&p.n)localStorage.n=p.n;
       if(!localStorage.e)localStorage.e=p.e||'av-wolf';
       if(localStorage.c===undefined)localStorage.c=p.c||0;

@@ -13,7 +13,7 @@ app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Ref
 // Versión del cliente: debe coincidir con APP_V en index.html. Si un teléfono
 // trae una copia vieja en caché (APK WebView / Safari), el cliente detecta la
 // diferencia contra /version y se recarga solo una vez.
-const APP_VERSION = 'google3-20261214';
+const APP_VERSION = 'google4-20261214';
 
 // Acepta que en Render peguen el texto completo de Upstash, no solo el valor:
 //   UPSTASH_REDIS_REST_URL="https://...upstash.io"
@@ -128,6 +128,7 @@ const ent = (s) => String(s)
   .replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"')
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const prof = (u) => ({
+  google: !!(u.googleUid || u.googleSub),
   n: u.n,
   e: u.e || '',
   c: u.c || 0,
@@ -250,10 +251,14 @@ function firebaseWebConfig() {
     /^[a-z0-9-]+$/i.test(out.projectId) && /^1:\d+:web:[a-z0-9]+$/i.test(out.appId);
   return okCfg ? out : null;
 }
+const GOOGLE_WEB_CLIENT_ID = () => {
+  const v = str(process.env.GOOGLE_WEB_CLIENT_ID || process.env.FIREBASE_WEB_CLIENT_ID || '', 200).trim();
+  return /^[\w-]+\.apps\.googleusercontent\.com$/.test(v) ? v : '';
+};
 app.get('/api/firebase-config', (q, r) => {
   r.set(NO_STORE);
   const config = firebaseWebConfig();
-  r.json({ enabled: !!config, config, projectId: FIREBASE_PROJECT });
+  r.json({ enabled: !!config, config, projectId: FIREBASE_PROJECT, webClientId: GOOGLE_WEB_CLIENT_ID() });
 });
 let fbCerts = { exp: 0, certs: null };
 async function firebaseCerts() {
@@ -284,55 +289,154 @@ async function verifyFirebaseToken(idToken) {
   if (!okSig) throw new Error('sig');
   return body;
 }
-// Flujo APK: Google bloquea OAuth dentro de WebView y el redirect pierde
-// el estado inicial. La app abre el login en el navegador del teléfono y
-// recoge el resultado aquí con un código temporal de un solo uso.
-const googleStates = new Map();
-app.post('/api/google-start', (q, r) => {
+// Vincula/fusiona la cuenta de invitado actual con la cuenta Google para
+// que el usuario NO pierda amigos/salas ni quede como invitado: si ya
+// existía una cuenta Google, lo del invitado se pasa a esa cuenta.
+function mergeGuestInto(targetKey, guestKey) {
+  if (!targetKey || !guestKey || targetKey === guestKey) return;
+  const t = db.users[targetKey], g = db.users[guestKey];
+  if (!t || !g) return;
+  ensureUser(t); ensureUser(g);
+  const union = (a, b) => [...new Set([...(a || []), ...(b || [])])];
+  t.rooms = union(t.rooms, g.rooms);
+  t.friends = union(t.friends, g.friends).filter((x) => x !== targetKey && x !== guestKey);
+  t.reqIn = union(t.reqIn, g.reqIn).filter((x) => x !== targetKey && x !== guestKey);
+  t.reqOut = union(t.reqOut, g.reqOut).filter((x) => x !== targetKey && x !== guestKey);
+  t.blocked = union(t.blocked, g.blocked);
+  t.invites = [...(t.invites || []), ...(g.invites || [])];
+  const pushKey = (x) => JSON.stringify(x && (x.endpoint || x));
+  const seenPush = new Set((t.pushSubs || []).map(pushKey));
+  for (const x of g.pushSubs || []) if (!seenPush.has(pushKey(x))) t.pushSubs.push(x);
+  t.fcmTokens = union(t.fcmTokens, g.fcmTokens);
+  if (!t.photo && g.photo) t.photo = g.photo;
+  if ((!t.n || /^invitado/i.test(t.n)) && g.n && !/^invitado/i.test(g.n)) t.n = g.n;
+  // Amigos que apuntaban al invitado ahora apuntan a la cuenta Google.
+  for (const [ok2, u] of Object.entries(db.users)) {
+    if (!u) continue;
+    for (const f of ['friends', 'reqIn', 'reqOut', 'blocked']) {
+      if (Array.isArray(u[f])) u[f] = [...new Set(u[f].map((x) => x === guestKey ? targetKey : x))]
+        .filter((x) => x !== ok2);
+    }
+  }
+  t.friends = t.friends.filter((x) => x !== targetKey);
+  for (const [tk, uk] of Object.entries(db.tokens)) if (uk === guestKey) db.tokens[tk] = targetKey;
+  for (const room of Object.values(db.rooms)) if (room && room.owner === guestKey) room.owner = targetKey;
+  delete db.users[guestKey];
+}
+function googleUserKey(claims, guestKey) {
+  const email = str(claims.email, 200).trim().toLowerCase();
+  let k = Object.keys(db.users).find((x) => db.users[x] &&
+    ((claims.firebaseUid && db.users[x].googleUid === claims.firebaseUid) ||
+     (claims.sub && db.users[x].googleSub === claims.sub) ||
+     (email && str(db.users[x].googleEmail, 200).toLowerCase() === email)));
+  if (!k) {
+    if (guestKey && db.users[guestKey] && !db.users[guestKey].googleUid && !db.users[guestKey].googleSub) {
+      k = guestKey; // el mismo invitado queda conectado con Google
+    } else {
+      if (Object.keys(db.users).length > 5000) return null;
+      k = 'u:' + crypto.randomBytes(8).toString('hex');
+      db.users[k] = { n: '', h: '', rooms: [], e: '', c: 0, photo: '', frame: 'none', friends: [], reqIn: [], reqOut: [], blocked: [], invites: [], pushSubs: [], fcmTokens: [] };
+    }
+  }
+  if (claims.firebaseUid) db.users[k].googleUid = claims.firebaseUid;
+  if (claims.sub) db.users[k].googleSub = claims.sub;
+  if (email) db.users[k].googleEmail = email;
+  if (guestKey && guestKey !== k) mergeGuestInto(k, guestKey);
+  const u = ensureUser(db.users[k]);
+  const gName = str(claims.name, 20).trim();
+  if (gName && (!u.n || /^invitado/i.test(u.n))) u.n = gName;
+  if (!u.n) u.n = 'Invitado' + Math.floor(1000 + Math.random() * 9000);
+  if (!u.photo && okPhoto(str(claims.picture, 500))) u.photo = str(claims.picture, 500);
+  save();
+  return k;
+}
+// Flujo APK respaldo (Chrome): el estado se guarda en la base (sobrevive
+// reinicios de Render) y amarrado al usuario del APK, no al invitado que
+// Chrome crea. La app guarda el estado y retoma el poll al volver/abrir.
+function googleStatesDb() {
+  if (!isObj(db.googleStates)) db.googleStates = {};
   const now = Date.now();
-  for (const [k, v] of googleStates) if (v.exp < now) googleStates.delete(k);
-  if (googleStates.size > 500) return E(r, 'Inténtalo en un momento');
+  for (const [k, v] of Object.entries(db.googleStates)) if (!v || v.exp < now) delete db.googleStates[k];
+  return db.googleStates;
+}
+app.post('/api/google-start', (q, r) => {
+  const body = isObj(q.body) ? q.body : {};
+  const states = googleStatesDb();
+  if (Object.keys(states).length > 500) return E(r, 'Inténtalo en un momento');
   const state = crypto.randomBytes(18).toString('hex');
-  googleStates.set(state, { exp: now + 10 * 60 * 1000, result: null });
+  states[state] = { exp: Date.now() + 10 * 60 * 1000, result: null,
+    guestKey: db.tokens[str(body.currentToken, 100)] || '' };
+  save();
   r.json({ state });
 });
 app.get('/api/google-poll', (q, r) => {
   r.set(NO_STORE);
-  const st = googleStates.get(str(q.query.state, 64));
-  if (!st || st.exp < Date.now()) return r.json({ pending: false, expired: true });
+  const states = googleStatesDb();
+  const st = states[str(q.query.state, 64)];
+  if (!st) return r.json({ pending: false, expired: true });
   if (!st.result) return r.json({ pending: true });
-  googleStates.delete(str(q.query.state, 64));
+  delete states[str(q.query.state, 64)];
+  save();
   r.json({ pending: false, ...st.result });
 });
 app.post('/api/google-login', async (q, r) => {
   try {
     const body = isObj(q.body) ? q.body : {};
     const claims = await verifyFirebaseToken(body.idToken);
-    const uid = claims.sub;
-    let k = Object.keys(db.users).find((x) => db.users[x] && db.users[x].googleUid === uid);
-    if (!k) {
-      const cur = db.tokens[str(body.currentToken, 100)];
-      if (cur && db.users[cur] && !db.users[cur].googleUid) {
-        // Vincula la cuenta de invitado actual: conserva amigos y salas.
-        k = cur;
-      } else {
-        if (Object.keys(db.users).length > 5000) return E(r, 'Hay demasiados usuarios, intenta más tarde');
-        k = 'u:' + crypto.randomBytes(8).toString('hex');
-        db.users[k] = { n: '', h: '', rooms: [], e: '', c: 0, photo: '', frame: 'none', friends: [], reqIn: [], reqOut: [], blocked: [], invites: [], pushSubs: [], fcmTokens: [] };
-      }
-      db.users[k].googleUid = uid;
-    }
-    const u = ensureUser(db.users[k]);
-    const gName = str(claims.name, 20).trim();
-    if (gName && (!u.n || /^invitado/i.test(u.n))) u.n = gName;
-    if (!u.n) u.n = 'Invitado' + Math.floor(1000 + Math.random() * 9000);
-    if (!u.photo && okPhoto(str(claims.picture, 500))) u.photo = str(claims.picture, 500);
-    save();
-    const out = { t: tok(k), ...prof(u), google: true };
-    const st = googleStates.get(str(body.state, 64));
-    if (st && st.exp > Date.now()) st.result = out;
+    const st = googleStatesDb()[str(body.state, 64)];
+    // Prioridad: el usuario del APK (state), no el invitado de Chrome.
+    const guestKey = (st && st.guestKey) || db.tokens[str(body.currentToken, 100)] || '';
+    const k = googleUserKey({ ...claims, firebaseUid: claims.sub, sub: '' }, guestKey);
+    if (!k) return E(r, 'Hay demasiados usuarios, intenta más tarde');
+    const out = { t: tok(k), ...prof(db.users[k]), google: true };
+    if (st && st.exp > Date.now()) { st.result = out; save(); }
     r.json(out);
   } catch (e) {
+    r.status(401).json({ e: 'No pude confirmar tu cuenta de Google. Inténtalo otra vez.' });
+  }
+});
+// Login NATIVO dentro del APK (selector de cuenta de Android, sin Chrome):
+// el APK manda el ID token de Google y aquí se verifica contra las llaves
+// públicas de Google; la audiencia debe ser el cliente Web de Firebase.
+let googleCerts = { exp: 0, keys: null };
+async function verifyGoogleIdToken(idToken) {
+  const aud = GOOGLE_WEB_CLIENT_ID();
+  if (!aud) { const e = new Error('no-web-client'); e.code = 'no-web-client'; throw e; }
+  const parts = String(idToken || '').split('.');
+  if (parts.length !== 3 || idToken.length > 5000) throw new Error('token');
+  const head = b64urlJson(parts[0]), body = b64urlJson(parts[1]);
+  const now = Math.floor(Date.now() / 1000);
+  if (head.alg !== 'RS256' || !head.kid) throw new Error('alg');
+  if (body.aud !== aud) throw new Error('aud');
+  if (body.iss !== 'accounts.google.com' && body.iss !== 'https://accounts.google.com') throw new Error('iss');
+  if (!body.sub || typeof body.sub !== 'string' || body.sub.length > 128) throw new Error('sub');
+  if (!(body.exp > now) || !(body.iat <= now + 300)) throw new Error('time');
+  if (!googleCerts.keys || Date.now() > googleCerts.exp) {
+    const r = await fetch('https://www.googleapis.com/oauth2/v3/certs');
+    if (!r.ok) throw new Error('certs');
+    const j = await r.json();
+    const cc = String(r.headers.get('cache-control') || '');
+    const m = cc.match(/max-age=(\d+)/);
+    googleCerts = { keys: j.keys || [], exp: Date.now() + Math.min((m ? +m[1] : 3600), 86400) * 1000 };
+  }
+  const jwk = googleCerts.keys.find((x) => x.kid === head.kid);
+  if (!jwk) throw new Error('kid');
+  const key = crypto.createPublicKey({ key: jwk, format: 'jwk' });
+  const sig = Buffer.from(parts[2].replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+  if (!crypto.verify('RSA-SHA256', Buffer.from(parts[0] + '.' + parts[1]), key, sig)) throw new Error('sig');
+  return body;
+}
+app.post('/api/google-native-login', async (q, r) => {
+  try {
+    const body = isObj(q.body) ? q.body : {};
+    const claims = await verifyGoogleIdToken(body.idToken);
+    const guestKey = db.tokens[str(body.currentToken, 100)] || '';
+    const k = googleUserKey(claims, guestKey);
+    if (!k) return E(r, 'Hay demasiados usuarios, intenta más tarde');
+    r.json({ t: tok(k), ...prof(db.users[k]), google: true });
+  } catch (e) {
+    if (e && e.code === 'no-web-client')
+      return r.status(501).json({ e: 'Falta activar el cliente web de Google.', code: 'no-web-client' });
     r.status(401).json({ e: 'No pude confirmar tu cuenta de Google. Inténtalo otra vez.' });
   }
 });
