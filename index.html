@@ -788,7 +788,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='guest1-20261214';
+const APP_V='guestyt1-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -812,6 +812,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersi
 let S,Q=[],V=[],cur=-1,ready=true,want=null,cr=null,inRoom=false,OWN=false,SCH=null,iReady=false;
 let YP=null,yReady=false;
 let kind='yt',mp4cors=false,mpend=null,mpUrl='',lastV=-9,mpT=0,mpW=false;
+let ytId='',ytLoadAt=0,ytRetries=0,ytErrAt=0,ytAutoMuted=false;
+const IS_ANDROID=/Android/i.test(navigator.userAgent||'');
+const IS_APK=!!window.VelvetAndroid||/;\s*wv\)/i.test(navigator.userAgent||'');
 const ID=/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
 const MP4=/https?:\/\/[^\s]+?\.mp4(?:\?[^\s]*)?/i;
 const M3U8=/https?:\/\/[^\s]+?\.m3u8(?:\?[^\s]*)?/i;
@@ -1422,8 +1425,18 @@ function playYT(id,t,pl){
   if(VE.getAttribute('src')){try{VE.pause();VE.removeAttribute('src');VE.load()}catch(e){}}
   if(!yok())return;
   const sec=Math.max(0,+t||0);
+  ytId=id;ytLoadAt=Date.now();
   try{if(typeof YP.setPlaybackRate==='function')YP.setPlaybackRate(1)}catch(e){}
-  if(pl)YP.loadVideoById(id,sec);
+  if(pl){
+    // Invitado en Android/APK: cargar EN SILENCIO de una vez. Antes se
+    // dejaba solo en cue (pensando en iPhone) y en el WebView quedaba
+    // negro en "Cargando…" aunque al compañero sí le cargaba. El sonido
+    // se devuelve en cuanto entra PLAYING (restoreAudio vía resumePlay).
+    if(!OWN){ytAutoMuted=true;try{if(YP.mute)YP.mute()}catch(e){}}
+    try{YP.loadVideoById({videoId:id,startSeconds:sec})}catch(e){try{YP.loadVideoById(id,sec)}catch(e2){}}
+    // Algunos WebView ignoran loadVideoById si venía de cue: play de respaldo.
+    setTimeout(()=>{if(kind==='yt'&&D.playing&&pState()!==1&&pState()!==3){try{if(YP.mute)YP.mute();YP.playVideo()}catch(e){}}},900);
+  }
   else YP.cueVideoById(id,sec);
 }
 function playMp4(u,t,pl){
@@ -1572,7 +1585,7 @@ function resumePlay(){
     try{
       resumeSaved=kind==='mp4'
         ?{muted:!!VE.muted,volume:typeof VE.volume==='number'?VE.volume:1}
-        :{muted:!!(yok()&&YP.isMuted&&YP.isMuted()),volume:(yok()&&YP.getVolume)?YP.getVolume():100};
+        :{muted:ytAutoMuted?false:!!(yok()&&YP.isMuted&&YP.isMuted()),volume:(yok()&&YP.getVolume)?YP.getVolume():100};
     }catch(e){resumeSaved={muted:false,volume:kind==='mp4'?1:100}}
   }
   // iOS deja arrancar en silencio sin gesto, pero no con sonido. Por eso el
@@ -1613,10 +1626,17 @@ function joinPlay(fromTap){
   // En iOS el seek deja el reproductor en BUFFERING->PAUSED: hay que volver
   // a dar play DESPUÉS del seek, con reintentos cortos (antes se esperaba
   // 5s en el intervalo y la deriva crecía en cada corrección).
-  cmd(()=>{P.seekTo(expT())},2600);
+  const st0=pState();
+  if(kind==='yt'&&(st0===5||st0===-1)&&cur>=0&&Q[cur]&&Q[cur].id){
+    // Venía solo en cue / sin arrancar: seek+play se quedaba negro.
+    // Recargar el video en la posición de la sala, en silencio.
+    cmd(()=>playYT(Q[cur].id,expT(),true),3200);
+  }else{
+    cmd(()=>{P.seekTo(expT())},2600);
+  }
   if(fromTap){
     // Toque real: puede reanudar con sonido directamente.
-    resumeSaved=null;
+    if(!ytAutoMuted)resumeSaved=null;
     setTimeout(()=>cmd(()=>P.playVideo(),1600),80);
     [500,1100,1900].forEach(ms=>setTimeout(()=>{
       if(D.playing&&pState()!==1&&pState()!==3)resumePlay();
@@ -1630,6 +1650,7 @@ function joinPlay(fromTap){
 }
 function load(it,t,pl){
   want={it,t:Math.max(0,+t||0),pl:!!pl};
+  ytRetries=0;
   apply();
 }
 function apply(){
@@ -1646,10 +1667,10 @@ function apply(){
     toast('Ese video era de Facebook y ya no está en Cinema Together');
   }else{
     if(!yok())return;
-    // Invitado sin gesto todavía (iPhone): cue, no load. loadVideoById sin
-    // gesto queda pausado en una posición vieja y la deriva crece; con cue
-    // + botón "Toca para ver juntos" arranca en la posición de la sala.
-    const canAuto=OWN||joined;
+    // Invitado sin gesto en iPhone: cue + botón. En Android/APK sí puede
+    // cargar en silencio sin gesto (mediaPlaybackRequiresUserGesture=false
+    // en el APK), así que ahí se carga directo y no se queda negro.
+    const canAuto=OWN||joined||IS_ANDROID||IS_APK;
     cmd(()=>playYT(it.id,w.t,w.pl&&canAuto),3600);
     if(w.pl&&!canAuto)setTimeout(()=>{if(D.playing&&pState()!==1)$('tap').style.display='flex'},600);
   }
@@ -1700,6 +1721,8 @@ function sc(e){
     try{const t=P.getVideoData&&P.getVideoData().title;if(t&&S)S.emit('ti',{i:cur,t})}catch(err){}
   }
   if(s===1){
+    ytRetries=0;ytLoadAt=Date.now();
+    if(ytAutoMuted){ytAutoMuted=false;if(!resumeSaved)resumeSaved={muted:false,volume:100};restoreAudio()}
     $('tap').style.display='none';
     clearTimeout(pauseT);pp=false;ld=false;
     if(D.playing&&Date.now()>remoteLockUntil){
@@ -1739,6 +1762,14 @@ setInterval(()=>{
     setRate(1);
     lt=ct;lp=now;ps=s;
     dbg.textContent=loadTxt();
+    // YouTube atorado en BUFFERING negro (invitado Android): reintentar
+    // cargando en silencio en la posición de la sala. Máx 3 reintentos
+    // espaciados para no pelear con internet lento.
+    if(kind==='yt'&&D.playing&&ytId&&ytLoadAt&&now-ytLoadAt>8000&&ytRetries<3){
+      ytRetries++;ytLoadAt=now;ld=true;ldT=now;
+      cmd(()=>playYT(ytId,expT(),true),3600);
+      setTimeout(()=>{if(D.playing&&pState()!==1)resumePlay()},1200);
+    }
     if(kind==='mp4'&&VE.readyState<1&&!mpW&&now-mpT>25000){
       mpW=true;
       toast('El video tarda en abrir. Si tu internet va lento, espera un momento o prueba con Wi-Fi');
@@ -1759,7 +1790,10 @@ setInterval(()=>{
 
   if(s!==1&&s!==2){
     lt=ct;lp=now;dbg.textContent='…';
-    if(D.playing&&!busy()&&now-lastTry>3600){lastTry=now;resumePlay()}
+    if(kind==='yt'&&D.playing&&ytId&&(s===5||s===-1)&&ytLoadAt&&now-ytLoadAt>6000&&ytRetries<3){
+      ytRetries++;ytLoadAt=now;ld=true;ldT=now;lastTry=now;
+      cmd(()=>playYT(ytId,expT(),true),3600);
+    }else if(D.playing&&!busy()&&now-lastTry>3600){lastTry=now;resumePlay()}
     return;
   }
 
@@ -2004,10 +2038,17 @@ window.onYouTubeIframeAPIReady=()=>{
   YP=new YT.Player('pl',{
     width:'100%',
     height:'100%',
-    playerVars:{playsinline:1,rel:0,origin:location.origin},
+    playerVars:{playsinline:1,rel:0,autoplay:1,mute:1,origin:location.origin},
     events:{
       onReady:()=>{yReady=true;vis();if(want&&want.it&&!want.it.u)apply()},
-      onStateChange:e=>{if(kind==='yt')sc(e)}
+      onStateChange:e=>{if(kind==='yt')sc(e)},
+      onError:e=>{
+        if(kind!=='yt'||!D.playing||!ytId)return;
+        const now=Date.now();
+        if(now-ytErrAt<5000)return;ytErrAt=now;
+        if(ytRetries<3){ytRetries++;ytLoadAt=now;setTimeout(()=>{if(D.playing)cmd(()=>playYT(ytId,expT(),true),3600)},800)}
+        else toast('Ese video no cargó en tu teléfono. Toca Recargar');
+      }
     }
   });
 };
