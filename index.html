@@ -658,7 +658,7 @@ button.sm{padding:10px 15px;border-radius:16px}
     <button id="btnWait" class="g sm"><svg class="ico-svg"><use href="#i-sync"></use></svg> Empezar juntos</button>
     <button id="btnSched" class="g sm"><svg class="ico-svg"><use href="#i-cal"></use></svg> Función</button>
   </div>
-  <div class="row"><input id="lk" placeholder="Enlace de YouTube o .mp4/.m3u8"><button id="btnAdd"><svg class="ico-svg"><use href="#i-plus"></use></svg> Añadir</button></div>
+  <div class="row"><input id="lk" placeholder="Enlace de YouTube o .mp4"><button id="btnAdd"><svg class="ico-svg"><use href="#i-plus"></use></svg> Añadir</button></div>
   <div class="tabs">
     <button class="on"><svg class="ico-svg ico-tab"><use href="#i-people"></use></svg>Gente</button>
     <button><svg class="ico-svg ico-tab"><use href="#i-chat"></use></svg>Chat</button>
@@ -751,12 +751,11 @@ button.sm{padding:10px 15px;border-radius:16px}
 <div id="cd"></div>
 <div id="hid"></div><div id="toast"></div>
 <script src="/socket.io/socket.io.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='nofb1-20261214';
+const APP_V='nom3u8-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -780,9 +779,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersi
 let S,Q=[],V=[],cur=-1,ready=true,want=null,cr=null,inRoom=false,OWN=false,SCH=null,iReady=false;
 let YP=null,yReady=false;
 let kind='yt',mp4cors=false,mpend=null,mpUrl='',lastV=-9,mpT=0,mpW=false;
-let HLS=null;
 const ID=/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
-const MP4=/https?:\/\/[^\s]+?\.(?:mp4|webm|m4v|mov|m3u8)(?:\?[^\s]*)?/i;
+const MP4=/https?:\/\/[^\s]+?\.mp4(?:\?[^\s]*)?/i;
+const M3U8=/https?:\/\/[^\s]+?\.m3u8(?:\?[^\s]*)?/i;
 // Solo para detectar enlaces de Facebook y avisar que ya no se aceptan.
 const FB_URL=/https?:\/\/(?:www\.|m\.|web\.)?(?:facebook\.com\/(?:[^\/\s]+\/videos\/|reel\/|watch\/?\?v=|video\.php\?v=|share\/(?:v|r)\/[^\/\s]+|[^\/\s]+\/posts\/[^\/\s]+)|fb\.watch\/[^\s"'<>]+)[^\s"'<>]*/i;
 const PAL=[['#ffffff','#d4d4d8'],['#b27ce6','#dc74ac'],['#52a8e0','#6b78d6'],['#dc8b4c','#d89c3e'],['#dc6e6e','#dc8e52'],['#4bc29a','#36adc2']];
@@ -1197,7 +1196,7 @@ function saveProf(){
 }
 
 // =====================================================
-//  REPRODUCTOR UNIFICADO: YouTube, .mp4 y .m3u8
+//  REPRODUCTOR UNIFICADO: YouTube y .mp4
 // =====================================================
 const VE=$('mv');
 const yok=()=>!!(YP&&yReady);
@@ -1245,7 +1244,7 @@ const P={
     }
   },
   stopVideo:()=>{
-    if(kind==='mp4'){mpend=null;killHls();try{VE.pause();VE.removeAttribute('src');VE.load()}catch(e){}}
+    if(kind==='mp4'){mpend=null;try{VE.pause();VE.removeAttribute('src');VE.load()}catch(e){}}
     else if(yok()){try{YP.stopVideo()}catch(e){}}
   },
   getCurrentTime:()=>kind==='mp4'?(VE.currentTime||0):(yok()?YP.getCurrentTime():0),
@@ -1265,7 +1264,6 @@ function vis(){
 }
 function playYT(id,t,pl){
   kind='yt';vis();mpend=null;
-  killHls();
   if(VE.getAttribute('src')){try{VE.pause();VE.removeAttribute('src');VE.load()}catch(e){}}
   if(!yok())return;
   const sec=Math.max(0,+t||0);
@@ -1273,34 +1271,15 @@ function playYT(id,t,pl){
   if(pl)YP.loadVideoById(id,sec);
   else YP.cueVideoById(id,sec);
 }
-function killHls(){if(HLS){try{HLS.destroy()}catch(e){}HLS=null}}
-function isHls(u){return /\.m3u8(?:\?|$)/i.test(String(u))}
-function attachHls(u){
-  try{VE.removeAttribute('src');VE.load()}catch(e){}
-  if(!window.Hls||!window.Hls.isSupported()){
-    if(VE.canPlayType('application/vnd.apple.mpegurl')){setSrc(u,false);return}
-    toast('Este navegador no soporta HLS');return;
-  }
-  HLS=new Hls({maxBufferLength:30});
-  HLS.loadSource(u);
-  HLS.attachMedia(VE);
-  HLS.on(Hls.Events.ERROR,(e,d)=>{
-    if(!d||!d.fatal)return;
-    if(d.type===Hls.ErrorTypes.MEDIA_ERROR){try{HLS.recoverMediaError();return}catch(err){}}
-    killHls();
-    toast('Se cortó la conexión del video');
-  });
-}
 function playMp4(u,t,pl){
   kind='mp4';
   if(yok()){try{YP.stopVideo()}catch(e){}}
-  vis();killHls();
+  vis();
   mpUrl=u;
   lastS=0;lastC=null;
   mpend={t:Math.max(0,+t||0),pl:pl!==false};
   mpT=Date.now();
   mpW=false;
-  if(isHls(u)){mp4cors=false;attachHls(u);return}
   const isDropbox=/dropbox\.com/i.test(u);
   mp4cors=!isDropbox;
   setSrc(u,mp4cors);
@@ -1343,7 +1322,6 @@ function startMp4Now(seekTarget,shouldPlay){
 }));
 VE.addEventListener('error',()=>{
   if(kind!=='mp4'||!VE.getAttribute('src'))return;
-  if(isHls(mpUrl)&&HLS)return;
   if(VE.crossOrigin&&mp4cors){
     mp4cors=false;
     mpend={t:Math.max(0,VE.currentTime||D.t||0),pl:D.playing};
@@ -1927,6 +1905,7 @@ function mp4Item(u){
 function parseMediaInput(v){
   const clean=String(v||'').trim();
   if(FB_URL.test(clean)||/^https?:\/\/(?:[\w-]+\.)?(?:facebook\.com|fb\.watch)\//i.test(clean))return{type:'fb'};
+  if(M3U8.test(clean))return{type:'m3u8'};
   const l=clean.match(/[?&]list=([\w-]+)/),i=clean.match(ID),m=clean.match(MP4);
   if(l)return{type:'pl',list:l[1]};
   if(i)return{type:'item',item:{id:i[1],t:''}};
@@ -1936,8 +1915,9 @@ function parseMediaInput(v){
 async function addLink(){
   const v=$('lk').value.trim();if(!v)return;$('lk').value='';
   const p=parseMediaInput(v);
-  if(p&&p.type==='fb')return toast('Facebook ya no está en Velvet. Usa YouTube o un video directo .mp4/.m3u8');
-  if(!p)return toast('Enlace no válido. Usa YouTube o un video directo .mp4/.m3u8');
+  if(p&&p.type==='fb')return toast('Facebook ya no está en Velvet. Usa YouTube o un .mp4');
+  if(p&&p.type==='m3u8')return toast('El .m3u8 ya no está en Velvet. Usa YouTube o un .mp4');
+  if(!p)return toast('Enlace no válido. Usa YouTube o un .mp4');
   if(p.type==='pl')return imp(p.list);
   S.emit('add',[p.item]);
   toast(p.item.u?'Video directo añadido':'Video añadido');

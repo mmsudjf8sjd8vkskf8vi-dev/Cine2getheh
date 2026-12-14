@@ -13,7 +13,7 @@ app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Ref
 // Versión del cliente: debe coincidir con APP_V en index.html. Si un teléfono
 // trae una copia vieja en caché (APK WebView / Safari), el cliente detecta la
 // diferencia contra /version y se recarga solo una vez.
-const APP_VERSION = 'nofb1-20261214';
+const APP_VERSION = 'nom3u8-20261214';
 
 // Acepta que en Render peguen el texto completo de Upstash, no solo el valor:
 //   UPSTASH_REDIS_REST_URL="https://...upstash.io"
@@ -134,30 +134,59 @@ const prof = (u) => ({
   photo: typeof u.photo === 'string' ? u.photo : '',
   frame: typeof u.frame === 'string' ? u.frame : 'none'
 });
-const MEDIA_URL = /https?:\/\/[^"'\s<>\\]+?\.(?:m3u8|mp4|webm|m4v|mov)(?:\?[^"'\s<>\\]*)?/i;
+const MEDIA_URL = /https?:\/\/[^\"'\s<>\\]+?\.mp4(?:\?[^\"'\s<>\\]*)?/i;
 const FB_HOST = /^https?:\/\/(?:[\w-]+\.)?(?:facebook\.com|fb\.watch)\//i;
-const FB_MSG = 'Facebook ya no está en Velvet. Usa YouTube o un video directo .mp4/.m3u8';
+const FB_MSG = 'Facebook ya no está en Velvet. Usa YouTube o un .mp4';
+const M3U8_MSG = 'El .m3u8 ya no está en Velvet. Usa YouTube o un .mp4';
+const M3U8_URL = /\.m3u8(?:\?|$)/i;
 const isFbItem = (x) => !!x && (typeof x.fb === 'string' || x.id === 'fb' || FB_HOST.test(String(x.u || x.id || '')));
-// Salas viejas pueden traer videos de Facebook en cola/votos: se quitan al
-// cargar/entrar sin romper cur ni el estado de reproducción.
+// Salas viejas pueden traer Facebook/.m3u8 u otros formatos en cola/votos:
+// se quitan al cargar/entrar sin romper cur ni el estado de reproducción.
+// Quedan YouTube y .mp4 directo.
+const isUnsupportedItem = (x) => {
+  if (!x) return true;
+  if (isFbItem(x)) return true;
+  const u = String(x.u || '');
+  if (u) return !MEDIA_URL.test(u);
+  const id = String(x.id || '');
+  if (/^https?:\/\//i.test(id)) return !MEDIA_URL.test(id);
+  return id === 'mp4' || !/^[\w-]{11}$/.test(id);
+};
+const isUnsupportedVote = (v) => {
+  if (!v) return true;
+  const id = String(v.id || '');
+  if (FB_HOST.test(id) || M3U8_URL.test(id)) return true;
+  if (/^https?:\/\//i.test(id)) return !MEDIA_URL.test(id);
+  return !/^[\w-]{11}$/.test(id);
+};
+function fixDropboxUrl(u) {
+  try {
+    const x = new URL(u);
+    if (/(^|\.)dropbox\.com$/i.test(x.hostname)) {
+      x.searchParams.delete('dl');
+      x.searchParams.set('raw', '1');
+      return x.toString();
+    }
+  } catch (e) { /* URL ya validada antes */ }
+  return u;
+}
 function cleanRoom(r) {
   if (!r || !Array.isArray(r.q)) return false;
   const oldQ = r.q, oldCur = r.cur;
   const kept = [];
   let newCur = -1;
   oldQ.forEach((x, i) => {
-    if (isFbItem(x)) return;
+    if (isUnsupportedItem(x)) return;
     if (i === oldCur) newCur = kept.length;
     kept.push(x);
   });
   const oldVotes = Array.isArray(r.votes) ? r.votes : [];
-  const votes = oldVotes.filter((v) => v && !FB_HOST.test(String(v.id || '')));
+  const votes = oldVotes.filter((v) => !isUnsupportedVote(v));
   const changed = kept.length !== oldQ.length || votes.length !== oldVotes.length;
   if (!changed) return false;
   r.q = kept;
   r.votes = votes;
   if (oldCur >= 0 && newCur < 0) {
-    // El que sonaba era de Facebook: parar y apuntar al siguiente que quede.
     r.cur = kept.length ? Math.min(oldCur, kept.length - 1) : -1;
     r.st = { playing: false, t: 0, at: Date.now(), seq: ((r.st && r.st.seq) || 0) + 1, by: '' };
     r.wait = null; r.waitToken = null;
@@ -605,22 +634,24 @@ io.on('connection', (s) => {
     if (!r || !Array.isArray(items)) return;
     if (cleanRoom(r)) { save(); qq(s.room); }
     const n0 = r.q.length;
-    let fbRejected = false;
+    let fbRejected = false, m3u8Rejected = false;
     for (const x of items.slice(0, 500)) {
       if (r.q.length >= 5000) break;
       if (!isObj(x)) continue;
       const raw = str(x.u || x.fb || x.id, 600).trim();
       if (!raw) continue;
       if (isFbItem(x) || FB_HOST.test(raw)) { fbRejected = true; continue; }
+      if (M3U8_URL.test(raw)) { m3u8Rejected = true; continue; }
       const isUrl = /^https?:\/\//i.test(raw);
       const media = isUrl && MEDIA_URL.test(raw);
       if (isUrl && !media) continue;
       if (!media && !YT_ID.test(raw)) continue;
       const it = { id: media ? 'mp4' : raw, t: str(x.t, 100) };
-      if (media) it.u = raw;
+      if (media) it.u = fixDropboxUrl(raw);
       r.q.push(it);
     }
     if (fbRejected) s.emit('notice', FB_MSG);
+    if (m3u8Rejected) s.emit('notice', M3U8_MSG);
     save();
     qq(s.room);
     if (r.q.length > n0 && canControl(r) && (p || r.cur < 0)) go(s.room, n0);
@@ -685,6 +716,7 @@ io.on('connection', (s) => {
     const raw = str(x.id || x.fb || x.u, 600).trim();
     if (!raw) return;
     if (isFbItem(x) || FB_HOST.test(raw)) return s.emit('notice', FB_MSG);
+    if (M3U8_URL.test(raw)) return s.emit('notice', M3U8_MSG);
     if (/^https?:\/\//i.test(raw)) {
       if (!MEDIA_URL.test(raw)) return;
     } else if (!YT_ID.test(raw)) return;
@@ -709,10 +741,11 @@ io.on('connection', (s) => {
     const i = r.votes.findIndex((v) => v.id === id);
     if (i < 0) return -1;
     const v = r.votes.splice(i, 1)[0];
+    if (isUnsupportedVote(v)) return -1;
     const isUrl = /^https?:\/\//i.test(v.id);
     const media = isUrl && MEDIA_URL.test(v.id);
     const it = { id: media ? 'mp4' : v.id.slice(0, 11), t: v.t };
-    if (media) it.u = v.id.slice(0, 600);
+    if (media) it.u = fixDropboxUrl(v.id.slice(0, 600));
     r.q.push(it);
     return r.q.length - 1;
   };
@@ -720,6 +753,7 @@ io.on('connection', (s) => {
   s.on('pick', (id, p) => {
     const r = rm();
     if (!r || r.owner !== s.k || !r.votes) return;
+    if (cleanRoom(r)) { save(); qq(s.room); sendVotes(s.room); }
     const n = take(r, id);
     if (n < 0) return;
     save();
@@ -731,6 +765,7 @@ io.on('connection', (s) => {
   s.on('win', () => {
     const r = rm();
     if (!r || r.owner !== s.k || !r.votes || !r.votes.length) return;
+    if (cleanRoom(r)) { save(); qq(s.room); sendVotes(s.room); if (!r.votes.length) return; }
     const best = r.votes.reduce((a, b) => (b.v.length > a.v.length ? b : a));
     const n = take(r, best.id);
     save();
