@@ -532,9 +532,6 @@ button.sm{padding:10px 15px;border-radius:16px}
 #btnPush{align-self:center;height:34px;padding:0 14px;border-radius:999px;font-size:12.5px}
 #frIosGuide{text-align:center;font-size:12px;margin:0}
 
-.volbar{display:flex;align-items:center;gap:10px;margin:0 16px 10px;padding:8px 14px;border-radius:999px;background:var(--s1);border:1px solid var(--bd);backdrop-filter:blur(10px) saturate(160%);-webkit-backdrop-filter:blur(10px) saturate(160%)}
-.volbar span{font-size:13px;font-weight:800;white-space:nowrap}
-.volbar input{flex:1;accent-color:#fff;height:28px}
 </style>
 </head>
 <body>
@@ -662,7 +659,6 @@ button.sm{padding:10px 15px;border-radius:16px}
     <button id="btnWait" class="g sm"><svg class="ico-svg"><use href="#i-sync"></use></svg> Empezar juntos</button>
     <button id="btnSched" class="g sm"><svg class="ico-svg"><use href="#i-cal"></use></svg> Función</button>
   </div>
-  <div class="volbar"><span>🔊 Volumen</span><input id="volRange" type="range" min="0" max="100" step="1" value="100" aria-label="Volumen de la película"></div>
   <div class="row"><input id="lk" placeholder="Enlace de YouTube o .mp4"><button id="btnAdd"><svg class="ico-svg"><use href="#i-plus"></use></svg> Añadir</button></div>
   <div class="tabs">
     <button class="on"><svg class="ico-svg ico-tab"><use href="#i-people"></use></svg>Gente</button>
@@ -760,7 +756,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='novoz1-20261214';
+const APP_V='novol1-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1204,13 +1200,6 @@ function saveProf(){
 //  REPRODUCTOR UNIFICADO: YouTube y .mp4
 // =====================================================
 const VE=$('mv');
-let movieVol=Math.max(0,Math.min(100,parseInt(localStorage.movieVol??'100',10)||0));
-if(localStorage.movieVol==null)movieVol=100;
-function applyMovieVol(){
-  try{VE.volume=movieVol/100;VE.muted=movieVol===0}catch(e){}
-  try{if(yok()){if(movieVol===0){if(YP.mute)YP.mute()}else{if(YP.unMute)YP.unMute();if(YP.setVolume)YP.setVolume(movieVol)}}}catch(e){}
-  const r=$('volRange');if(r&&+r.value!==movieVol)r.value=movieVol;
-}
 const yok=()=>!!(YP&&yReady);
 function vstate(){
   if(kind!=='mp4')return yok()?YP.getPlayerState():-1;
@@ -1275,7 +1264,7 @@ function vis(){
   VE.style.display=kind==='mp4'?'block':'none';
 }
 function playYT(id,t,pl){
-  kind='yt';vis();mpend=null;applyMovieVol();
+  kind='yt';vis();mpend=null;
   if(VE.getAttribute('src')){try{VE.pause();VE.removeAttribute('src');VE.load()}catch(e){}}
   if(!yok())return;
   const sec=Math.max(0,+t||0);
@@ -1284,7 +1273,7 @@ function playYT(id,t,pl){
   else YP.cueVideoById(id,sec);
 }
 function playMp4(u,t,pl){
-  kind='mp4';applyMovieVol();
+  kind='mp4';
   if(yok()){try{YP.stopVideo()}catch(e){}}
   vis();
   mpUrl=u;
@@ -1349,9 +1338,6 @@ VE.addEventListener('error',()=>{
   );
 });
 
-const volRange=$('volRange');
-if(volRange){volRange.value=movieVol;volRange.addEventListener('input',()=>{movieVol=+volRange.value;localStorage.movieVol=String(movieVol);applyMovieVol()})}
-applyMovieVol();
 // =====================================================
 //  SINCRONIZACIÓN ESTABLE PARA YOUTUBE Y .MP4
 // =====================================================
@@ -1413,10 +1399,10 @@ function restoreAudio(){
   if(!resumeSaved)return;
   const s=resumeSaved;resumeSaved=null;
   try{
-    if(kind==='mp4'){VE.muted=movieVol===0;VE.volume=movieVol/100}
+    if(kind==='mp4'){VE.muted=!!s.muted;VE.volume=typeof s.volume==='number'?s.volume:1}
     else if(kind==='yt'&&yok()){
       if(s.muted){if(YP.mute)YP.mute()}
-      else{if(movieVol===0){if(YP.mute)YP.mute()}else{if(YP.unMute)YP.unMute();if(YP.setVolume)YP.setVolume(movieVol)}}
+      else{if(YP.unMute)YP.unMute();if(YP.setVolume&&typeof s.volume==='number')YP.setVolume(s.volume)}
     }
   }catch(e){}
   // Si iOS pausa al devolver el sonido, no entrar en ciclo mute/play/unmute:
@@ -1863,7 +1849,7 @@ window.onYouTubeIframeAPIReady=()=>{
     height:'100%',
     playerVars:{playsinline:1,rel:0,origin:location.origin},
     events:{
-      onReady:()=>{yReady=true;vis();applyMovieVol();if(want&&want.it&&!want.it.u)apply()},
+      onReady:()=>{yReady=true;vis();if(want&&want.it&&!want.it.u)apply()},
       onStateChange:e=>{if(kind==='yt')sc(e)}
     }
   });
