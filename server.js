@@ -13,7 +13,7 @@ app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Ref
 // Versión del cliente: debe coincidir con APP_V en index.html. Si un teléfono
 // trae una copia vieja en caché (APK WebView / Safari), el cliente detecta la
 // diferencia contra /version y se recarga solo una vez.
-const APP_VERSION = 'google1-20261214';
+const APP_VERSION = 'google2-20261214';
 
 // Acepta que en Render peguen el texto completo de Upstash, no solo el valor:
 //   UPSTASH_REDIS_REST_URL="https://...upstash.io"
@@ -220,9 +220,21 @@ app.post('/api/guest', (q, r) => {
 // Sin eso, el botón muestra la guía y el modo invitado sigue igual.
 const FIREBASE_PROJECT = str(process.env.FIREBASE_PROJECT_ID || process.env.FCM_PROJECT_ID || 'velvet-screen-83dbd', 80);
 function firebaseWebConfig() {
+  // Tolerante a lo que Firebase muestra para copiar: JSON, o el código JS
+  // completo (imports + const firebaseConfig = { apiKey: "...", ... };),
+  // con comillas simples/dobles/backticks, claves sin comillas y comas finales.
+  const raw = String(process.env.FIREBASE_WEB_CONFIG || '');
   let cfg = {};
-  try { cfg = JSON.parse(process.env.FIREBASE_WEB_CONFIG || '{}') || {}; } catch (e) { cfg = {}; }
+  try { cfg = JSON.parse(raw || '{}') || {}; } catch (e) { cfg = {}; }
   if (!isObj(cfg)) cfg = {};
+  if (!cfg.apiKey) {
+    const grab = (key) => {
+      const m = raw.match(new RegExp('["\']?' + key + '["\']?\\s*[:=]\\s*["\'`]([^"\'`]+)["\'`]'));
+      return m ? m[1].trim() : '';
+    };
+    ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId']
+      .forEach((k) => { const v = grab(k); if (v) cfg[k] = v; });
+  }
   const pick = (a, b) => str(cfg[a] || process.env[b] || '', 300).trim();
   const out = {
     apiKey: pick('apiKey', 'FIREBASE_API_KEY'),
