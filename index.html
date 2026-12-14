@@ -407,6 +407,8 @@ button.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 13px; white-spa
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#07080f">
 <title>VELVET SCREEN</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="https://cdn-icons-png.flaticon.com/512/716/716429.png">
 </head>
 <body>
 
@@ -486,7 +488,9 @@ button.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 13px; white-spa
   <div class="card">
     <h3 style="display:flex;align-items:center;gap:6px"><svg class="ico-svg"><use href="#i-spark"></use></svg> Nueva sala</h3>
     <input id="rname" placeholder="Nombre de la sala (ej. Noche de pelis)">
-    <button><svg class="ico-svg"><use href="#i-plus"></use></svg> Crear sala</button>
+    <label class="row" style="padding:0;cursor:pointer"><input id="rpriv" type="checkbox" style="width:auto"> <span>Sala privada con clave</span></label>
+    <input id="rpass" type="password" placeholder="Clave de la sala" style="display:none">
+    <button id="btnCreate"><svg class="ico-svg"><use href="#i-plus"></use></svg> Crear sala</button>
   </div>
 </div>
 
@@ -494,7 +498,7 @@ button.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 13px; white-spa
   <div id="amb" style="display: none;"></div>
   <div id="top" class="bar">
     <div class="row" style="padding:0;min-width:0">
-      <button class="g sm" aria-label="Volver"><svg class="ico-svg"><use href="#i-back"></use></svg></button>
+      <button id="btnBack" class="g sm" aria-label="Volver"><svg class="ico-svg"><use href="#i-back"></use></svg></button>
       <b id="rn" style="font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></b>
     </div>
     <div class="row" style="padding:0;gap:6px">
@@ -508,26 +512,26 @@ button.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 13px; white-spa
   </div>
   <div id="vid"><div id="pl"></div><video id="mv" controls playsinline preload="auto" style="display: none;"></video><div id="fbpl" style="display: none;"></div></div>
   <div class="ctl">
-    <button class="g" title="Anterior"><svg class="ico-svg"><use href="#i-prev"></use></svg></button>
-    <button class="g" title="Retroceder 10s"><svg class="ico-svg"><use href="#i-rew10"></use></svg> 10</button>
-    <button class="main-ctl" title="Reproducir / Pausar"><svg class="ico-svg ico-lg"><use href="#i-playpause"></use></svg></button>
-    <button class="g" title="Adelantar 10s">10 <svg class="ico-svg"><use href="#i-fwd10"></use></svg></button>
-    <button class="g" title="Siguiente"><svg class="ico-svg"><use href="#i-next"></use></svg></button>
+    <button id="btnPrev" class="g" title="Anterior"><svg class="ico-svg"><use href="#i-prev"></use></svg></button>
+    <button id="btnRew" class="g" title="Retroceder 10s"><svg class="ico-svg"><use href="#i-rew10"></use></svg> 10</button>
+    <button id="btnToggle" class="main-ctl" title="Reproducir / Pausar"><svg class="ico-svg ico-lg"><use href="#i-playpause"></use></svg></button>
+    <button id="btnFwd" class="g" title="Adelantar 10s">10 <svg class="ico-svg"><use href="#i-fwd10"></use></svg></button>
+    <button id="btnNext" class="g" title="Siguiente"><svg class="ico-svg"><use href="#i-next"></use></svg></button>
   </div>
   <div id="tap" class="ban" style="border-color:#f97316">Toca reproducir en el video para unirte</div>
   <div id="sch" class="ban"><span id="schx" style="flex:1"></span></div>
   <div id="rdy" class="ban">
     <span id="rdyx" style="flex:1"></span>
     <button id="rdyb" class="sm">Listo</button>
-    <button class="g sm" aria-label="Cancelar"><svg class="ico-svg"><use href="#i-close"></use></svg></button>
+    <button id="btnNoWait" class="g sm" aria-label="Cancelar"><svg class="ico-svg"><use href="#i-close"></use></svg></button>
   </div>
   <div class="acts2">
-    <button class="g sm"><svg class="ico-svg"><use href="#i-share"></use></svg> Invitar</button>
-    <button class="g sm"><svg class="ico-svg"><use href="#i-reload"></use></svg> Recargar</button>
-    <button class="g sm"><svg class="ico-svg"><use href="#i-sync"></use></svg> Empezar juntos</button>
-    <button class="g sm"><svg class="ico-svg"><use href="#i-cal"></use></svg> Función</button>
+    <button id="btnShare" class="g sm"><svg class="ico-svg"><use href="#i-share"></use></svg> Invitar</button>
+    <button id="btnReload" class="g sm"><svg class="ico-svg"><use href="#i-reload"></use></svg> Recargar</button>
+    <button id="btnWait" class="g sm"><svg class="ico-svg"><use href="#i-sync"></use></svg> Empezar juntos</button>
+    <button id="btnSched" class="g sm"><svg class="ico-svg"><use href="#i-cal"></use></svg> Función</button>
   </div>
-  <div class="row"><input id="lk" placeholder="Enlace de YouTube, Facebook, Cuevana o .mp4/.m3u8"><button><svg class="ico-svg"><use href="#i-plus"></use></svg> Añadir</button></div>
+  <div class="row"><input id="lk" placeholder="Enlace de YouTube, Facebook o .mp4/.m3u8"><button id="btnAdd"><svg class="ico-svg"><use href="#i-plus"></use></svg> Añadir</button></div>
   <div class="tabs">
     <button class="on"><svg class="ico-svg ico-tab"><use href="#i-people"></use></svg>Gente</button>
     <button><svg class="ico-svg ico-tab"><use href="#i-chat"></use></svg>Chat</button>
@@ -537,15 +541,15 @@ button.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 13px; white-spa
   </div>
   <div id="pan">
     <div class="pn" id="pp"></div>
-    <div class="pn"><div id="chat"></div><div class="row" style="padding:6px 0 0"><input id="cm" placeholder="Escribe un mensaje…"><button aria-label="Enviar"><svg class="ico-svg"><use href="#i-send"></use></svg></button></div></div>
+    <div class="pn"><div id="chat"></div><div class="row" style="padding:6px 0 0"><input id="cm" placeholder="Escribe un mensaje…"><button id="btnSend" aria-label="Enviar"><svg class="ico-svg"><use href="#i-send"></use></svg></button></div></div>
     <div class="pn"><div id="cnt"></div><div id="ql"></div></div>
     <div class="pn">
-      <div class="row" style="padding:0 0 8px"><input id="vk" placeholder="Enlace de YouTube o Facebook para proponer"><button>Proponer</button></div>
+      <div class="row" style="padding:0 0 8px"><input id="vk" placeholder="Enlace de YouTube o Facebook para proponer"><button id="btnProp">Proponer</button></div>
       <button id="win" class="g" style="display:none;margin-bottom:8px"><svg class="ico-svg"><use href="#i-trophy"></use></svg> Poner el más votado</button>
       <div id="vl"></div>
     </div>
     <div class="pn">
-      <div class="row" style="padding:0 0 6px"><input id="sq" placeholder="Buscar película en YouTube"><button aria-label="Buscar"><svg class="ico-svg"><use href="#i-search"></use></svg></button></div>
+      <div class="row" style="padding:0 0 6px"><input id="sq" placeholder="Buscar película en YouTube"><button id="btnSearch" aria-label="Buscar"><svg class="ico-svg"><use href="#i-search"></use></svg></button></div>
       <div class="chips" id="chips"></div>
       <div id="sres"></div>
       <div id="cres"></div>
@@ -572,8 +576,8 @@ button.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 13px; white-spa
   <div class="lbl"><span>Foto de perfil personalizada</span></div>
   <div class="row" style="padding:0">
     <input id="pPhotoUrl" placeholder="Enlace directo a imagen (.jpg / .png)">
-    <button type="button" class="g sm">Galería</button>
-    <button type="button" class="g sm">Quitar</button>
+    <button id="btnGallery" type="button" class="g sm">Galería</button>
+    <button id="btnClearPhoto" type="button" class="g sm">Quitar</button>
   </div>
   <input id="pPhotoFile" type="file" accept="image/*" style="display:none">
 
@@ -583,22 +587,22 @@ button.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 13px; white-spa
   <div class="lbl"><span>Tema de color</span></div>
   <div id="col" class="grid"></div>
 
-  <button type="button">Guardar cambios</button>
-  <button type="button" class="g">Cerrar</button>
+  <button id="btnSaveProf" type="button">Guardar cambios</button>
+  <button id="btnCloseProf" type="button" class="g">Cerrar</button>
 </div></div>
 
 <div id="mdS" class="modal"><div class="card" style="width:100%;max-width:380px">
   <h3>Programar función</h3>
   <input id="sdt" type="datetime-local">
   <input id="stt" maxlength="40" placeholder="Título (opcional)">
-  <button>Guardar</button>
-  <button class="g">Quitar programación</button>
-  <button class="g">Cerrar</button>
+  <button id="btnSaveSch">Guardar</button>
+  <button id="btnClearSch" class="g">Quitar programación</button>
+  <button id="btnCloseSch" class="g">Cerrar</button>
 </div></div>
 
 <div id="cd"></div>
 <div id="hid"></div><div id="toast"></div>
-<script src="https://cine2getheh-1.onrender.com/socket.io/socket.io.js"></script>
+<script src="/socket.io/socket.io.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
@@ -610,26 +614,6 @@ let HLS=null;
 const ID=/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/;
 const MP4=/https?:\/\/[^\s]+?\.(?:mp4|webm|m4v|mov|m3u8)(?:\?[^\s]*)?/i;
 const FB_URL=/https?:\/\/(?:www\.|m\.|web\.)?(?:facebook\.com\/(?:[^\/\s]+\/videos\/|reel\/|watch\/?\?v=|video\.php\?v=|share\/(?:v|r)\/[^\/\s]+|[^\/\s]+\/posts\/[^\/\s]+)|fb\.watch\/[^\s"'<>]+)[^\s"'<>]*/i;
-const CB_URL=/https?:\/\/(?:[\w-]+\.)*cuevana\d*\.[a-z.]+\/[^\s"'<>]*/i;
-const isCB=u=>CB_URL.test(String(u));
-function titleFromUrl(u){
-  let s='';
-  try{
-    const seg=decodeURIComponent((new URL(u)).pathname.split('/').filter(Boolean).pop()||'');
-    s=seg.replace(/^[^-]+-/,'').replace(/[-_]+/g,' ').trim();
-  }catch(e){}
-  return (s||'Película').slice(0,100);
-}
-async function resolveCB(u){
-  const t=titleFromUrl(u);
-  toast('Buscando el video…');
-  try{
-    const r=await fetch('/api/resolve?u='+enc(u),{headers:{'x-t':localStorage.t}});
-    const j=await r.json();
-    if(j&&j.src)return{u:j.src,t};
-  }catch(e){}
-  return{fb:u,t};
-}
 const PAL=[['#e06c6c','#e09856'],['#b27ce6','#dc74ac'],['#52a8e0','#6b78d6'],['#dc8b4c','#d89c3e'],['#dc6e6e','#dc8e52'],['#4bc29a','#36adc2']];
 const AV_SVG=['av-wolf','av-ghost','av-crown','av-cat','av-skull','av-star','av-alien','av-flame','av-bolt','av-heart','av-dj','av-moon'];
 const EMO_CATS={
@@ -719,7 +703,7 @@ function sanitizeRemotePhoto(u){
   const s=String(u||'').trim();
   if(!s)return '';
   if(/^https?:\/\//i.test(s))return s;
-  if(/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)&&s.length<350000)return s;
+  if(/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)&&s.length<3400000)return s;
   return '';
 }
 function buildAvatar(opts={},size='sm'){
@@ -1047,7 +1031,7 @@ function saveProf(){
 }
 
 // =====================================================
-//  REPRODUCTOR UNIFICADO: YouTube, Facebook, Cuevana, .mp4 y .m3u8
+//  REPRODUCTOR UNIFICADO: YouTube, Facebook, .mp4 y .m3u8
 // =====================================================
 const VE=$('mv');
 const FBE=$('fbpl');
@@ -1148,7 +1132,6 @@ function playYT(id,t,pl){
 }
 function fbEmbedSrc(u,pl){
   const clean=String(u||'').trim().replace(/[)\],.;!?]+$/,'');
-  if(isCB(clean))return clean;
   return 'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(clean)+'&show_text=false&autoplay='+(pl?'true':'false');
 }
 function renderFB(u,sec,pl){
@@ -1185,11 +1168,7 @@ function attachHls(u){
     if(!d||!d.fatal)return;
     if(d.type===Hls.ErrorTypes.MEDIA_ERROR){try{HLS.recoverMediaError();return}catch(err){}}
     killHls();
-    const it=Q[cur];
-    if(it&&isCB(mpUrl)){
-      toast('Sin CORS: sigo embebido, sin sincro');
-      load({fb:mpUrl,t:it.t||'Película'},pTime(),D.playing);
-    }else toast('Se cortó la conexión del video');
+    toast('Se cortó la conexión del video');
   });
 }
 function playMp4(u,t,pl){
@@ -1236,9 +1215,9 @@ function startMp4Now(seekTarget,shouldPlay){
     const m=mpend;mpend=null;
     startMp4Now(m.t,m.pl||D.playing);
   }
-  if(ev==='canplay'){
-    const m=mpend;if(m)mpend=null;
-    startMp4Now(m?m.t:0,(m&&m.pl)||D.playing);
+  if(ev==='canplay'&&mpend){
+    const m=mpend;mpend=null;
+    startMp4Now(m.t,m.pl||D.playing);
   }
   const s=vstate();
   if(s!==lastV){lastV=s;sc({data:s})}
@@ -1638,7 +1617,7 @@ function ambTick(){
   tb.style.borderColor='rgba('+c[3]+','+(0.52*alpha).toFixed(2)+')';
   tb.style.boxShadow='0 14px 36px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22),0 0 18px rgba('+c[3]+','+(0.42*alpha).toFixed(2)+')';
 }
-setInterval(ambTick,60);
+setInterval(ambTick,180);
 
 function conn(){
   if(S)S.disconnect();
@@ -1737,6 +1716,7 @@ function conn(){
     const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);o.style.display='none'}else o.textContent=n},1000);
   });
   S.on('gone',()=>{toast('La sala fue eliminada');cr=null;loadRooms()});
+  S.on('stop',()=>{cur=-1;D={playing:false,t:0,at:sn()};cmd(()=>P.stopVideo(),1200);rl();syncLed()});
 }
 
 function loadRooms(){
@@ -1765,7 +1745,9 @@ function loadRooms(){
 }
 function create(){
   if(!S||!S.connected)return toast('Sin conexión');
-  S.emit('create',{name:$('rname').value.trim(),priv:false,pass:''},a=>{
+  const priv=$('rpriv')&&$('rpriv').checked;
+  if(priv&&!$('rpass').value.trim())return toast('Pon una clave para la sala privada');
+  S.emit('create',{name:$('rname').value.trim(),priv:!!priv,pass:priv?$('rpass').value:''},a=>{
     if(!a)return toast('Error al crear sala');
     if(a.e)return toast(a.e);
     enter(a.id);
@@ -1774,9 +1756,16 @@ function create(){
 function enter(id,re,fromInvite){
   if(!id)return;
   if(!S||!S.connected)return toast('Sin conexión');
-  S.emit('join',{id,pass:''},a=>{
+  const tryJoin=(pass)=>S.emit('join',{id,pass:pass||''},a=>{
     if(!a)return toast('No se pudo entrar a la sala');
     if(a.e){
+      if(a.needPass){
+        const p=prompt('Esta sala es privada. Escribe la clave:');
+        if(p)return tryJoin(p);
+        toast('Clave incorrecta');
+        if(re||fromInvite)loadRooms();
+        return;
+      }
       toast(fromInvite?'Esa sala ya no existe o se cerró':a.e);
       if(re||fromInvite)loadRooms();
       return;
@@ -1793,6 +1782,7 @@ function enter(id,re,fromInvite){
     rl();rsch();
     if(!re&&cur>=0&&Q[cur])load(Q[cur],D.playing?expT():D.t,D.playing);
   });
+  tryJoin('');
 }
 function back(){
   if(S)S.emit('out');
@@ -1869,14 +1859,12 @@ function mp4Item(u){
 }
 function fbItem(u){
   const clean=u.trim().replace(/[)\],.;!?]+$/,'');
-  if(isCB(clean))return{cb:clean,t:titleFromUrl(clean)};
   return{fb:clean,t:'Video de Facebook'};
 }
 function parseMediaInput(v){
   const clean=String(v||'').trim();
-  const l=clean.match(/[?&]list=([\w-]+)/),cb=clean.match(CB_URL),i=clean.match(ID),fb=clean.match(FB_URL),m=clean.match(MP4);
+  const l=clean.match(/[?&]list=([\w-]+)/),i=clean.match(ID),fb=clean.match(FB_URL),m=clean.match(MP4);
   if(l)return{type:'pl',list:l[1]};
-  if(cb)return{type:'item',item:fbItem(cb[0])};
   if(i)return{type:'item',item:{id:i[1],t:''}};
   if(fb)return{type:'item',item:fbItem(fb[0])};
   if(m)return{type:'item',item:mp4Item(m[0])};
@@ -1886,9 +1874,9 @@ function parseMediaInput(v){
 async function addLink(){
   const v=$('lk').value.trim();if(!v)return;$('lk').value='';
   const p=parseMediaInput(v);
-  if(!p)return toast('Enlace no válido. Usa YouTube, Facebook, Cuevana o .mp4/.m3u8');
+  if(!p)return toast('Enlace no válido. Usa YouTube, Facebook o un video directo .mp4/.m3u8');
   if(p.type==='pl')return imp(p.list);
-  const it=p.item.cb?await resolveCB(p.item.cb):p.item;
+  const it=p.item;
   S.emit('add',[it]);
   toast(it.u?'Video directo añadido':it.fb?'Video embebido añadido':'Video añadido');
 }
@@ -1926,14 +1914,9 @@ function impViejo(list){
 
 async function propose(){
   const raw=$('vk').value.trim();
-  const m=raw.match(ID),cb=raw.match(CB_URL),fb=raw.match(FB_URL);
-  if(!m&&!cb&&!fb)return toast('Enlace no válido');
+  const m=raw.match(ID),fb=raw.match(FB_URL);
+  if(!m&&!fb)return toast('Enlace no válido. Usa YouTube o Facebook');
   $('vk').value='';
-  if(cb){
-    const it=await resolveCB(cb[0]);
-    S.emit('prop',it.u?{id:it.u,t:it.t}:{fb:it.fb,t:it.t});
-    return;
-  }
   S.emit('prop',m?{id:m[1],t:''}:fbItem(fb[0]));
 }
 function rv(){
@@ -2008,8 +1991,8 @@ function addChat(d){
   const b=document.createElement('b');b.textContent=(d.e&&d.e!=='📷'?d.e+' ':'')+d.n;
   e.append(b,document.createTextNode(d.m||''));
   const txt=String(d.m||'');
-  const ym=txt.match(ID),cbm=!ym&&txt.match(CB_URL),fbm=!ym&&!cbm&&txt.match(FB_URL),mm=!ym&&!cbm&&!fbm&&txt.match(MP4);
-  const item=ym?{id:ym[1],t:''}:cbm?fbItem(cbm[0]):fbm?fbItem(fbm[0]):mm?mp4Item(mm[0]):null;
+  const ym=txt.match(ID),fbm=!ym&&txt.match(FB_URL),mm=!ym&&!fbm&&txt.match(MP4);
+  const item=ym?{id:ym[1],t:''}:fbm?fbItem(fbm[0]):mm?mp4Item(mm[0]):null;
   if(item){
     const a=document.createElement('div');a.className='acts';
     [[{icon:'i-play',txt:' Reproducir'},1],[{icon:'i-plus',txt:' Añadir'},0]].forEach(([l,p])=>{
@@ -2033,6 +2016,41 @@ function send(){const v=$('cm').value.trim();if(v&&S&&S.connected){S.emit('chat'
 $('cm').onkeydown=e=>{if(e.key==='Enter')send()};
 $('lk').onkeydown=e=>{if(e.key==='Enter')addLink()};
 $('vk').onkeydown=e=>{if(e.key==='Enter')propose()};
+
+
+// ---- Cableado de botones ----
+const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
+on('me',openProf);
+on('btnCreate',create);
+on('btnBack',back);
+on('ambb',ambNext);
+on('btnPrev',prevV);
+on('btnRew',()=>seekBy(-10));
+on('btnToggle',toggle);
+on('btnFwd',()=>seekBy(10));
+on('btnNext',nextV);
+on('rdyb',()=>{iReady=true;$('rdyb').style.display='none';if(S)S.emit('ready')});
+on('btnNoWait',()=>{iReady=false;if(S)S.emit('nowait')});
+on('btnShare',share);
+on('btnReload',reloadV);
+on('btnWait',startWait);
+on('btnSched',openSch);
+on('btnAdd',addLink);
+on('btnSend',send);
+on('btnProp',propose);
+on('win',()=>{if(S)S.emit('win')});
+on('btnSearch',()=>srch($('sq').value));
+on('btnGallery',pickPhotoFile);
+on('btnClearPhoto',clearPhoto);
+on('btnSaveProf',saveProf);
+on('btnCloseProf',()=>closeModal('mdP'));
+on('btnSaveSch',saveSch);
+on('btnClearSch',clearSch);
+on('btnCloseSch',()=>closeModal('mdS'));
+const _pf=$('pPhotoFile');if(_pf)_pf.onchange=onPhotoFile;
+const _rp=$('rpriv');if(_rp)_rp.onchange=()=>{$('rpass').style.display=_rp.checked?'block':'none'};
+document.querySelectorAll('#avCats button').forEach(b=>b.onclick=()=>setAvCat(b.dataset.cat));
+document.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>tab(i));
 
 renderMeBtn();
 vis();
