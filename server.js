@@ -13,7 +13,7 @@ app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Ref
 // Versión del cliente: debe coincidir con APP_V en index.html. Si un teléfono
 // trae una copia vieja en caché (APK WebView / Safari), el cliente detecta la
 // diferencia contra /version y se recarga solo una vez.
-const APP_VERSION = 'nom3u8-20261214';
+const APP_VERSION = 'voz1-20261214';
 
 // Acepta que en Render peguen el texto completo de Upstash, no solo el valor:
 //   UPSTASH_REDIS_REST_URL="https://...upstash.io"
@@ -552,6 +552,12 @@ io.on('connection', (s) => {
   const me = () => db.users[s.k];
   const rm = () => db.rooms[s.room];
   const reply = (a, v) => { if (typeof a === 'function') a(v); };
+  const voicePeers = (id) => socks(id).filter((x) => x.voice).map((x) => ({ id: x.id, n: (db.users[x.k] || {}).n || 'Invitado' }));
+  const voiceLeave = () => {
+    if (!s.voice) return;
+    s.voice = false;
+    if (s.room) io.to(s.room).emit('voice:leave', { id: s.id });
+  };
 
   s.on('now', (a) => reply(a, Date.now()));
   s.on('whoami', (a) => { if (me()) reply(a, prof(me())); });
@@ -610,6 +616,7 @@ io.on('connection', (s) => {
       return reply(a, { e: 'Clave incorrecta', needPass: true });
     }
     if (!mine) { me().rooms.push(id); save(); }
+    if (s.room && s.room !== id) voiceLeave();
     if (s.room) s.leave(s.room);
     s.join(id);
     s.room = id;
@@ -626,6 +633,31 @@ io.on('connection', (s) => {
     if (rm() && me()) {
       if (typeof m === 'string' && m.trim()) io.to(s.room).emit('chat', { n: me().n, e: me().e || '', m: str(m, 500) });
     }
+  });
+
+  // Llamada de voz WebRTC (mesh). Solo miembros de la misma sala que ya
+  // entraron a voz; la señalización se reenvía sin guardar nada.
+  s.on('voice:join', (a) => {
+    if (!rm() || !me()) return reply(a, { e: 'Primero entra a tu sala' });
+    const peers = voicePeers(s.room).filter((x) => x.id !== s.id);
+    if (!s.voice) {
+      s.voice = true;
+      s.to(s.room).emit('voice:peer', { id: s.id, n: me().n || 'Invitado' });
+    }
+    reply(a, { peers });
+  });
+  s.on('voice:leave', () => voiceLeave());
+  s.on('voice:signal', (d) => {
+    if (!s.voice || !s.room || !isObj(d)) return;
+    const to = str(d.to, 60);
+    const target = io.sockets.sockets.get(to);
+    if (!target || !target.voice || target.room !== s.room) return;
+    const data = d.data;
+    if (!isObj(data)) return;
+    const type = str(data.type, 20);
+    if (!['offer', 'answer', 'candidate'].includes(type)) return;
+    if (JSON.stringify(data).length > 20000) return;
+    target.emit('voice:signal', { from: s.id, n: me() ? me().n : 'Invitado', data });
   });
 
   // Videos de YouTube ({id,t}) o directos ({u,t}). Facebook ya no se acepta.
@@ -941,6 +973,7 @@ io.on('connection', (s) => {
   });
 
   const leaveRoom = () => {
+    voiceLeave();
     const id = s.room;
     if (!id) return;
     const r = db.rooms[id];
@@ -959,6 +992,7 @@ io.on('connection', (s) => {
 
   s.on('out', leaveRoom);
   s.on('disconnect', () => {
+    voiceLeave();
     const id = s.room;
     const r = id && db.rooms[id];
     if (r && !r.wait && r.waitToken) r.waitToken = null;
