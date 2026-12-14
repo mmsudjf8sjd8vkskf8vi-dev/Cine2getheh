@@ -514,6 +514,11 @@ button.sm{padding:10px 15px;border-radius:16px}
 .fr-capsule-wrap{padding:14px 2px 4px}
 #btnFriends{position:relative;height:40px;padding:0 16px;border-radius:999px;gap:8px;font-size:13.5px;font-weight:800;background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(10px) saturate(160%);-webkit-backdrop-filter:blur(10px) saturate(160%)}
 #btnFriends .ico-svg{width:16px;height:16px}
+.google-wrap{padding:8px 2px 4px}
+#btnGoogle{height:40px;padding:0 16px;border-radius:999px;gap:8px;font-size:13.5px;font-weight:800;background:#fff;color:#111;border:1px solid rgba(255,255,255,.5)}
+#btnGoogle .gmark{font-weight:900;font-size:16px}
+#mdGoogle .card{width:100%;max-width:400px;gap:10px}
+#mdGoogle ol{margin:0;padding-left:20px;line-height:1.55;font-size:14px}
 #frDot{display:none;width:8px;height:8px;border-radius:50%;background:#fff;flex:0 0 auto}
 #mdFriends{align-items:flex-end;padding:0}
 #mdFriends .card{width:100%;max-width:430px;border-radius:26px 26px 0 0;padding:16px 16px 22px;gap:10px}
@@ -631,6 +636,9 @@ button.sm{padding:10px 15px;border-radius:16px}
 
   <div class="fr-capsule-wrap">
     <button id="btnFriends" type="button"><svg class="ico-svg"><use href="#i-people"></use></svg>Amigos<span id="frDot"></span></button>
+  </div>
+  <div class="google-wrap">
+    <button id="btnGoogle" type="button"><span class="gmark">G</span><span id="btnGoogleTxt">Iniciar sesión con Google</span></button>
   </div>
 </div>
 
@@ -750,6 +758,20 @@ button.sm{padding:10px 15px;border-radius:16px}
 </div></div>
 <div id="frBan"><div class="t" id="frBanT"></div><div class="row"><button id="frBanYes" type="button" style="flex:1">Entrar a la sala</button><button id="frBanNo" type="button" class="g">Ahora no</button></div></div>
 
+
+<div id="mdGoogle" class="modal"><div class="card">
+  <h3>Iniciar sesión con Google</h3>
+  <p class="mu" id="googleGuideTxt">Falta activar Google en Firebase. Tu modo invitado sigue funcionando.</p>
+  <ol>
+    <li>Firebase Console → <b>Authentication</b> → Comenzar.</li>
+    <li><b>Sign-in method</b> → Google → Activar → Guardar.</li>
+    <li>Authentication → <b>Settings</b> → Authorized domains → Agregar <b>cine2getheh-1.onrender.com</b>.</li>
+    <li>Configuración del proyecto → Tus apps → <b>Web &lt;/&gt;</b> → registra Cinema Together y copia <b>firebaseConfig</b>.</li>
+    <li>En Render → Environment agrega <b>FIREBASE_WEB_CONFIG</b> con ese firebaseConfig y pulsa Save, rebuild, and deploy.</li>
+  </ol>
+  <button id="btnCloseGoogle" type="button" class="g">Cerrar</button>
+</div></div>
+
 <div id="mdS" class="modal"><div class="card" style="width:100%;max-width:380px">
   <h3>Programar función</h3>
   <input id="sdt" type="datetime-local">
@@ -766,7 +788,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='cinema1-20261214';
+const APP_V='google1-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1017,6 +1039,73 @@ function share(){
   const t='Únete a mi sala "'+$('rn').textContent+'" en CINEMA TOGETHER:\n'+link;
   if(navigator.clipboard)navigator.clipboard.writeText(link).catch(()=>{});
   window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+}
+
+
+function refreshGoogleBtn(){
+  const t=$('btnGoogleTxt');
+  if(t)t.textContent=localStorage.google==='1'?'Google conectado ✓':'Iniciar sesión con Google';
+}
+async function finishGoogleLogin(idToken){
+  const r=await fetch('/api/google-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken,currentToken:localStorage.t||''})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||j.e)throw new Error(j.e||'google');
+  localStorage.t=j.t;localStorage.google='1';
+  if(j.n)localStorage.n=j.n;
+  if(j.e)localStorage.e=j.e;
+  if(j.c!==undefined)localStorage.c=j.c;
+  if(j.photo)localStorage.photo=j.photo;
+  toast('Ya iniciaste sesión con Google ✓');
+  setTimeout(()=>location.reload(),700);
+}
+async function googleAuthModules(){
+  const cfgR=await fetch('/api/firebase-config',{cache:'no-store'});
+  const cfgJ=await cfgR.json().catch(()=>({}));
+  if(!cfgJ.enabled||!cfgJ.config){openModal('mdGoogle');return null}
+  const appMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  const authMod=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+  const app=appMod.getApps().length?appMod.getApp():appMod.initializeApp(cfgJ.config);
+  return {authMod,auth:authMod.getAuth(app)};
+}
+async function googleLogin(){
+  if(localStorage.google==='1'){toast('Ya estás conectado con Google ✓');return}
+  try{
+    toast('Abriendo Google…');
+    const m=await googleAuthModules();
+    if(!m)return;
+    const provider=new m.authMod.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:'select_account'});
+    try{
+      const cred=await m.authMod.signInWithPopup(m.auth,provider);
+      await finishGoogleLogin(await cred.user.getIdToken());
+    }catch(e){
+      const code=e&&e.code||'';
+      if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment'){
+        localStorage.googlePending='1';
+        await m.authMod.signInWithRedirect(m.auth,provider);
+        return;
+      }
+      throw e;
+    }
+  }catch(e){
+    const code=e&&e.code||'';
+    if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request'){toast('Se cerró Google, no pasó nada');return}
+    if(code==='auth/unauthorized-domain'||code==='auth/operation-not-allowed'||code==='auth/configuration-not-found'){
+      $('googleGuideTxt').textContent='Google todavía no está activado para este dominio en Firebase. Sigue estos pasos:';
+      openModal('mdGoogle');return;
+    }
+    toast('No pude iniciar con Google. Sigues como invitado.');
+  }
+}
+async function checkGoogleRedirect(){
+  if(localStorage.googlePending!=='1')return;
+  localStorage.removeItem('googlePending');
+  try{
+    const m=await googleAuthModules();
+    if(!m)return;
+    const cred=await m.authMod.getRedirectResult(m.auth);
+    if(cred&&cred.user)await finishGoogleLogin(await cred.user.getIdToken());
+  }catch(e){toast('No pude terminar el inicio con Google. Sigues como invitado.')}
 }
 
 async function guest(){
@@ -2250,6 +2339,9 @@ on('btnShare',()=>{renderInviteFriends();openModal('mdInvite')});
 on('btnShareWa',()=>{closeModal('mdInvite');share()});
 on('btnCloseInvite',()=>closeModal('mdInvite'));
 on('btnFriends',()=>{frRefresh();refreshPushState();openModal('mdFriends')});
+on('btnGoogle',googleLogin);
+on('btnCloseGoogle',()=>closeModal('mdGoogle'));
+refreshGoogleBtn();checkGoogleRedirect();
 on('btnCloseFriends',()=>closeModal('mdFriends'));
 on('btnFrAdd',frAddFromInput);
 on('btnFrShare',frShareCode);

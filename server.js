@@ -13,7 +13,7 @@ app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Ref
 // Versión del cliente: debe coincidir con APP_V en index.html. Si un teléfono
 // trae una copia vieja en caché (APK WebView / Safari), el cliente detecta la
 // diferencia contra /version y se recarga solo una vez.
-const APP_VERSION = 'cinema1-20261214';
+const APP_VERSION = 'google1-20261214';
 
 // Acepta que en Render peguen el texto completo de Upstash, no solo el valor:
 //   UPSTASH_REDIS_REST_URL="https://...upstash.io"
@@ -209,6 +209,97 @@ app.post('/api/guest', (q, r) => {
   db.users[k] = { n, h: '', rooms: [], e: '', c: 0, photo: '', frame: 'none', friends: [], reqIn: [], reqOut: [], blocked: [], invites: [], pushSubs: [], fcmTokens: [] };
   ensureUser(db.users[k]);
   r.json({ t: tok(k), ...prof(db.users[k]) });
+});
+
+
+// ---- Iniciar sesión con Google (Firebase Auth) ----
+// La config WEB de Firebase no viene en google-services.json (ese archivo es
+// solo Android). Se activa pegando en Render FIREBASE_WEB_CONFIG con el
+// firebaseConfig de la app Web, o las variables FIREBASE_API_KEY,
+// FIREBASE_AUTH_DOMAIN, FIREBASE_PROJECT_ID y FIREBASE_APP_ID.
+// Sin eso, el botón muestra la guía y el modo invitado sigue igual.
+const FIREBASE_PROJECT = str(process.env.FIREBASE_PROJECT_ID || process.env.FCM_PROJECT_ID || 'velvet-screen-83dbd', 80);
+function firebaseWebConfig() {
+  let cfg = {};
+  try { cfg = JSON.parse(process.env.FIREBASE_WEB_CONFIG || '{}') || {}; } catch (e) { cfg = {}; }
+  if (!isObj(cfg)) cfg = {};
+  const pick = (a, b) => str(cfg[a] || process.env[b] || '', 300).trim();
+  const out = {
+    apiKey: pick('apiKey', 'FIREBASE_API_KEY'),
+    authDomain: pick('authDomain', 'FIREBASE_AUTH_DOMAIN'),
+    projectId: pick('projectId', 'FIREBASE_PROJECT_ID') || FIREBASE_PROJECT,
+    appId: pick('appId', 'FIREBASE_APP_ID'),
+    messagingSenderId: pick('messagingSenderId', 'FIREBASE_MESSAGING_SENDER_ID'),
+    storageBucket: pick('storageBucket', 'FIREBASE_STORAGE_BUCKET')
+  };
+  Object.keys(out).forEach((k) => { if (!out[k]) delete out[k]; });
+  const okCfg = out.apiKey && out.authDomain && out.projectId && out.appId &&
+    /^[A-Za-z0-9_-]{10,}$/.test(out.apiKey) && /^[a-z0-9.-]+$/i.test(out.authDomain) &&
+    /^[a-z0-9-]+$/i.test(out.projectId) && /^1:\d+:web:[a-z0-9]+$/i.test(out.appId);
+  return okCfg ? out : null;
+}
+app.get('/api/firebase-config', (q, r) => {
+  r.set(NO_STORE);
+  const config = firebaseWebConfig();
+  r.json({ enabled: !!config, config, projectId: FIREBASE_PROJECT });
+});
+let fbCerts = { exp: 0, certs: null };
+async function firebaseCerts() {
+  if (fbCerts.certs && Date.now() < fbCerts.exp) return fbCerts.certs;
+  const r = await fetch('https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com');
+  if (!r.ok) throw new Error('certs');
+  const certs = await r.json();
+  const cc = String(r.headers.get('cache-control') || '');
+  const m = cc.match(/max-age=(\d+)/);
+  fbCerts = { certs, exp: Date.now() + Math.min((m ? +m[1] : 3600), 86400) * 1000 };
+  return certs;
+}
+const b64urlJson = (x) => JSON.parse(Buffer.from(String(x).replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+async function verifyFirebaseToken(idToken) {
+  const parts = String(idToken || '').split('.');
+  if (parts.length !== 3 || idToken.length > 5000) throw new Error('token');
+  const head = b64urlJson(parts[0]), body = b64urlJson(parts[1]);
+  const now = Math.floor(Date.now() / 1000);
+  if (head.alg !== 'RS256' || !head.kid) throw new Error('alg');
+  if (body.aud !== FIREBASE_PROJECT || body.iss !== 'https://securetoken.google.com/' + FIREBASE_PROJECT) throw new Error('aud');
+  if (!body.sub || typeof body.sub !== 'string' || body.sub.length > 128) throw new Error('sub');
+  if (!(body.exp > now) || !(body.iat <= now + 300) || !(body.auth_time <= now + 300)) throw new Error('time');
+  const certs = await firebaseCerts();
+  const cert = certs[head.kid];
+  if (!cert) throw new Error('kid');
+  const sig = Buffer.from(parts[2].replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+  const okSig = crypto.verify('RSA-SHA256', Buffer.from(parts[0] + '.' + parts[1]), cert, sig);
+  if (!okSig) throw new Error('sig');
+  return body;
+}
+app.post('/api/google-login', async (q, r) => {
+  try {
+    const body = isObj(q.body) ? q.body : {};
+    const claims = await verifyFirebaseToken(body.idToken);
+    const uid = claims.sub;
+    let k = Object.keys(db.users).find((x) => db.users[x] && db.users[x].googleUid === uid);
+    if (!k) {
+      const cur = db.tokens[str(body.currentToken, 100)];
+      if (cur && db.users[cur] && !db.users[cur].googleUid) {
+        // Vincula la cuenta de invitado actual: conserva amigos y salas.
+        k = cur;
+      } else {
+        if (Object.keys(db.users).length > 5000) return E(r, 'Hay demasiados usuarios, intenta más tarde');
+        k = 'u:' + crypto.randomBytes(8).toString('hex');
+        db.users[k] = { n: '', h: '', rooms: [], e: '', c: 0, photo: '', frame: 'none', friends: [], reqIn: [], reqOut: [], blocked: [], invites: [], pushSubs: [], fcmTokens: [] };
+      }
+      db.users[k].googleUid = uid;
+    }
+    const u = ensureUser(db.users[k]);
+    const gName = str(claims.name, 20).trim();
+    if (gName && (!u.n || /^invitado/i.test(u.n))) u.n = gName;
+    if (!u.n) u.n = 'Invitado' + Math.floor(1000 + Math.random() * 9000);
+    if (!u.photo && okPhoto(str(claims.picture, 500))) u.photo = str(claims.picture, 500);
+    save();
+    r.json({ t: tok(k), ...prof(u), google: true });
+  } catch (e) {
+    r.status(401).json({ e: 'No pude confirmar tu cuenta de Google. Inténtalo otra vez.' });
+  }
 });
 
 // ---- Listas y búsqueda de YouTube (necesita YOUTUBE_API_KEY) ----
