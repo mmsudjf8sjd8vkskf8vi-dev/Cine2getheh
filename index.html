@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <html lang="es" style="--a1: #ffffff; --a2: #d4d4d8; --ac: linear-gradient(135deg,#ffffff,#d4d4d8);">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c0d10">
+<title>VELVET SCREEN</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="https://cdn-icons-png.flaticon.com/512/716/716429.png">
 <style>
 @charset "utf-8";
 
@@ -457,11 +462,6 @@ button.sm{padding:10px 15px;border-radius:16px}
 #me .av-core img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 #me .me-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:800;line-height:1}
 </style>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#0c0d10">
-<title>VELVET SCREEN</title>
-<link rel="manifest" href="/manifest.json">
-<link rel="icon" href="https://cdn-icons-png.flaticon.com/512/716/716429.png">
 </head>
 <body>
 
@@ -753,7 +753,7 @@ function sanitizeRemotePhoto(u){
   const s=String(u||'').trim();
   if(!s)return '';
   if(/^https?:\/\//i.test(s))return s;
-  if(/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)&&s.length<3400000)return s;
+  if(/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)&&s.length<=600000)return s;
   return '';
 }
 function buildAvatar(opts={},size='sm'){
@@ -967,6 +967,7 @@ function pickPhotoFile(){
 function onPhotoFile(ev){
   const f=ev.target.files&&ev.target.files[0];
   if(!f)return;
+  if(!/^image\//.test(f.type)||f.size>15*1024*1024)return toast('Elige una imagen de menos de 15 MB');
   toast('Cargando foto…');
   const rd=new FileReader();
   rd.onload=()=>{
@@ -989,7 +990,7 @@ function onPhotoFile(ev){
       toast('Foto lista. Toca Guardar cambios');
     };
     im.onerror=()=>{
-      pphoto=String(rd.result||'');
+      pphoto='';toast('Esa imagen no se pudo leer, prueba con otra');
       renderAvGrid();
       refreshProfPreview();
     };
@@ -1768,6 +1769,7 @@ async function imp(list){
   impViejo(list);
 }
 function impViejo(list){
+  if(!window.YT||!YT.Player)return toast('YouTube todavía está cargando, intenta en unos segundos');
   const d=document.createElement('div');$('hid').appendChild(d);
   new YT.Player(d,{width:'10',height:'10',playerVars:{listType:'playlist',list},events:{onReady:e=>{
     let n=0;
@@ -1883,7 +1885,7 @@ function addChat(d){
     }
     e.appendChild(a);
   }
-  const c=$('chat');c.appendChild(e);c.scrollTop=c.scrollHeight;
+  const c=$('chat');c.appendChild(e);while(c.children.length>200)c.firstChild.remove();c.scrollTop=c.scrollHeight;
 }
 function send(){const v=$('cm').value.trim();if(v&&S&&S.connected){S.emit('chat',v);$('cm').value=''}}
 $('cm').onkeydown=e=>{if(e.key==='Enter')send()};

@@ -9,6 +9,7 @@ const srv = http.createServer(app);
 const io = new Server(srv, { maxHttpBufferSize: 1e7 });
 
 app.use(express.json({ limit: '6mb' }));
+app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Referrer-Policy', 'same-origin'); next(); });
 app.get('/', (q, r) => r.sendFile(__dirname + '/index.html'));
 app.get('/manifest.json', (q, r) => r.sendFile(__dirname + '/manifest.json'));
 app.use((err, q, r, next) => {
@@ -89,6 +90,11 @@ const prof = (u) => ({
   frame: typeof u.frame === 'string' ? u.frame : 'none'
 });
 const MEDIA_URL = /https?:\/\/[^"'\s<>\\]+?\.(?:m3u8|mp4|webm|m4v|mov)(?:\?[^"'\s<>\\]*)?/i;
+const FB_HOST = /^https?:\/\/(?:[\w-]+\.)?(?:facebook\.com|fb\.watch)\//i;
+const YT_ID = /^[\w-]{11}$/;
+const FRAMES = ['neon', 'gold', 'double', 'red', 'blue', 'green', 'purple', 'cyan', 'pink', 'none'];
+const okPhoto = (p) => typeof p === 'string' && p.length <= 600000 &&
+  (/^https?:\/\/[^\s"'<>]+$/i.test(p) || /^data:image\/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(p));
 
 // ---- Invitados (sin usuario ni clave) ----
 app.post('/api/guest', (q, r) => {
@@ -262,8 +268,8 @@ io.on('connection', (s) => {
     u.n = n;
     u.e = [...str(d.e, 60)].slice(0, 20).join('');
     u.c = [0, 1, 2, 3, 4, 5].includes(+d.c) ? +d.c : 0;
-    if (typeof d.photo === 'string') u.photo = d.photo.slice(0, 3400000);
-    if (typeof d.frame === 'string') u.frame = d.frame.startsWith('rgb-') ? 'none' : d.frame.slice(0, 40);
+    if (typeof d.photo === 'string') u.photo = okPhoto(d.photo) ? d.photo : '';
+    if (typeof d.frame === 'string') u.frame = FRAMES.includes(d.frame) ? d.frame : 'none';
     save();
     if (s.room && db.rooms[s.room]) io.to(s.room).emit('ppl', people(s.room));
     reply(a, prof(u));
@@ -279,6 +285,7 @@ io.on('connection', (s) => {
   s.on('create', (d, a) => {
     if (!isObj(d) || !me()) return reply(a, { e: 'Datos no válidos' });
     if (d.priv && !str(d.pass, 100).trim()) return reply(a, { e: 'Pon una clave para la sala privada' });
+    if (me().rooms.length >= 50) return reply(a, { e: 'Ya tienes muchas salas, borra alguna' });
     let id;
     do { id = crypto.randomBytes(3).toString('hex').toUpperCase(); } while (db.rooms[id]);
     db.rooms[id] = {
@@ -319,7 +326,7 @@ io.on('connection', (s) => {
 
   s.on('chat', (m) => {
     if (rm() && me()) {
-      io.to(s.room).emit('chat', { n: me().n, e: me().e || '', m: str(m, 500) });
+      if (typeof m === 'string' && m.trim()) io.to(s.room).emit('chat', { n: me().n, e: me().e || '', m: str(m, 500) });
     }
   });
 
@@ -328,7 +335,7 @@ io.on('connection', (s) => {
     const r = rm();
     if (!r || !Array.isArray(items)) return;
     const n0 = r.q.length;
-    for (const x of items) {
+    for (const x of items.slice(0, 500)) {
       if (r.q.length >= 5000) break;
       if (!isObj(x)) continue;
       const raw = str(x.u || x.fb || x.id, 600).trim();
@@ -337,9 +344,9 @@ io.on('connection', (s) => {
       const media = isUrl && MEDIA_URL.test(raw);
       const page = isUrl && !media;
       // Solo se aceptan páginas de Facebook como embebido.
-      if (page && !/(?:facebook\.com|fb\.watch)\//i.test(raw)) continue;
-      const id = media ? 'mp4' : page ? 'fb' : raw.slice(0, 11);
-      if (!id) continue;
+      if (page && !FB_HOST.test(raw)) continue;
+      const id = media ? 'mp4' : page ? 'fb' : raw;
+      if (!media && !page && !YT_ID.test(id)) continue;
       const it = { id, t: str(x.t, 100) };
       if (media) it.u = raw;
       if (page) it.fb = raw;
@@ -389,7 +396,7 @@ io.on('connection', (s) => {
 
   s.on('ti', (d) => {
     const r = rm();
-    if (r && isObj(d) && r.q[d.i] && !r.q[d.i].t) {
+    if (r && isObj(d) && Number.isInteger(d.i) && r.q[d.i] && !r.q[d.i].t) {
       r.q[d.i].t = str(d.t, 100);
       save();
       qq(s.room);
@@ -402,8 +409,9 @@ io.on('connection', (s) => {
     if (!r || !isObj(x) || !me()) return;
     const raw = str(x.id || x.fb, 600).trim();
     if (!raw) return;
-    if (/^https?:\/\//i.test(raw) && !MEDIA_URL.test(raw) &&
-        !/(?:facebook\.com|fb\.watch)\//i.test(raw)) return;
+    if (/^https?:\/\//i.test(raw)) {
+      if (!MEDIA_URL.test(raw) && !FB_HOST.test(raw)) return;
+    } else if (!YT_ID.test(raw)) return;
     r.votes = r.votes || [];
     if (r.votes.length >= 50 || r.votes.some((v) => v.id === raw)) return;
     r.votes.push({ id: raw, t: str(x.t, 100), by: me().n, v: [s.k] });
@@ -491,7 +499,7 @@ io.on('connection', (s) => {
   s.on('sched', (d) => {
     const r = rm();
     if (!r || r.owner !== s.k) return;
-    r.sch = isObj(d) && +d.ts ? { ts: +d.ts, t: str(d.t, 40) } : null;
+    r.sch = isObj(d) && Number.isFinite(+d.ts) && +d.ts > 0 && +d.ts < 4102444800000 ? { ts: +d.ts, t: str(d.t, 40) } : null;
     save();
     io.to(s.room).emit('sch', r.sch);
   });
@@ -501,7 +509,7 @@ io.on('connection', (s) => {
     if (r && r.owner === s.k) {
       io.to(id).emit('gone');
       delete db.rooms[id];
-      for (const u of Object.values(db.users)) u.rooms = u.rooms.filter((x) => x !== id);
+      for (const u of Object.values(db.users)) if (Array.isArray(u.rooms)) u.rooms = u.rooms.filter((x) => x !== id);
       save();
     }
   });

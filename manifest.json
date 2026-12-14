@@ -1,12 +1,12 @@
 {
   "id": "/",
-  "name": "Cine con amigos",
-  "short_name": "Cine",
+  "name": "VELVET SCREEN",
+  "short_name": "Velvet",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#05060b",
-  "theme_color": "#05060b",
+  "background_color": "#0c0d10",
+  "theme_color": "#0c0d10",
   "orientation": "portrait-primary",
   "icons": [
     {
