@@ -538,10 +538,49 @@ button.sm{padding:10px 15px;border-radius:16px}
 #frIosGuide{text-align:center;font-size:12px;margin:0}
 
 
-/* Intro: video exacto aprobado (720x1280 HQ), visible desde el primer cuadro */
-#intro{background:#000;padding:0;gap:0;contain:strict}
-#introVideo{width:min(100vw,56.25dvh);height:min(100dvh,177.78vw);object-fit:contain;background:#000;opacity:1;pointer-events:none}
-#introVideo::-webkit-media-controls,#introVideo::-webkit-media-controls-panel,#introVideo::-webkit-media-controls-play-button,#introVideo::-webkit-media-controls-start-playback-button,#introVideo::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}
+/* Intro nueva aprobada, recreada en CSS (sin video: el WebView pintaba un play gris gigante) */
+#intro{background:radial-gradient(620px 620px at 50% 42%,#10233f 0%,#07111f 42%,#02050b 78%);padding:0;gap:0;contain:strict;transition:opacity .5s ease,visibility .5s}
+#intro.hide{opacity:0;transform:none;visibility:hidden;pointer-events:none}
+.intro-stage{position:relative;width:min(100vw,430px);height:min(100dvh,760px);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.intro-stars{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.75) 0 1px,transparent 1.6px),radial-gradient(circle,rgba(147,197,253,.65) 0 1px,transparent 1.5px),radial-gradient(circle,rgba(255,255,255,.45) 0 .8px,transparent 1.3px);background-size:137px 173px,211px 257px,89px 113px;background-position:12px 28px,73px 91px,41px 17px;opacity:.55}
+.intro-glow{position:absolute;left:50%;top:39%;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle,rgba(56,139,253,.30),rgba(37,99,235,.10) 45%,transparent 72%);transform:translate(-50%,-50%) scale(.55);opacity:0}
+.intro-comet{position:absolute;left:50%;top:39%;width:54px;height:5px;border-radius:999px;opacity:0;will-change:transform,opacity}
+.intro-comet.blue{background:linear-gradient(90deg,transparent,#38bdf8 72%,#e0f2fe);box-shadow:0 0 16px rgba(56,189,248,.95)}
+.intro-comet.purple{background:linear-gradient(270deg,transparent,#a855f7 72%,#fae8ff);box-shadow:0 0 16px rgba(168,85,247,.95)}
+.intro-flash{position:absolute;left:50%;top:39%;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(147,197,253,.75) 35%,transparent 72%);transform:translate(-50%,-50%) scale(.2);opacity:0}
+.intro-ring2{position:absolute;left:50%;top:39%;width:176px;height:176px;border:1px solid rgba(147,197,253,.55);border-radius:50%;transform:translate(-50%,-50%) scale(.62);opacity:0}
+.intro-ring2.r2{width:226px;height:226px;border-color:rgba(96,165,250,.30)}
+.intro-logo{position:relative;width:148px;height:148px;margin-top:-92px;border-radius:38px;background:linear-gradient(145deg,rgba(30,41,59,.88),rgba(2,6,23,.96));border:1.5px solid rgba(147,197,253,.78);box-shadow:0 0 34px rgba(37,99,235,.42),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -22px 38px rgba(0,0,0,.45);display:grid;place-items:center;overflow:hidden;opacity:0;transform:scale(.72);will-change:transform,opacity}
+.intro-logo:before{content:"";position:absolute;left:10%;right:10%;top:7%;height:38%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.17),transparent);transform:rotate(-4deg)}
+.intro-logo:after{content:"";position:absolute;top:-25%;bottom:-25%;left:0;width:42%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);transform:translateX(-190%) skewX(-18deg)}
+.intro-play{width:0;height:0;margin-left:12px;border-top:27px solid transparent;border-bottom:27px solid transparent;border-left:45px solid #dbeafe;filter:drop-shadow(0 0 9px rgba(96,165,250,.85))}
+.intro-spark{position:absolute;color:#e0f2fe;font-size:15px;opacity:0;text-shadow:0 0 10px #60a5fa}
+.intro-spark.s1{left:calc(50% - 112px);top:calc(39% - 91px)}.intro-spark.s2{left:calc(50% + 96px);top:calc(39% + 66px);font-size:11px}.intro-spark.s3{left:calc(50% + 78px);top:calc(39% - 72px);font-size:9px}
+.intro-name{margin-top:38px;text-align:center;opacity:0;transform:translateY(14px);will-change:transform,opacity}
+.intro-name .cinema{display:block;color:#fff;font-size:25px;font-weight:900;letter-spacing:.34em;margin-right:-.34em}
+.intro-name .together{display:block;color:#7dd3fc;font-size:25px;font-weight:900;letter-spacing:.34em;margin:5px -.34em 0 0}
+.intro-name .rule{display:block;width:42px;height:2px;margin:13px auto 10px;border-radius:99px;background:#38bdf8;box-shadow:0 0 12px #38bdf8}
+.intro-name .sub{display:block;color:rgba(226,232,240,.78);font-size:13px;letter-spacing:.04em}
+#intro.go .intro-glow{animation:introGlow 3s ease-out forwards}
+#intro.go .intro-comet.blue{animation:introCometBlue 1.05s cubic-bezier(.22,1,.36,1) .08s forwards}
+#intro.go .intro-comet.purple{animation:introCometPurple 1.05s cubic-bezier(.22,1,.36,1) .08s forwards}
+#intro.go .intro-flash{animation:introFlash .75s ease-out .98s forwards}
+#intro.go .intro-logo{animation:introLogoIn .72s cubic-bezier(.2,1.35,.35,1) 1.02s forwards}
+#intro.go .intro-logo:after{animation:introShine .85s ease-in-out 1.78s forwards}
+#intro.go .intro-ring2{animation:introRingOut 1.25s ease-out 1.12s forwards}
+#intro.go .intro-ring2.r2{animation-delay:1.28s}
+#intro.go .intro-spark{animation:introSpark 1.25s ease-out 1.45s forwards}
+#intro.go .intro-spark.s2{animation-delay:1.62s}#intro.go .intro-spark.s3{animation-delay:1.78s}
+#intro.go .intro-name{animation:introNameIn .72s cubic-bezier(.22,1,.36,1) 1.48s forwards}
+@keyframes introGlow{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}35%{opacity:1}100%{opacity:.78;transform:translate(-50%,-50%) scale(1)}}
+@keyframes introCometBlue{0%{opacity:0;transform:translate(-245px,-72px) rotate(24deg) scaleX(.45)}18%{opacity:1}100%{opacity:0;transform:translate(-28px,-3px) rotate(8deg) scaleX(1)}}
+@keyframes introCometPurple{0%{opacity:0;transform:translate(191px,62px) rotate(24deg) scaleX(.45)}18%{opacity:1}100%{opacity:0;transform:translate(-26px,1px) rotate(8deg) scaleX(1)}}
+@keyframes introFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(5.2)}}
+@keyframes introLogoIn{0%{opacity:0;transform:scale(.72)}100%{opacity:1;transform:scale(1)}}
+@keyframes introShine{to{transform:translateX(390%) skewX(-18deg)}}
+@keyframes introRingOut{0%{opacity:0;transform:translate(-50%,-50%) scale(.62)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.28)}}
+@keyframes introSpark{0%{opacity:0;transform:translateY(8px) scale(.5)}35%{opacity:1}100%{opacity:0;transform:translateY(-18px) scale(1.15)}}
+@keyframes introNameIn{to{opacity:1;transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
 </head>
@@ -596,7 +635,14 @@ button.sm{padding:10px 15px;border-radius:16px}
 </svg>
 
 <div id="intro" aria-label="Cinema Together">
-  <video id="introVideo" src="/intro.mp4?v=intronueva3" autoplay muted defaultmuted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback"></video>
+  <div class="intro-stage">
+    <div class="intro-stars"></div><div class="intro-glow"></div>
+    <div class="intro-comet blue"></div><div class="intro-comet purple"></div><div class="intro-flash"></div>
+    <div class="intro-ring2"></div><div class="intro-ring2 r2"></div>
+    <div class="intro-logo"><div class="intro-play"></div></div>
+    <span class="intro-spark s1">✦</span><span class="intro-spark s2">✦</span><span class="intro-spark s3">✦</span>
+    <div class="intro-name"><span class="cinema">CINEMA</span><span class="together">TOGETHER</span><span class="rule"></span><span class="sub">Cine con amigos</span></div>
+  </div>
 </div>
 
 <div id="auth" class="s" style="justify-content:center">
@@ -773,7 +819,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='intronueva3-20261214';
+const APP_V='intronueva4-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1003,18 +1049,10 @@ function closeModal(id){
 }
 
 (function(){
-  const el=$('intro'),v=$('introVideo');if(!el)return;
-  let done=false;
-  const hide=()=>{if(done)return;done=true;try{v&&v.pause()}catch(e){}el.classList.add('hide');setTimeout(()=>el.remove(),540)};
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!v){hide();return}
-  v.muted=true;v.defaultMuted=true;v.volume=0;v.playsInline=true;
-  const tryPlay=()=>{if(done)return;try{const p=v.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
-  ['loadedmetadata','loadeddata','canplay','canplaythrough'].forEach(ev=>v.addEventListener(ev,tryPlay));
-  v.addEventListener('ended',hide,{once:true});
-  v.addEventListener('error',hide,{once:true});
-  try{v.load()}catch(e){}
-  tryPlay();requestAnimationFrame(tryPlay);setTimeout(tryPlay,250);setTimeout(tryPlay,800);
-  setTimeout(hide,4300);
+  const el=$('intro');if(!el)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.remove();return}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('go')));
+  setTimeout(()=>{el.classList.add('hide');setTimeout(()=>el.remove(),540)},3400);
 })();
 
 function getInviteRoom(){
