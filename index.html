@@ -788,7 +788,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='despierta1-20261214';
+const APP_V='para1-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1047,8 +1047,9 @@ function show(x){
       el.style.animation='';
     }
   });
+  const wasRoom=inRoom;
   inRoom=x==='room';
-  
+  if(wasRoom&&!inRoom)stopLocalPlayback(true);
 }
 function toast(m){
   const t=$('toast');
@@ -1454,10 +1455,7 @@ const P={
       try{YP.pauseVideo()}catch(e){}
     }
   },
-  stopVideo:()=>{
-    if(kind==='mp4'){mpend=null;try{VE.pause();VE.removeAttribute('src');VE.load()}catch(e){}}
-    else if(yok()){try{YP.stopVideo()}catch(e){}}
-  },
+  stopVideo:()=>stopLocalPlayback(true),
   getCurrentTime:()=>kind==='mp4'?(VE.currentTime||0):(yok()?YP.getCurrentTime():0),
   getDuration:()=>kind==='mp4'?(VE.duration||0):(yok()?YP.getDuration():0),
   getPlayerState:()=>kind==='mp4'?vstate():(yok()?YP.getPlayerState():-1),
@@ -1468,6 +1466,38 @@ const P={
   },
   getVideoData:()=>kind==='yt'&&yok()?YP.getVideoData():{}
 };
+// Parar el video EN ESTE teléfono. hard=true al salir de la sala/cerrar:
+// silencia y detiene YouTube Y .mp4 (antes solo el activo) y cancela todo
+// lo que pudiera volver a arrancarlo (want, reintentos, resumePoll).
+// hard=false al pasar a segundo plano: pausa local; al volver, la
+// sincronización de la sala lo reanuda parejo si sigue reproduciendo.
+function stopLocalPlayback(hard){
+  try{clearInterval(resumePoll)}catch(e){}
+  try{clearTimeout(pauseT);clearTimeout(playT)}catch(e){}
+  pp=false;
+  if(hard){want=null;mpend=null;ytId='';mpUrl='';ld=false;np=0;resumeSaved=null}
+  else if(!resumeSaved){
+    // Guardar el sonido que traía para devolverlo al volver (si no, el
+    // mute de la pausa local se quedaba para siempre).
+    try{resumeSaved=kind==='mp4'?{muted:!!VE.muted,volume:VE.volume||1}:{muted:ytAutoMuted?false:!!(yok()&&YP.isMuted&&YP.isMuted()),volume:(yok()&&YP.getVolume)?YP.getVolume():100}}catch(e){resumeSaved={muted:false,volume:100}}
+  }
+  ytAutoMuted=false;
+  try{VE.muted=true;VE.pause()}catch(e){}
+  if(hard){try{VE.removeAttribute('src');VE.load()}catch(e){}}
+  if(yok()){
+    try{if(YP.mute)YP.mute()}catch(e){}
+    try{YP.pauseVideo()}catch(e){}
+    if(hard){try{YP.stopVideo()}catch(e){}}
+  }
+  const tap=$('tap');if(tap)tap.style.display='none';
+  updateWakeLock();
+}
+window.__pausePlayback=()=>stopLocalPlayback(false);
+window.__stopPlayback=()=>stopLocalPlayback(true);
+window.__handleBack=()=>{if(inRoom){back();return true}return false};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopLocalPlayback(false)});
+window.addEventListener('pagehide',()=>stopLocalPlayback(true));
+window.addEventListener('beforeunload',()=>stopLocalPlayback(true));
 function vis(){
   const y=$('pl');
   if(y)y.style.display=kind==='yt'?'':'none';
@@ -1660,11 +1690,11 @@ function restoreAudio(){
   // Si iOS pausa al devolver el sonido, no entrar en ciclo mute/play/unmute:
   // se pide un toque real y ese gesto sí puede reanudar con sonido.
   setTimeout(()=>{
-    if(D.playing&&pState()===2){resumeAudioBlocked=true;showTap('▶ Toca para seguir viendo')}
+    if(inRoom&&!document.hidden&&D.playing&&pState()===2){resumeAudioBlocked=true;showTap('▶ Toca para seguir viendo')}
   },900);
 }
 function resumePlay(){
-  if(cur<0||!D.playing)return;
+  if(!inRoom||document.hidden||cur<0||!D.playing)return;
   if(!OWN&&resumeAudioBlocked){showTap('▶ Toca para seguir viendo');return}
   if(!resumeSaved){
     try{
@@ -1704,7 +1734,7 @@ function resumePlay(){
   },300);
 }
 function joinPlay(fromTap){
-  if(cur<0)return;
+  if(!inRoom||cur<0)return;
   joined=true;
   resumeAudioBlocked=false;
   $('tap').style.display='none';
@@ -1735,12 +1765,13 @@ function joinPlay(fromTap){
   }
 }
 function load(it,t,pl){
+  if(!inRoom)return;
   want={it,t:Math.max(0,+t||0),pl:!!pl};
   ytRetries=0;
   apply();
 }
 function apply(){
-  if(!want||!want.it)return;
+  if(!inRoom||!want||!want.it)return;
   const w=want,it=w.it;
   setRate(1);
   lt=w.t;lp=Date.now();
@@ -1828,12 +1859,12 @@ function sc(e){
   // PAUSED/PLAYING automáticos que antes se reenviaban a la sala y hacían
   // que un teléfono pausara al otro en ping-pong. Solo los botones de la
   // app (toggle, -10/+10, siguiente/anterior, empezar juntos) propagan.
-  if(s===0&&!busy()&&S)S.emit('next',cur);
+  if(s===0&&inRoom&&!busy()&&S)S.emit('next',cur);
   ls=s;
 }
 setInterval(()=>{
   updateWakeLock();
-  if(!inRoom||cur<0){return}
+  if(!inRoom||document.hidden||cur<0){return}
   const s=pState(),ct=pTime(),now=Date.now(),ex=expT(),dbg=$('dbg');
   
 
@@ -1985,7 +2016,7 @@ function conn(){
 
   S.on('q',d=>{if(!d)return;Q=Array.isArray(d.q)?d.q:[];cur=typeof d.cur==='number'?d.cur:-1;rl()});
   S.on('go',d=>{
-    if(!d)return;
+    if(!d||!inRoom||!cr)return;
     cur=d.cur;rl();
     if(Number.isInteger(d.seq))syncSeq=Math.max(syncSeq,d.seq);
     remoteAt=Date.now();
@@ -2008,7 +2039,7 @@ function conn(){
   // Ancla del host: solo actualiza el objetivo; la deriva se corrige suave
   // con velocidad en el intervalo, sin seek brusco cada latido.
   S.on('sync',d=>{
-    if(!d||(Number.isInteger(d.seq)&&d.seq<syncSeq))return;
+    if(!inRoom||!cr||!d||(Number.isInteger(d.seq)&&d.seq<syncSeq))return;
     const wasPlaying=D.playing;
     D={playing:!!d.playing,t:Math.max(0,+d.t||0),at:+d.at||sn()};
     if(cur<0||wasPlaying===D.playing)return;
@@ -2016,7 +2047,7 @@ function conn(){
     else if(pState()===1)cmd(()=>P.pauseVideo(),1600);
   });
   S.on('st',d=>{
-    if(!d)return;
+    if(!d||!inRoom||!cr)return;
     if(Number.isInteger(d.seq)){
       if(d.seq<=syncSeq&&!(d.by&&S&&d.by===S.id))return; // ya aplicado o viejo: no reaplicar (evita toggle por resync)
       syncSeq=d.seq;
@@ -2063,7 +2094,7 @@ function conn(){
     let n=3;const o=$('cd');o.style.display='grid';o.textContent=n;
     const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);o.style.display='none'}else o.textContent=n},1000);
   });
-  S.on('gone',()=>{toast('La sala fue eliminada');cr=null;loadRooms()});
+  S.on('gone',()=>{toast('La sala fue eliminada');cr=null;cur=-1;D={playing:false,t:0,at:sn()};stopLocalPlayback(true);loadRooms()});
   S.on('fr:state',st=>{if(st){FR=st;renderFriends()}});
   S.on('fr:req',d=>{frRefresh();frBanner(d.from+' te mandó una solicitud de amistad','Aceptar',()=>frEmit('fr:accept',d.code,'Ya son amigos'))});
   S.on('fr:accepted',d=>{frRefresh();toast(d.from+' aceptó tu solicitud de amistad')});
@@ -2138,11 +2169,12 @@ function enter(id,re,fromInvite){
   tryJoin('');
 }
 function back(){
+  stopLocalPlayback(true);
   if(S)S.emit('out');
-  cr=null;ls=-1;ps=-1;np=0;ld=false;remoteLockUntil=0;syncSeq=0;remoteAt=0;playingSince=0;joined=false;setRate(1);
+  cr=null;cur=-1;want=null;ls=-1;ps=-1;np=0;ld=false;remoteLockUntil=0;syncSeq=0;remoteAt=0;playingSince=0;joined=false;setRate(1);
   D={playing:false,t:0,at:sn()};
   $('tap').style.display='none';$('dbg').textContent='';
-  cmd(()=>P.stopVideo(),1200);
+  stopLocalPlayback(true);
   loadRooms();
 }
 
