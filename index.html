@@ -554,8 +554,10 @@ button.sm{padding:10px 15px;border-radius:16px}
 .intro-logo:before{content:"";position:absolute;left:10%;right:10%;top:7%;height:38%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.17),transparent);transform:rotate(-4deg)}
 .intro-logo:after{content:"";position:absolute;top:-25%;bottom:-25%;left:0;width:42%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);transform:translateX(-190%) skewX(-18deg)}
 .intro-play{width:0;height:0;margin-left:12px;border-top:27px solid transparent;border-bottom:27px solid transparent;border-left:45px solid #dbeafe;filter:drop-shadow(0 0 9px rgba(96,165,250,.85))}
-.intro-spark{position:absolute;color:#e0f2fe;font-size:15px;opacity:0;text-shadow:0 0 10px #60a5fa}
-.intro-spark.s1{left:calc(50% - 112px);top:calc(39% - 91px)}.intro-spark.s2{left:calc(50% + 96px);top:calc(39% + 66px);font-size:11px}.intro-spark.s3{left:calc(50% + 78px);top:calc(39% - 72px);font-size:9px}
+.intro-spark{position:absolute;left:50%;top:39%;color:#e0f2fe;font-size:15px;line-height:1;opacity:0;text-shadow:0 0 10px #60a5fa;will-change:transform,opacity;pointer-events:none}
+.intro-spark.s2{font-size:11px;color:#f5d0fe;text-shadow:0 0 10px #c084fc}.intro-spark.s3{font-size:9px}.intro-spark.s4{font-size:12px;color:#bae6fd}.intro-spark.s5{font-size:8px;color:#f5d0fe}.intro-spark.s6{font-size:13px}.intro-spark.s7{font-size:9px;color:#bae6fd}.intro-spark.s8{font-size:11px;color:#f5d0fe}.intro-spark.s9{font-size:8px}.intro-spark.s10{font-size:14px;color:#bae6fd}.intro-spark.s11{font-size:9px;color:#f5d0fe}.intro-spark.s12{font-size:10px}
+.intro-dot{position:absolute;left:50%;top:39%;width:5px;height:5px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 12px #38bdf8;opacity:0;will-change:transform,opacity;pointer-events:none}
+.intro-dot.d2{background:#e879f9;box-shadow:0 0 12px #c084fc;width:4px;height:4px}.intro-dot.d3{width:3px;height:3px}.intro-dot.d4{background:#f0abfc;box-shadow:0 0 12px #e879f9}.intro-dot.d5{width:4px;height:4px}.intro-dot.d6{background:#e879f9;box-shadow:0 0 12px #c084fc;width:3px;height:3px}
 .intro-name{position:absolute;left:50%;top:calc(39% + 112px);text-align:center;opacity:0;transform:translate(-50%,14px);will-change:transform,opacity}
 .intro-name .cinema{display:block;color:#fff;font-size:25px;font-weight:900;letter-spacing:.34em;margin-right:-.34em}
 .intro-name .together{display:block;color:#7dd3fc;font-size:25px;font-weight:900;letter-spacing:.34em;margin:5px -.34em 0 0}
@@ -569,8 +571,10 @@ button.sm{padding:10px 15px;border-radius:16px}
 #intro.go .intro-logo:after{animation:introShine .85s ease-in-out 1.78s forwards}
 #intro.go .intro-ring2{animation:introRingOut 1.25s ease-out 1.12s forwards}
 #intro.go .intro-ring2.r2{animation-delay:1.28s}
-#intro.go .intro-spark{animation:introSpark 1.25s ease-out 1.45s forwards}
-#intro.go .intro-spark.s2{animation-delay:1.62s}#intro.go .intro-spark.s3{animation-delay:1.78s}
+#intro.go .intro-spark{animation:introFly1 1.9s cubic-bezier(.22,1,.36,1) 1.05s forwards}
+#intro.go .intro-spark.s2{animation-name:introFly2;animation-delay:1.12s}#intro.go .intro-spark.s3{animation-name:introFly3;animation-delay:1.18s}#intro.go .intro-spark.s4{animation-name:introFly4;animation-delay:1.08s}#intro.go .intro-spark.s5{animation-name:introFly5;animation-delay:1.22s}#intro.go .intro-spark.s6{animation-name:introFly6;animation-delay:1.15s}#intro.go .intro-spark.s7{animation-name:introFly7;animation-delay:1.28s}#intro.go .intro-spark.s8{animation-name:introFly8;animation-delay:1.1s}#intro.go .intro-spark.s9{animation-name:introFly9;animation-delay:1.34s}#intro.go .intro-spark.s10{animation-name:introFly10;animation-delay:1.2s}#intro.go .intro-spark.s11{animation-name:introFly11;animation-delay:1.4s}#intro.go .intro-spark.s12{animation-name:introFly12;animation-delay:1.3s}
+#intro.go .intro-dot{animation:introDot1 1.8s cubic-bezier(.22,1,.36,1) 1.02s forwards}
+#intro.go .intro-dot.d2{animation-name:introDot2;animation-delay:1.14s}#intro.go .intro-dot.d3{animation-name:introDot3;animation-delay:1.24s}#intro.go .intro-dot.d4{animation-name:introDot4;animation-delay:1.08s}#intro.go .intro-dot.d5{animation-name:introDot5;animation-delay:1.32s}#intro.go .intro-dot.d6{animation-name:introDot6;animation-delay:1.2s}
 #intro.go .intro-name{animation:introNameIn .72s cubic-bezier(.22,1,.36,1) 1.48s forwards}
 @keyframes introGlow{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}35%{opacity:1}100%{opacity:.78;transform:translate(-50%,-50%) scale(1)}}
 @keyframes introCometBlue{0%{opacity:0;transform:translate(-245px,-72px) rotate(24deg) scaleX(.45)}18%{opacity:1}100%{opacity:0;transform:translate(-28px,-3px) rotate(8deg) scaleX(1)}}
@@ -579,7 +583,24 @@ button.sm{padding:10px 15px;border-radius:16px}
 @keyframes introLogoIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.72)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes introShine{to{transform:translateX(390%) skewX(-18deg)}}
 @keyframes introRingOut{0%{opacity:0;transform:translate(-50%,-50%) scale(.62)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.28)}}
-@keyframes introSpark{0%{opacity:0;transform:translateY(8px) scale(.5)}35%{opacity:1}100%{opacity:0;transform:translateY(-18px) scale(1.15)}}
+@keyframes introFly1{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0deg)}18%{opacity:1}55%{opacity:1;transform:translate(calc(-50% - 92px),calc(-50% - 78px)) scale(1.15) rotate(90deg)}100%{opacity:0;transform:translate(calc(-50% - 132px),calc(-50% - 126px)) scale(.65) rotate(160deg)}}
+@keyframes introFly2{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1}55%{opacity:1;transform:translate(calc(-50% + 104px),calc(-50% + 58px)) scale(1.1) rotate(-80deg)}100%{opacity:0;transform:translate(calc(-50% + 142px),calc(-50% + 24px)) scale(.6) rotate(-150deg)}}
+@keyframes introFly3{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1}55%{opacity:1;transform:translate(calc(-50% + 82px),calc(-50% - 86px)) scale(1.2) rotate(80deg)}100%{opacity:0;transform:translate(calc(-50% + 118px),calc(-50% - 132px)) scale(.6) rotate(150deg)}}
+@keyframes introFly4{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1}55%{opacity:1;transform:translate(calc(-50% - 118px),calc(-50% + 34px)) scale(1.1) rotate(-90deg)}100%{opacity:0;transform:translate(calc(-50% - 152px),calc(-50% - 8px)) scale(.6) rotate(-170deg)}}
+@keyframes introFly5{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1}55%{opacity:1;transform:translate(calc(-50% - 48px),calc(-50% - 118px)) scale(1.25) rotate(70deg)}100%{opacity:0;transform:translate(calc(-50% - 70px),calc(-50% - 164px)) scale(.6) rotate(140deg)}}
+@keyframes introFly6{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1}55%{opacity:1;transform:translate(calc(-50% + 42px),calc(-50% + 104px)) scale(1.1) rotate(-70deg)}100%{opacity:0;transform:translate(calc(-50% + 62px),calc(-50% + 70px)) scale(.6) rotate(-140deg)}}
+@keyframes introFly7{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1}55%{opacity:1;transform:translate(calc(-50% - 76px),calc(-50% + 86px)) scale(1.2) rotate(85deg)}100%{opacity:0;transform:translate(calc(-50% - 108px),calc(-50% + 58px)) scale(.6) rotate(155deg)}}
+@keyframes introFly8{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1}55%{opacity:1;transform:translate(calc(-50% + 126px),calc(-50% - 28px)) scale(1.1) rotate(-85deg)}100%{opacity:0;transform:translate(calc(-50% + 160px),calc(-50% - 64px)) scale(.6) rotate(-160deg)}}
+@keyframes introFly9{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1}55%{opacity:1;transform:translate(calc(-50% + 18px),calc(-50% - 128px)) scale(1.25) rotate(75deg)}100%{opacity:0;transform:translate(calc(-50% + 30px),calc(-50% - 172px)) scale(.6) rotate(145deg)}}
+@keyframes introFly10{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1}55%{opacity:1;transform:translate(calc(-50% - 132px),calc(-50% - 44px)) scale(1.1) rotate(-75deg)}100%{opacity:0;transform:translate(calc(-50% - 166px),calc(-50% - 82px)) scale(.6) rotate(-145deg)}}
+@keyframes introFly11{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1}55%{opacity:1;transform:translate(calc(-50% + 88px),calc(-50% + 92px)) scale(1.2) rotate(80deg)}100%{opacity:0;transform:translate(calc(-50% + 122px),calc(-50% + 66px)) scale(.6) rotate(150deg)}}
+@keyframes introFly12{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:1}55%{opacity:1;transform:translate(calc(-50% - 22px),calc(-50% + 122px)) scale(1.15) rotate(-80deg)}100%{opacity:0;transform:translate(calc(-50% - 36px),calc(-50% + 88px)) scale(.6) rotate(-150deg)}}
+@keyframes introDot1{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% - 148px),calc(-50% - 104px)) scale(1)}}
+@keyframes introDot2{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + 150px),calc(-50% - 88px)) scale(1)}}
+@keyframes introDot3{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% - 96px),calc(-50% + 118px)) scale(1)}}
+@keyframes introDot4{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + 98px),calc(-50% + 122px)) scale(1)}}
+@keyframes introDot5{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% - 38px),calc(-50% - 158px)) scale(1)}}
+@keyframes introDot6{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + 54px),calc(-50% - 148px)) scale(1)}}
 @keyframes introNameIn{to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
@@ -640,7 +661,7 @@ button.sm{padding:10px 15px;border-radius:16px}
     <div class="intro-comet blue"></div><div class="intro-comet purple"></div><div class="intro-flash"></div>
     <div class="intro-ring2"></div><div class="intro-ring2 r2"></div>
     <div class="intro-logo"><div class="intro-play"></div></div>
-    <span class="intro-spark s1">✦</span><span class="intro-spark s2">✦</span><span class="intro-spark s3">✦</span>
+    <span class="intro-spark s1">✦</span><span class="intro-spark s2">✦</span><span class="intro-spark s3">✦</span><span class="intro-spark s4">✦</span><span class="intro-spark s5">✦</span><span class="intro-spark s6">✦</span><span class="intro-spark s7">✦</span><span class="intro-spark s8">✦</span><span class="intro-spark s9">✦</span><span class="intro-spark s10">✦</span><span class="intro-spark s11">✦</span><span class="intro-spark s12">✦</span><span class="intro-dot d1"></span><span class="intro-dot d2"></span><span class="intro-dot d3"></span><span class="intro-dot d4"></span><span class="intro-dot d5"></span><span class="intro-dot d6"></span>
     <div class="intro-name"><span class="cinema">CINEMA</span><span class="together">TOGETHER</span><span class="rule"></span><span class="sub">Cine con amigos</span></div>
   </div>
 </div>
@@ -819,7 +840,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='intronueva5-20261214';
+const APP_V='intronueva6-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
