@@ -538,10 +538,9 @@ button.sm{padding:10px 15px;border-radius:16px}
 #frIosGuide{text-align:center;font-size:12px;margin:0}
 
 
-/* Intro: video exacto aprobado (720x1280 HQ), invisible hasta que arranca: sin logo gris */
+/* Intro: video exacto aprobado (720x1280 HQ), visible desde el primer cuadro */
 #intro{background:#000;padding:0;gap:0;contain:strict}
-#introVideo{width:min(100vw,56.25dvh);height:min(100dvh,177.78vw);object-fit:contain;background:#000;opacity:0;pointer-events:none}
-#introVideo.on{opacity:1}
+#introVideo{width:min(100vw,56.25dvh);height:min(100dvh,177.78vw);object-fit:contain;background:#000;opacity:1;pointer-events:none}
 #introVideo::-webkit-media-controls,#introVideo::-webkit-media-controls-panel,#introVideo::-webkit-media-controls-play-button,#introVideo::-webkit-media-controls-start-playback-button,#introVideo::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
@@ -597,7 +596,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 </svg>
 
 <div id="intro" aria-label="Cinema Together">
-  <video id="introVideo" src="/intro.mp4?v=intronueva2" poster="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=" autoplay muted playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback"></video>
+  <video id="introVideo" src="/intro.mp4?v=intronueva3" autoplay muted defaultmuted playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback"></video>
 </div>
 
 <div id="auth" class="s" style="justify-content:center">
@@ -774,7 +773,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='intronueva2-20261214';
+const APP_V='intronueva3-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1008,10 +1007,13 @@ function closeModal(id){
   let done=false;
   const hide=()=>{if(done)return;done=true;try{v&&v.pause()}catch(e){}el.classList.add('hide');setTimeout(()=>el.remove(),540)};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!v){hide();return}
-  v.addEventListener('playing',()=>v.classList.add('on'),{once:true});
+  v.muted=true;v.defaultMuted=true;v.volume=0;v.playsInline=true;
+  const tryPlay=()=>{if(done)return;try{const p=v.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+  ['loadedmetadata','loadeddata','canplay','canplaythrough'].forEach(ev=>v.addEventListener(ev,tryPlay));
   v.addEventListener('ended',hide,{once:true});
   v.addEventListener('error',hide,{once:true});
-  const p=v.play();if(p&&p.catch)p.catch(()=>{});
+  try{v.load()}catch(e){}
+  tryPlay();requestAnimationFrame(tryPlay);setTimeout(tryPlay,250);setTimeout(tryPlay,800);
   setTimeout(hide,4300);
 })();
 
