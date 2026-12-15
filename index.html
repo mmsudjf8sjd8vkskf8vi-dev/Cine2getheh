@@ -788,7 +788,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='sonido1-20261214';
+const APP_V='despierta1-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -958,6 +958,39 @@ function renderMeBtn(){
 }
 
 let D={playing:false,t:0,at:0};
+// Pantalla despierta: mientras la película reproduce (o está a pantalla
+// completa) no se debe apagar. En navegador/PWA/iPhone: Wake Lock API.
+// En el APK: puente nativo keepScreenOn (FLAG_KEEP_SCREEN_ON), porque en
+// fullscreen de YouTube el WebView manda la vista a nativo y la Wake Lock
+// API sola no alcanza. Al pausar/salir se suelta para no gastar batería.
+let wakeLock=null,wakeLockWanted=false,wakeLockBusy=false;
+function fsActive(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function updateWakeLock(){
+  const want=!!((inRoom&&cur>=0&&D.playing)||fsActive());
+  if(want!==wakeLockWanted){
+    wakeLockWanted=want;
+    try{if(window.VelvetAndroid&&VelvetAndroid.keepScreenOn)VelvetAndroid.keepScreenOn(want)}catch(e){}
+  }
+  if(!want){
+    if(wakeLock){const w=wakeLock;wakeLock=null;try{const p=w.release();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+    return;
+  }
+  if(wakeLock||wakeLockBusy||document.hidden)return;
+  if(!navigator.wakeLock||!navigator.wakeLock.request)return;
+  wakeLockBusy=true;
+  navigator.wakeLock.request('screen').then(w=>{
+    wakeLockBusy=false;
+    if(!wakeLockWanted){try{const p=w.release();if(p&&p.catch)p.catch(()=>{})}catch(e){}return}
+    wakeLock=w;
+    try{w.addEventListener('release',()=>{
+      if(wakeLock===w)wakeLock=null;
+      if(wakeLockWanted&&!document.hidden)setTimeout(updateWakeLock,300);
+    })}catch(e){}
+  }).catch(()=>{wakeLockBusy=false});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateWakeLock()});
+document.addEventListener('fullscreenchange',updateWakeLock);
+document.addEventListener('webkitfullscreenchange',updateWakeLock);
 function svgEl(id,cls='ico-svg'){
   const ns='http://www.w3.org/2000/svg';
   const s=document.createElementNS(ns,'svg');
@@ -1799,6 +1832,7 @@ function sc(e){
   ls=s;
 }
 setInterval(()=>{
+  updateWakeLock();
   if(!inRoom||cur<0){return}
   const s=pState(),ct=pTime(),now=Date.now(),ex=expT(),dbg=$('dbg');
   
