@@ -538,20 +538,22 @@ button.sm{padding:10px 15px;border-radius:16px}
 #frIosGuide{text-align:center;font-size:12px;margin:0}
 
 
-/* Intro CT · logo 25 armándose solo (fluida: solo transform/opacity) */
-#intro{background:#07080b;gap:12px;transition:opacity .35s ease}
-#intro.hide{transform:none}
-.intro-ct{width:190px;height:190px;overflow:visible}
-.intro-ct .ct-c{fill:none;stroke:url(#ctGrad);stroke-width:30;stroke-linecap:round;opacity:0;transform-origin:center;transform:translate3d(0,0,0) scale(.82) rotate(-14deg);will-change:transform,opacity;animation:ctC .7s cubic-bezier(.22,1,.36,1) .05s forwards}
-.intro-ct .ct-bar{fill:url(#ctGrad);opacity:0;transform:translate3d(120px,0,0);animation:ctBar .45s cubic-bezier(.22,1.25,.36,1) .75s forwards}
-.intro-ct .ct-top{fill:url(#ctGrad);opacity:0;transform:translate3d(0,-70px,0);animation:ctPiece .42s cubic-bezier(.22,1.25,.36,1) 1.02s forwards}
-.intro-ct .ct-bot{fill:url(#ctGrad);opacity:0;transform:translate3d(0,70px,0);animation:ctPiece .42s cubic-bezier(.22,1.25,.36,1) 1.22s forwards}
-#intro .intro-title{font-size:34px;line-height:1.1;letter-spacing:.16em;background:none;-webkit-text-fill-color:#fff;color:#fff;opacity:0;transform:translate3d(0,10px,0);animation:ctText .5s cubic-bezier(.22,1,.36,1) 1.55s forwards}
+/* Intro CT · logo 25 armándose (fluida: pausada hasta 1er frame, solo transform/opacity, colores sólidos) */
+#intro{background:#07080b;gap:12px;transition:opacity .3s ease;contain:strict}
+#intro.hide{transform:none;opacity:0}
+.intro-ct{width:168px;height:168px;overflow:visible;transform:translateZ(0)}
+.intro-ct *{animation-play-state:paused!important}
+#intro.go .intro-ct *,#intro.go .intro-title,#intro.go .intro-sub{animation-play-state:running!important}
+.intro-ct .ct-c{fill:none;stroke:#38bdf8;stroke-width:30;stroke-linecap:round;opacity:0;transform-origin:center;transform:translate3d(0,0,0) scale(.9) rotate(-8deg);will-change:transform,opacity;backface-visibility:hidden;animation:ctC .65s cubic-bezier(.25,1,.35,1) 0s forwards}
+.intro-ct .ct-bar{fill:#60a5fa;opacity:0;transform:translate3d(90px,0,0);will-change:transform,opacity;backface-visibility:hidden;animation:ctBar .5s cubic-bezier(.25,1,.35,1) .55s forwards}
+.intro-ct .ct-top{fill:#3b82f6;opacity:0;transform:translate3d(0,-56px,0);will-change:transform,opacity;backface-visibility:hidden;animation:ctPiece .45s cubic-bezier(.25,1,.35,1) .85s forwards}
+.intro-ct .ct-bot{fill:#2563eb;opacity:0;transform:translate3d(0,56px,0);will-change:transform,opacity;backface-visibility:hidden;animation:ctPiece .45s cubic-bezier(.25,1,.35,1) 1.05s forwards}
+#intro .intro-title{font-size:32px;line-height:1.1;letter-spacing:.16em;background:none;-webkit-text-fill-color:#fff;color:#fff;opacity:0;transform:translate3d(0,10px,0);will-change:transform,opacity;animation:ctText .5s cubic-bezier(.25,1,.35,1) 1.3s forwards;animation-play-state:paused}
 #intro .intro-title .together{color:#7dd3fc;-webkit-text-fill-color:#7dd3fc}
-#intro .intro-sub{opacity:0;transform:translate3d(0,8px,0);animation:ctText .45s ease-out 1.8s forwards}
-@keyframes ctC{0%{opacity:0;transform:translate3d(0,0,0) scale(.82) rotate(-14deg)}55%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0deg)}}
-@keyframes ctBar{0%{opacity:0;transform:translate3d(120px,0,0)}30%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0)}}
-@keyframes ctPiece{0%{opacity:0}30%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0)}}
+#intro .intro-sub{opacity:0;transform:translate3d(0,8px,0);will-change:transform,opacity;animation:ctText .45s ease-out 1.5s forwards;animation-play-state:paused}
+@keyframes ctC{0%{opacity:0;transform:translate3d(0,0,0) scale(.9) rotate(-8deg)}40%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0deg)}}
+@keyframes ctBar{0%{opacity:0;transform:translate3d(90px,0,0)}35%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes ctPiece{0%{opacity:0}35%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0)}}
 @keyframes ctText{to{opacity:1;transform:translate3d(0,0,0)}}
 @media (prefers-reduced-motion:reduce){.intro-ct *{animation:none!important;opacity:1!important;transform:none!important}#intro .intro-title,#intro .intro-sub{animation:none;opacity:1;transform:none}}
 </style>
@@ -608,11 +610,6 @@ button.sm{padding:10px 15px;border-radius:16px}
 
 <div id="intro" aria-label="Cinema Together">
   <svg class="intro-ct" viewBox="0 0 200 200" aria-hidden="true">
-    <defs>
-      <linearGradient id="ctGrad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#bae6fd"/><stop offset=".55" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/>
-      </linearGradient>
-    </defs>
     <path class="ct-c" d="M148 52 A70 70 0 1 0 148 148"/>
     <rect class="ct-bar" x="88" y="37" width="96" height="30" rx="15"/>
     <path class="ct-top" d="M126 67h30v42l-30-18z"/>
@@ -796,7 +793,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='introfluida2-20261214';
+const APP_V='introfluida3-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1025,10 +1022,11 @@ function closeModal(id){
   m.style.display='none';
 }
 
-setTimeout(()=>{
-  const el=$('intro');
-  if(el){el.classList.add('hide');setTimeout(()=>el.remove(),380)}
-},2550);
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const el=$('intro');if(!el)return;
+  el.classList.add('go');
+  setTimeout(()=>{el.classList.add('hide');setTimeout(()=>el.remove(),320)},2250);
+}));
 
 function getInviteRoom(){
   const p=new URLSearchParams(location.search);
@@ -2622,8 +2620,7 @@ document.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>tab(i));
 
 renderMeBtn();
 vis();
-checkVersion();
-if(localStorage.t)conn();else guest();
+setTimeout(()=>{checkVersion();if(localStorage.t)conn();else guest()},1050);
 </script>
 
 </body>
