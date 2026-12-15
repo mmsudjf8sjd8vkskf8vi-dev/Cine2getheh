@@ -550,13 +550,13 @@ button.sm{padding:10px 15px;border-radius:16px}
 .intro-flash{position:absolute;left:50%;top:39%;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(147,197,253,.75) 35%,transparent 72%);transform:translate(-50%,-50%) scale(.2);opacity:0}
 .intro-ring2{position:absolute;left:50%;top:39%;width:176px;height:176px;border:1px solid rgba(147,197,253,.55);border-radius:50%;transform:translate(-50%,-50%) scale(.62);opacity:0}
 .intro-ring2.r2{width:226px;height:226px;border-color:rgba(96,165,250,.30)}
-.intro-logo{position:relative;width:148px;height:148px;margin-top:-92px;border-radius:38px;background:linear-gradient(145deg,rgba(30,41,59,.88),rgba(2,6,23,.96));border:1.5px solid rgba(147,197,253,.78);box-shadow:0 0 34px rgba(37,99,235,.42),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -22px 38px rgba(0,0,0,.45);display:grid;place-items:center;overflow:hidden;opacity:0;transform:scale(.72);will-change:transform,opacity}
+.intro-logo{position:absolute;left:50%;top:39%;width:148px;height:148px;border-radius:38px;background:linear-gradient(145deg,rgba(30,41,59,.88),rgba(2,6,23,.96));border:1.5px solid rgba(147,197,253,.78);box-shadow:0 0 34px rgba(37,99,235,.42),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -22px 38px rgba(0,0,0,.45);display:grid;place-items:center;overflow:hidden;opacity:0;transform:translate(-50%,-50%) scale(.72);will-change:transform,opacity}
 .intro-logo:before{content:"";position:absolute;left:10%;right:10%;top:7%;height:38%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.17),transparent);transform:rotate(-4deg)}
 .intro-logo:after{content:"";position:absolute;top:-25%;bottom:-25%;left:0;width:42%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);transform:translateX(-190%) skewX(-18deg)}
 .intro-play{width:0;height:0;margin-left:12px;border-top:27px solid transparent;border-bottom:27px solid transparent;border-left:45px solid #dbeafe;filter:drop-shadow(0 0 9px rgba(96,165,250,.85))}
 .intro-spark{position:absolute;color:#e0f2fe;font-size:15px;opacity:0;text-shadow:0 0 10px #60a5fa}
 .intro-spark.s1{left:calc(50% - 112px);top:calc(39% - 91px)}.intro-spark.s2{left:calc(50% + 96px);top:calc(39% + 66px);font-size:11px}.intro-spark.s3{left:calc(50% + 78px);top:calc(39% - 72px);font-size:9px}
-.intro-name{margin-top:38px;text-align:center;opacity:0;transform:translateY(14px);will-change:transform,opacity}
+.intro-name{position:absolute;left:50%;top:calc(39% + 112px);text-align:center;opacity:0;transform:translate(-50%,14px);will-change:transform,opacity}
 .intro-name .cinema{display:block;color:#fff;font-size:25px;font-weight:900;letter-spacing:.34em;margin-right:-.34em}
 .intro-name .together{display:block;color:#7dd3fc;font-size:25px;font-weight:900;letter-spacing:.34em;margin:5px -.34em 0 0}
 .intro-name .rule{display:block;width:42px;height:2px;margin:13px auto 10px;border-radius:99px;background:#38bdf8;box-shadow:0 0 12px #38bdf8}
@@ -576,11 +576,11 @@ button.sm{padding:10px 15px;border-radius:16px}
 @keyframes introCometBlue{0%{opacity:0;transform:translate(-245px,-72px) rotate(24deg) scaleX(.45)}18%{opacity:1}100%{opacity:0;transform:translate(-28px,-3px) rotate(8deg) scaleX(1)}}
 @keyframes introCometPurple{0%{opacity:0;transform:translate(191px,62px) rotate(24deg) scaleX(.45)}18%{opacity:1}100%{opacity:0;transform:translate(-26px,1px) rotate(8deg) scaleX(1)}}
 @keyframes introFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(5.2)}}
-@keyframes introLogoIn{0%{opacity:0;transform:scale(.72)}100%{opacity:1;transform:scale(1)}}
+@keyframes introLogoIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.72)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes introShine{to{transform:translateX(390%) skewX(-18deg)}}
 @keyframes introRingOut{0%{opacity:0;transform:translate(-50%,-50%) scale(.62)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.28)}}
 @keyframes introSpark{0%{opacity:0;transform:translateY(8px) scale(.5)}35%{opacity:1}100%{opacity:0;transform:translateY(-18px) scale(1.15)}}
-@keyframes introNameIn{to{opacity:1;transform:translateY(0)}}
+@keyframes introNameIn{to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
 </head>
@@ -819,7 +819,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='intronueva4-20261214';
+const APP_V='intronueva5-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
