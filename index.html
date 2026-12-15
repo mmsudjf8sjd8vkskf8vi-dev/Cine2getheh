@@ -542,18 +542,18 @@ button.sm{padding:10px 15px;border-radius:16px}
 #intro{background:#07080b;gap:12px;transition:opacity .35s ease}
 #intro.hide{transform:none}
 .intro-ct{width:190px;height:190px;overflow:visible}
-.intro-ct .ct-c{fill:none;stroke:url(#ctGrad);stroke-width:30;stroke-linecap:round;stroke-dasharray:340;stroke-dashoffset:340;animation:ctDraw .85s cubic-bezier(.65,0,.35,1) .05s forwards}
+.intro-ct .ct-c{fill:none;stroke:url(#ctGrad);stroke-width:30;stroke-linecap:round;opacity:0;transform-origin:center;transform:translate3d(0,0,0) scale(.82) rotate(-14deg);will-change:transform,opacity;animation:ctC .7s cubic-bezier(.22,1,.36,1) .05s forwards}
 .intro-ct .ct-bar{fill:url(#ctGrad);opacity:0;transform:translate3d(120px,0,0);animation:ctBar .45s cubic-bezier(.22,1.25,.36,1) .75s forwards}
 .intro-ct .ct-top{fill:url(#ctGrad);opacity:0;transform:translate3d(0,-70px,0);animation:ctPiece .42s cubic-bezier(.22,1.25,.36,1) 1.02s forwards}
 .intro-ct .ct-bot{fill:url(#ctGrad);opacity:0;transform:translate3d(0,70px,0);animation:ctPiece .42s cubic-bezier(.22,1.25,.36,1) 1.22s forwards}
 #intro .intro-title{font-size:34px;line-height:1.1;letter-spacing:.16em;background:none;-webkit-text-fill-color:#fff;color:#fff;opacity:0;transform:translate3d(0,10px,0);animation:ctText .5s cubic-bezier(.22,1,.36,1) 1.55s forwards}
 #intro .intro-title .together{color:#7dd3fc;-webkit-text-fill-color:#7dd3fc}
 #intro .intro-sub{opacity:0;transform:translate3d(0,8px,0);animation:ctText .45s ease-out 1.8s forwards}
-@keyframes ctDraw{to{stroke-dashoffset:0}}
+@keyframes ctC{0%{opacity:0;transform:translate3d(0,0,0) scale(.82) rotate(-14deg)}55%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0deg)}}
 @keyframes ctBar{0%{opacity:0;transform:translate3d(120px,0,0)}30%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0)}}
 @keyframes ctPiece{0%{opacity:0}30%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0)}}
 @keyframes ctText{to{opacity:1;transform:translate3d(0,0,0)}}
-@media (prefers-reduced-motion:reduce){.intro-ct *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}#intro .intro-title,#intro .intro-sub{animation:none;opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.intro-ct *{animation:none!important;opacity:1!important;transform:none!important}#intro .intro-title,#intro .intro-sub{animation:none;opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -796,7 +796,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='introfluida1-20261214';
+const APP_V='introfluida2-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
