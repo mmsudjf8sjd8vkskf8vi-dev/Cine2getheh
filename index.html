@@ -705,6 +705,26 @@ button.sm{padding:10px 15px;border-radius:16px}
 @keyframes filmBeam{from{opacity:0;transform:rotate(19deg)}to{opacity:1;transform:rotate(16deg)}}
 @keyframes filmCircle{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes filmName{to{opacity:1;transform:translate(-50%,0)}}
+
+/* introcirculos1: intro aprobada por Martinez (dos circulos que se juntan, sin cine) */
+#intro{background:#000}
+.intro-stage{background:#000}
+.circ-ring{position:absolute;left:50%;top:40%;width:138px;height:138px;border-radius:50%;opacity:0;will-change:transform,opacity}
+.circ-blue{border:2px solid rgba(125,211,252,.95)}
+.circ-white{border:2px solid rgba(255,255,255,.92)}
+.circ-play{position:absolute;left:50%;top:40%;width:30px;height:34px;margin-left:5px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%);opacity:0;transform:translate(-50%,-50%) scale(.7);will-change:transform,opacity}
+.circ-name{position:absolute;left:50%;top:calc(40% + 104px);transform:translate(-50%,12px);text-align:center;opacity:0;will-change:transform,opacity;width:100%}
+.circ-name .t{display:block;color:#fff;font-size:18px;font-weight:800;letter-spacing:.30em;margin-right:-.30em}
+.circ-name .rule{display:block;width:38px;height:2px;margin:12px auto 10px;background:rgba(125,211,252,.9);border-radius:2px}
+.circ-name .s{display:block;color:rgba(255,255,255,.58);font-size:10px;font-weight:600;letter-spacing:.42em;margin-right:-.42em;text-transform:uppercase}
+#intro.go .circ-blue{animation:circBlue 1.15s cubic-bezier(.22,1,.36,1) forwards}
+#intro.go .circ-white{animation:circWhite 1.15s cubic-bezier(.22,1,.36,1) forwards}
+#intro.go .circ-play{animation:circPlay .65s cubic-bezier(.22,1,.36,1) .95s forwards}
+#intro.go .circ-name{animation:circName .8s cubic-bezier(.22,1,.36,1) 1.25s forwards}
+@keyframes circBlue{0%{opacity:0;transform:translate(calc(-50% - 150px),-50%)}25%{opacity:1}100%{opacity:1;transform:translate(calc(-50% - 34px),-50%)}}
+@keyframes circWhite{0%{opacity:0;transform:translate(calc(-50% + 150px),-50%)}25%{opacity:1}100%{opacity:1;transform:translate(calc(-50% + 34px),-50%)}}
+@keyframes circPlay{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes circName{to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
 </head>
@@ -760,11 +780,10 @@ button.sm{padding:10px 15px;border-radius:16px}
 
 <div id="intro" aria-label="Cinema Together">
   <div class="intro-stage">
-    <div class="film-strip left"><div class="film-holes"></div></div>
-    <div class="film-strip right"><div class="film-holes"></div></div>
-    <div class="film-beam"></div>
-    <div class="film-circle"><div class="film-play"></div></div>
-    <div class="film-name"><span class="t">CINEMA TOGETHER</span><span class="s">Cine con amigos</span></div>
+    <div class="circ-ring circ-blue"></div>
+    <div class="circ-ring circ-white"></div>
+    <div class="circ-play"></div>
+    <div class="circ-name"><span class="t">CINEMA TOGETHER</span><span class="rule"></span><span class="s">Cine con amigos</span></div>
   </div>
 </div>
 
@@ -942,7 +961,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='introfilm1-20261214';
+const APP_V='introcirculos1-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
