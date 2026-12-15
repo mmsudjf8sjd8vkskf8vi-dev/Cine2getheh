@@ -554,11 +554,6 @@ button.sm{padding:10px 15px;border-radius:16px}
 @keyframes introFrames{to{background-position:-68px 7px,0 20px}}
 @media (prefers-reduced-motion:reduce){.intro-frames,.intro-beam-light{animation:none}.intro-film{opacity:1}}
 
-#intro{background:#000!important;padding:0;gap:0}
-#introVideo{width:min(100vw,56.25dvh);height:min(100dvh,177.78vw);max-width:100%;max-height:100%;object-fit:contain;display:block;background:#000;pointer-events:none;opacity:0;transition:opacity .18s ease}
-#introVideo.on{opacity:1}
-#introVideo::-webkit-media-controls,#introVideo::-webkit-media-controls-enclosure,#introVideo::-webkit-media-controls-panel,#introVideo::-webkit-media-controls-overlay-play-button,#introVideo::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
-@media (prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
 </head>
 <body>
@@ -612,7 +607,12 @@ button.sm{padding:10px 15px;border-radius:16px}
 </svg>
 
 <div id="intro" aria-label="Cinema Together">
-  <video id="introVideo" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="background:#000" src="/intro.mp4?v=introct26hq3" autoplay muted playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback"></video>
+  <div class="intro-beam-light"></div>
+  <div class="intro-film intro-film-top"><div class="intro-frames"></div></div>
+  <div class="intro-film intro-film-bottom"><div class="intro-frames"></div></div>
+  <div class="intro-box"><img src="/icon-192.png?v=icono25" alt="" width="92" height="92" style="width:92px;height:92px;border-radius:28px;display:block"></div>
+  <div class="intro-title">CINEMA<br>TOGETHER</div>
+  <div class="intro-sub">Cine con amigos</div>
 </div>
 
 <div id="auth" class="s" style="justify-content:center">
@@ -789,7 +789,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='introct26hq3-20261214';
+const APP_V='introcinta2-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1023,9 +1023,7 @@ function closeModal(id){
   let done=false;
   const hide=()=>{if(done)return;done=true;el.classList.add('hide');setTimeout(()=>el.remove(),540)};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){hide();return}
-  const v=$('introVideo');
-  if(v){v.addEventListener('playing',()=>v.classList.add('on'));v.addEventListener('ended',hide);v.addEventListener('error',hide);const p=v.play&&v.play();if(p&&p.catch)p.catch(()=>{})}
-  setTimeout(hide,4300);
+  setTimeout(hide,2400);
 })();
 
 function getInviteRoom(){
