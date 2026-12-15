@@ -573,6 +573,10 @@ button.sm{padding:10px 15px;border-radius:16px}
 @keyframes ctShine{to{transform:translate3d(330%,0,0) skewX(-16deg)}}
 @keyframes ctSpark{0%{opacity:0;transform:translate3d(0,6px,0) scale(0)}38%{opacity:1;transform:translate3d(0,0,0) scale(1.25)}100%{opacity:0;transform:translate3d(0,-12px,0) scale(.4)}}
 @media (prefers-reduced-motion:reduce){.intro-ct *{animation:none!important;opacity:1!important;transform:none!important}#intro .fx{display:none}#intro .intro-title,#intro .intro-sub{animation:none;opacity:1;transform:none}}
+
+/* Intro: video exacto aprobado, fluido (decodifica el teléfono, sin animar DOM) */
+#intro{padding:0;background:#000}
+#intro .intro-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 </style>
 </head>
 <body>
@@ -626,24 +630,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 </svg>
 
 <div id="intro" aria-label="Cinema Together">
-  <div class="intro-stage" aria-hidden="true">
-    <div class="fx fx-glow"></div>
-    <div class="fx fx-ring"></div>
-    <div class="fx fx-ring r2"></div>
-    <svg class="intro-ct" viewBox="0 0 200 200">
-      <path class="ct-c" d="M148 52 A70 70 0 1 0 148 148"/>
-      <rect class="ct-bar" x="88" y="37" width="96" height="30" rx="15"/>
-      <path class="ct-top" d="M126 67h30v42l-30-18z"/>
-      <path class="ct-bot" d="M126 122l30-15v43a15 15 0 0 1-15 15h-15z"/>
-    </svg>
-    <div class="fx fx-shine"><i></i></div>
-    <div class="fx fx-spark s1"></div>
-    <div class="fx fx-spark s2"></div>
-    <div class="fx fx-spark s3"></div>
-    <div class="fx fx-spark s4"></div>
-  </div>
-  <div class="intro-title">CINEMA<br><span class="together">TOGETHER</span></div>
-  <div class="intro-sub">Cine con amigos</div>
+  <video class="intro-video" src="/intro.mp4?v=introvideo1" autoplay muted playsinline preload="auto" aria-hidden="true"></video>
 </div>
 
 <div id="auth" class="s" style="justify-content:center">
@@ -820,7 +807,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='introfx1-20261214';
+const APP_V='introvideo1-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1049,11 +1036,11 @@ function closeModal(id){
   m.style.display='none';
 }
 
-requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  const el=$('intro');if(!el)return;
-  el.classList.add('go');
-  setTimeout(()=>{el.classList.add('hide');setTimeout(()=>el.remove(),320)},2250);
-}));
+(()=>{const el=$('intro');if(!el)return;const v=el.querySelector('video');let done=false;
+const hide=()=>{if(done)return;done=true;el.classList.add('hide');setTimeout(()=>el.remove(),320)};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){hide();return}
+if(v){v.addEventListener('ended',hide,{once:true});v.addEventListener('error',hide,{once:true});const p=v.play();if(p&&p.catch)p.catch(()=>{})}
+setTimeout(hide,4300);})();
 
 function getInviteRoom(){
   const p=new URLSearchParams(location.search);
