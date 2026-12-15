@@ -555,7 +555,8 @@ button.sm{padding:10px 15px;border-radius:16px}
 @media (prefers-reduced-motion:reduce){.intro-frames,.intro-beam-light{animation:none}.intro-film{opacity:1}}
 
 #intro{background:#000;padding:0;gap:0}
-#introVideo{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+#introVideo{width:100%;height:100%;object-fit:contain;display:block;background:#000;pointer-events:none}
+#introVideo::-webkit-media-controls,#introVideo::-webkit-media-controls-enclosure,#introVideo::-webkit-media-controls-overlay-play-button{display:none!important}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
 </head>
@@ -610,7 +611,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 </svg>
 
 <div id="intro" aria-label="Cinema Together">
-  <video id="introVideo" src="/intro.mp4?v=introct26" autoplay muted playsinline preload="auto" disablepictureinpicture></video>
+  <video id="introVideo" src="/intro.mp4?v=introct26hq2" autoplay muted playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback"></video>
 </div>
 
 <div id="auth" class="s" style="justify-content:center">
@@ -787,7 +788,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='introct26-20261214';
+const APP_V='introct26hq2-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
