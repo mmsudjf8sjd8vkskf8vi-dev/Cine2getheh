@@ -788,7 +788,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='syncbello1-20261214';
+const APP_V='sonido1-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1358,6 +1358,19 @@ function saveProf(){
 // =====================================================
 const VE=$('mv');
 const yok=()=>!!(YP&&yReady);
+// Devolver el sonido tras un arranque en silencio (autoplay). Sin esto el
+// host quedaba mudo: el player de YouTube nace con mute:1 y solo al
+// invitado se le devolvía el sonido al entrar PLAYING.
+function soundOn(){
+  ytAutoMuted=false;
+  try{
+    if(kind==='mp4'){VE.muted=false;if(!VE.volume)VE.volume=1}
+    else if(kind==='yt'&&yok()){
+      if(YP.unMute)YP.unMute();
+      if(YP.setVolume&&(!YP.getVolume||!YP.getVolume()))YP.setVolume(100);
+    }
+  }catch(e){}
+}
 function vstate(){
   if(kind!=='mp4')return yok()?YP.getPlayerState():-1;
   if(!VE.getAttribute('src'))return -1;
@@ -1384,7 +1397,14 @@ const P={
   playVideo:()=>{
     if(kind==='mp4'){
       if(VE.readyState>=1){
-        const r=VE.play();if(r&&r.catch)r.catch(()=>{if(D.playing)$('tap').style.display='flex'});
+        const r=VE.play();
+        if(r&&r.catch)r.catch(()=>{
+          // Autoplay con sonido bloqueado: arrancar en silencio y
+          // devolver el sonido en cuanto entre PLAYING (sc).
+          ytAutoMuted=true;VE.muted=true;
+          const r2=VE.play();
+          if(r2&&r2.catch)r2.catch(()=>{if(D.playing)$('tap').style.display='flex'});
+        });
       }else if(mpend){
         mpend.pl=true;
       }
@@ -1432,12 +1452,17 @@ function playYT(id,t,pl){
     // dejaba solo en cue (pensando en iPhone) y en el WebView quedaba
     // negro en "Cargando…" aunque al compañero sí le cargaba. El sonido
     // se devuelve en cuanto entra PLAYING (restoreAudio vía resumePlay).
-    if(!OWN){ytAutoMuted=true;try{if(YP.mute)YP.mute()}catch(e){}}
+    // Host e invitado: cargar EN SILENCIO (autoplay seguro) y devolver el
+    // sonido en cuanto entre PLAYING. Antes solo el invitado marcaba
+    // ytAutoMuted y el que ponía la película se quedaba sin sonido.
+    ytAutoMuted=true;resumeSaved={muted:false,volume:100};
+    try{if(YP.mute)YP.mute()}catch(e){}
     try{YP.loadVideoById({videoId:id,startSeconds:sec})}catch(e){try{YP.loadVideoById(id,sec)}catch(e2){}}
     // Algunos WebView ignoran loadVideoById si venía de cue: play de respaldo.
-    setTimeout(()=>{if(kind==='yt'&&D.playing&&pState()!==1&&pState()!==3){try{if(YP.mute)YP.mute();YP.playVideo()}catch(e){}}},900);
+    // Solo re-silenciar si aún no se devolvió el sonido.
+    setTimeout(()=>{if(kind==='yt'&&D.playing&&pState()!==1&&pState()!==3){try{if(ytAutoMuted&&YP.mute)YP.mute();YP.playVideo()}catch(e){}}},900);
   }
-  else YP.cueVideoById(id,sec);
+  else{ytAutoMuted=false;YP.cueVideoById(id,sec)}
 }
 function playMp4(u,t,pl){
   kind='mp4';
@@ -1446,6 +1471,8 @@ function playMp4(u,t,pl){
   mpUrl=u;
   lastS=0;lastC=null;
   mpend={t:Math.max(0,+t||0),pl:pl!==false};
+  if(mpend.pl){ytAutoMuted=true;resumeSaved={muted:false,volume:1};VE.muted=true;if(!VE.volume)VE.volume=1}
+  else{ytAutoMuted=false;VE.muted=false}
   mpT=Date.now();
   mpW=false;
   const isDropbox=/dropbox\.com/i.test(u);
@@ -1472,7 +1499,12 @@ function startMp4Now(seekTarget,shouldPlay){
     try{VE.currentTime=seekTarget}catch(e){}
   }
   if(shouldPlay&&VE.paused){
-    const r=VE.play();if(r&&r.catch)r.catch(()=>{if(D.playing)$('tap').style.display='flex'});
+    const r=VE.play();
+    if(r&&r.catch)r.catch(()=>{
+      ytAutoMuted=true;VE.muted=true;
+      const r2=VE.play();
+      if(r2&&r2.catch)r2.catch(()=>{if(D.playing)$('tap').style.display='flex'});
+    });
   }
 }
 ['play','playing','pause','waiting','seeking','seeked','ended','canplay','loadedmetadata','emptied'].forEach(ev=>VE.addEventListener(ev,()=>{
@@ -1583,16 +1615,19 @@ function restoreAudio(){
   if(!resumeSaved)return;
   const s=resumeSaved;resumeSaved=null;
   try{
-    if(kind==='mp4'){VE.muted=!!s.muted;VE.volume=typeof s.volume==='number'?s.volume:1}
-    else if(kind==='yt'&&yok()){
-      if(s.muted){if(YP.mute)YP.mute()}
-      else{if(YP.unMute)YP.unMute();if(YP.setVolume&&typeof s.volume==='number')YP.setVolume(s.volume)}
+    if(s.muted){
+      if(kind==='mp4')VE.muted=true;
+      else if(kind==='yt'&&yok()&&YP.mute)YP.mute();
+    }else{
+      soundOn();
+      if(kind==='mp4'&&typeof s.volume==='number'&&s.volume>0)VE.volume=s.volume;
+      if(kind==='yt'&&yok()&&YP.setVolume&&typeof s.volume==='number'&&s.volume>0)YP.setVolume(s.volume);
     }
   }catch(e){}
   // Si iOS pausa al devolver el sonido, no entrar en ciclo mute/play/unmute:
   // se pide un toque real y ese gesto sí puede reanudar con sonido.
   setTimeout(()=>{
-    if(D.playing&&!OWN&&pState()===2){resumeAudioBlocked=true;showTap('▶ Toca para seguir viendo')}
+    if(D.playing&&pState()===2){resumeAudioBlocked=true;showTap('▶ Toca para seguir viendo')}
   },900);
 }
 function resumePlay(){
@@ -1609,6 +1644,7 @@ function resumePlay(){
   // invitado reanuda mute -> play -> (ya PLAYING) unmute. Antes playVideo()
   // con sonido fallaba en silencio y quedaba pausado aunque el host quitara
   // la pausa.
+  ytAutoMuted=true;
   cmd(()=>{
     try{
       if(kind==='mp4'){
@@ -1628,7 +1664,7 @@ function resumePlay(){
     tries++;
     if(!D.playing){clearInterval(resumePoll);restoreAudio();return}
     if(pState()===1){clearInterval(resumePoll);$('tap').style.display='none';restoreAudio();return}
-    if(tries>=8){
+    if(tries>=20){
       clearInterval(resumePoll);
       if(!OWN)showTap('▶ Toca para seguir viendo');
     }
@@ -1653,7 +1689,7 @@ function joinPlay(fromTap){
   }
   if(fromTap){
     // Toque real: puede reanudar con sonido directamente.
-    if(!ytAutoMuted)resumeSaved=null;
+    resumeSaved=null;soundOn();
     setTimeout(()=>cmd(()=>P.playVideo(),1600),80);
     [500,1100,1900].forEach(ms=>setTimeout(()=>{
       if(D.playing&&pState()!==1&&pState()!==3)resumePlay();
@@ -1726,7 +1762,7 @@ function toggle(){
     cmd(()=>P.pauseVideo(),2200);
     emitSt(false,t);
   }else{
-    cmd(()=>{P.seekTo(t);P.playVideo()},2200);
+    cmd(()=>{soundOn();P.seekTo(t);P.playVideo()},2200);
     emitSt(true,t);
   }
 }
@@ -1775,6 +1811,7 @@ setInterval(()=>{
     if(!D.playing||s===1)$('tap').style.display='none';
   }
 
+  if(D.playing&&s===1&&ytAutoMuted){if(!resumeSaved)resumeSaved={muted:false,volume:kind==='mp4'?1:100};restoreAudio()}
   if(s===3){
     setRate(1);
     lt=ct;lp=now;ps=s;
