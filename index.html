@@ -538,21 +538,26 @@ button.sm{padding:10px 15px;border-radius:16px}
 #frIosGuide{text-align:center;font-size:12px;margin:0}
 
 
-/* Intro 6 · cinta de cine */
-#intro{background:radial-gradient(620px 360px at 50% 42%,rgba(255,255,255,.10),transparent 70%),#07080b;gap:14px}
-.intro-beam-light{position:absolute;top:-18%;left:50%;width:130vmax;height:82vmax;transform:translateX(-50%);background:conic-gradient(from 168deg at 50% 0%,transparent 40%,rgba(255,255,255,.13) 49%,rgba(255,255,255,.20) 50%,rgba(255,255,255,.13) 51%,transparent 60%);filter:blur(12px);opacity:0;animation:introBeamLight 2.2s ease-out forwards;pointer-events:none}
-.intro-film{position:absolute;left:-8%;width:116%;height:74px;overflow:hidden;background:#111318;border-top:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18);box-shadow:0 14px 34px rgba(0,0,0,.55);opacity:0}
-.intro-film-top{top:7%;transform:rotate(-4deg);animation:introFilmIn .8s cubic-bezier(.22,1,.36,1) forwards}
-.intro-film-bottom{bottom:7%;transform:rotate(-4deg);animation:introFilmIn .8s cubic-bezier(.22,1,.36,1) .12s forwards}
-.intro-frames{height:100%;width:200%;background:repeating-linear-gradient(90deg,transparent 0 12px,rgba(255,255,255,.20) 12px 22px,transparent 22px 34px),linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08));background-size:34px 12px,100% 34px;background-position:0 7px,0 20px;background-repeat:repeat-x,no-repeat;animation:introFrames 1.15s linear infinite}
-.intro-film-bottom .intro-frames{animation-direction:reverse}
-#intro .intro-box{width:92px;height:92px;border-radius:28px;animation:introLogo 1s cubic-bezier(.22,1,.36,1) .25s both}
-#intro .intro-title{font-size:34px;line-height:1.08;letter-spacing:.16em;animation:introText .8s cubic-bezier(.22,1,.36,1) .55s forwards}
-#intro .intro-sub{animation:introText .7s ease-out .85s forwards}
-@keyframes introBeamLight{0%{opacity:0}35%{opacity:1}100%{opacity:.55}}
-@keyframes introFilmIn{from{opacity:0;translate:0 -18px}to{opacity:1;translate:0 0}}
-@keyframes introFrames{to{background-position:-68px 7px,0 20px}}
-@media (prefers-reduced-motion:reduce){.intro-frames,.intro-beam-light{animation:none}.intro-film{opacity:1}}
+/* Intro CT · logo 25 armándose solo */
+#intro{background:radial-gradient(620px 380px at 50% 40%,rgba(59,130,246,.20),transparent 70%),#07080b;gap:12px}
+.intro-ct{width:190px;height:190px;filter:drop-shadow(0 18px 34px rgba(37,99,235,.35));overflow:visible}
+.intro-ct .ct-c{fill:none;stroke:url(#ctGrad);stroke-width:30;stroke-linecap:round;stroke-dasharray:340;stroke-dashoffset:340;animation:ctDraw 1.05s cubic-bezier(.65,0,.35,1) .1s forwards}
+.intro-ct .ct-tip{fill:#e0f2fe;opacity:0;offset-path:path('M148 52 A70 70 0 1 0 148 148');animation:ctTip 1.05s cubic-bezier(.65,0,.35,1) .1s forwards}
+.intro-ct .ct-bar{fill:url(#ctGrad);opacity:0;transform:translateX(150px);animation:ctBar .55s cubic-bezier(.22,1.4,.36,1) 1s forwards}
+.intro-ct .ct-top{fill:url(#ctGrad);opacity:0;transform:translateY(-90px);animation:ctPiece .5s cubic-bezier(.22,1.4,.36,1) 1.35s forwards}
+.intro-ct .ct-bot{fill:url(#ctGrad);opacity:0;transform:translateY(90px);animation:ctPiece .5s cubic-bezier(.22,1.4,.36,1) 1.6s forwards}
+.intro-ct .ct-shine{opacity:0;animation:ctShine .7s ease-out 2.05s forwards}
+.intro-ct .ct-star{fill:#fff;opacity:0;transform-origin:center;animation:ctStar .6s ease-out 2.1s forwards}
+#intro .intro-title{font-size:34px;line-height:1.1;letter-spacing:.16em;background:none;-webkit-text-fill-color:#fff;color:#fff;opacity:0;animation:introText .7s cubic-bezier(.22,1,.36,1) 2.15s forwards}
+#intro .intro-title .together{color:#7dd3fc;-webkit-text-fill-color:#7dd3fc}
+#intro .intro-sub{opacity:0;animation:introText .6s ease-out 2.45s forwards}
+@keyframes ctDraw{to{stroke-dashoffset:0}}
+@keyframes ctTip{0%{opacity:0;offset-distance:0%}12%{opacity:1}88%{opacity:1}100%{opacity:0;offset-distance:100%}}
+@keyframes ctBar{0%{opacity:0;transform:translateX(150px)}25%{opacity:1}100%{opacity:1;transform:translateX(0)}}
+@keyframes ctPiece{0%{opacity:0}25%{opacity:1}100%{opacity:1;transform:translateY(0)}}
+@keyframes ctShine{0%{opacity:0;transform:translateX(-130px) skewX(-18deg)}35%{opacity:.55}100%{opacity:0;transform:translateX(150px) skewX(-18deg)}}
+@keyframes ctStar{0%{opacity:0;transform:scale(.3) rotate(0deg)}60%{opacity:1;transform:scale(1.25) rotate(25deg)}100%{opacity:1;transform:scale(1) rotate(0deg)}}
+@media (prefers-reduced-motion:reduce){.intro-ct *{animation:none!important;opacity:1!important;stroke-dashoffset:0!important;transform:none!important}#intro .intro-title,#intro .intro-sub{animation:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -606,12 +611,24 @@ button.sm{padding:10px 15px;border-radius:16px}
 </svg>
 
 <div id="intro" aria-label="Cinema Together">
-  <div class="intro-beam-light"></div>
-  <div class="intro-film intro-film-top"><div class="intro-frames"></div></div>
-  <div class="intro-box"><svg class="ico-hero"><use href="#i-brand"></use></svg></div>
-  <div class="intro-title">CINEMA<br>TOGETHER</div>
+  <svg class="intro-ct" viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <linearGradient id="ctGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#bae6fd"/><stop offset=".55" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/>
+      </linearGradient>
+      <clipPath id="ctClip"><rect x="8" y="8" width="184" height="184" rx="44"/></clipPath>
+    </defs>
+    <path class="ct-c" d="M148 52 A70 70 0 1 0 148 148"/>
+    <circle class="ct-tip" r="5"/>
+    <rect class="ct-bar" x="88" y="37" width="96" height="30" rx="15"/>
+    <path class="ct-top" d="M126 67h30v42l-30-18z"/>
+    <path class="ct-bot" d="M126 122l30-15v43a15 15 0 0 1-15 15h-15z"/>
+    <g clip-path="url(#ctClip)"><rect class="ct-shine" x="78" y="0" width="26" height="200" fill="#fff"/></g>
+    <path class="ct-star" d="M174 18l2.2 6.8L183 27l-6.8 2.2L174 36l-2.2-6.8L165 27l6.8-2.2z"/>
+    <path class="ct-star" style="animation-delay:2.25s" d="M28 160l1.8 5.4L35 167l-5.2 1.8L28 174l-1.8-5.2L21 167l5.2-1.6z"/>
+  </svg>
+  <div class="intro-title">CINEMA<br><span class="together">TOGETHER</span></div>
   <div class="intro-sub">Cine con amigos</div>
-  <div class="intro-film intro-film-bottom"><div class="intro-frames"></div></div>
 </div>
 
 <div id="auth" class="s" style="justify-content:center">
@@ -788,7 +805,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='icono25-20261214';
+const APP_V='introct25-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1020,7 +1037,7 @@ function closeModal(id){
 setTimeout(()=>{
   const el=$('intro');
   if(el){el.classList.add('hide');setTimeout(()=>el.remove(),540)}
-},2400);
+},3300);
 
 function getInviteRoom(){
   const p=new URLSearchParams(location.search);
