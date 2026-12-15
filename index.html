@@ -538,12 +538,25 @@ button.sm{padding:10px 15px;border-radius:16px}
 #frIosGuide{text-align:center;font-size:12px;margin:0}
 
 
-/* Intro CT · logo 25 armándose (fluida: pausada hasta 1er frame, solo transform/opacity, colores sólidos) */
+/* Intro CT · logo 25 armándose + efectos (fluida: pausada hasta 1er frame, solo transform/opacity GPU) */
 #intro{background:#07080b;gap:12px;transition:opacity .3s ease;contain:strict}
 #intro.hide{transform:none;opacity:0}
-.intro-ct{width:168px;height:168px;overflow:visible;transform:translateZ(0)}
-.intro-ct *{animation-play-state:paused!important}
-#intro.go .intro-ct *,#intro.go .intro-title,#intro.go .intro-sub{animation-play-state:running!important}
+.intro-stage{position:relative;width:168px;height:168px;transform:translateZ(0)}
+.intro-ct{position:relative;width:168px;height:168px;overflow:visible;transform:translateZ(0)}
+.intro-ct *,#intro .fx{animation-play-state:paused!important}
+#intro.go .intro-ct *,#intro.go .fx,#intro.go .intro-title,#intro.go .intro-sub{animation-play-state:running!important}
+#intro .fx{position:absolute;pointer-events:none;opacity:0;will-change:transform,opacity;backface-visibility:hidden}
+#intro .fx-glow{inset:-52px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.34) 0%,rgba(37,99,235,.16) 42%,transparent 70%);transform:translate3d(0,0,0) scale(.72);animation:ctGlow 1.9s cubic-bezier(.25,1,.35,1) .05s forwards}
+#intro .fx-ring{inset:6px;border-radius:50%;border:2px solid rgba(125,211,252,.55);transform:translate3d(0,0,0) scale(.62);animation:ctRing 1s cubic-bezier(.22,1,.36,1) 1.02s forwards}
+#intro .fx-ring.r2{border-color:rgba(96,165,250,.4);animation-delay:1.18s}
+#intro .fx-shine{inset:0;border-radius:34px;overflow:hidden;opacity:1}
+#intro .fx-shine i{display:block;position:absolute;top:-22%;bottom:-22%;left:0;width:46%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);transform:translate3d(-150%,0,0) skewX(-16deg);will-change:transform;backface-visibility:hidden;animation:ctShine .72s cubic-bezier(.4,0,.2,1) 1.22s forwards;animation-play-state:paused!important}
+#intro.go .fx-shine i{animation-play-state:running!important}
+#intro .fx-spark{width:6px;height:6px;border-radius:50%;background:#bae6fd;transform:translate3d(0,0,0) scale(0);animation:ctSpark .62s cubic-bezier(.22,1,.36,1) forwards}
+#intro .fx-spark.s1{top:16px;left:20px;animation-delay:1.14s}
+#intro .fx-spark.s2{top:30px;right:12px;width:5px;height:5px;background:#fff;animation-delay:1.26s}
+#intro .fx-spark.s3{bottom:24px;left:8px;width:5px;height:5px;animation-delay:1.34s}
+#intro .fx-spark.s4{bottom:14px;right:28px;animation-delay:1.42s}
 .intro-ct .ct-c{fill:none;stroke:#38bdf8;stroke-width:30;stroke-linecap:round;opacity:0;transform-origin:center;transform:translate3d(0,0,0) scale(.9) rotate(-8deg);will-change:transform,opacity;backface-visibility:hidden;animation:ctC .65s cubic-bezier(.25,1,.35,1) 0s forwards}
 .intro-ct .ct-bar{fill:#60a5fa;opacity:0;transform:translate3d(90px,0,0);will-change:transform,opacity;backface-visibility:hidden;animation:ctBar .5s cubic-bezier(.25,1,.35,1) .55s forwards}
 .intro-ct .ct-top{fill:#3b82f6;opacity:0;transform:translate3d(0,-56px,0);will-change:transform,opacity;backface-visibility:hidden;animation:ctPiece .45s cubic-bezier(.25,1,.35,1) .85s forwards}
@@ -555,7 +568,11 @@ button.sm{padding:10px 15px;border-radius:16px}
 @keyframes ctBar{0%{opacity:0;transform:translate3d(90px,0,0)}35%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0)}}
 @keyframes ctPiece{0%{opacity:0}35%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0)}}
 @keyframes ctText{to{opacity:1;transform:translate3d(0,0,0)}}
-@media (prefers-reduced-motion:reduce){.intro-ct *{animation:none!important;opacity:1!important;transform:none!important}#intro .intro-title,#intro .intro-sub{animation:none;opacity:1;transform:none}}
+@keyframes ctGlow{0%{opacity:0;transform:translate3d(0,0,0) scale(.72)}38%{opacity:1}72%{opacity:.86;transform:translate3d(0,0,0) scale(1.06)}100%{opacity:.68;transform:translate3d(0,0,0) scale(1)}}
+@keyframes ctRing{0%{opacity:0;transform:translate3d(0,0,0) scale(.62)}22%{opacity:.9}100%{opacity:0;transform:translate3d(0,0,0) scale(1.38)}}
+@keyframes ctShine{to{transform:translate3d(330%,0,0) skewX(-16deg)}}
+@keyframes ctSpark{0%{opacity:0;transform:translate3d(0,6px,0) scale(0)}38%{opacity:1;transform:translate3d(0,0,0) scale(1.25)}100%{opacity:0;transform:translate3d(0,-12px,0) scale(.4)}}
+@media (prefers-reduced-motion:reduce){.intro-ct *{animation:none!important;opacity:1!important;transform:none!important}#intro .fx{display:none}#intro .intro-title,#intro .intro-sub{animation:none;opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -609,12 +626,22 @@ button.sm{padding:10px 15px;border-radius:16px}
 </svg>
 
 <div id="intro" aria-label="Cinema Together">
-  <svg class="intro-ct" viewBox="0 0 200 200" aria-hidden="true">
-    <path class="ct-c" d="M148 52 A70 70 0 1 0 148 148"/>
-    <rect class="ct-bar" x="88" y="37" width="96" height="30" rx="15"/>
-    <path class="ct-top" d="M126 67h30v42l-30-18z"/>
-    <path class="ct-bot" d="M126 122l30-15v43a15 15 0 0 1-15 15h-15z"/>
-  </svg>
+  <div class="intro-stage" aria-hidden="true">
+    <div class="fx fx-glow"></div>
+    <div class="fx fx-ring"></div>
+    <div class="fx fx-ring r2"></div>
+    <svg class="intro-ct" viewBox="0 0 200 200">
+      <path class="ct-c" d="M148 52 A70 70 0 1 0 148 148"/>
+      <rect class="ct-bar" x="88" y="37" width="96" height="30" rx="15"/>
+      <path class="ct-top" d="M126 67h30v42l-30-18z"/>
+      <path class="ct-bot" d="M126 122l30-15v43a15 15 0 0 1-15 15h-15z"/>
+    </svg>
+    <div class="fx fx-shine"><i></i></div>
+    <div class="fx fx-spark s1"></div>
+    <div class="fx fx-spark s2"></div>
+    <div class="fx fx-spark s3"></div>
+    <div class="fx fx-spark s4"></div>
+  </div>
   <div class="intro-title">CINEMA<br><span class="together">TOGETHER</span></div>
   <div class="intro-sub">Cine con amigos</div>
 </div>
@@ -793,7 +820,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='introfluida3-20261214';
+const APP_V='introfx1-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
