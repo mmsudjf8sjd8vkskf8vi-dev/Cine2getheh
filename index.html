@@ -538,45 +538,21 @@ button.sm{padding:10px 15px;border-radius:16px}
 #frIosGuide{text-align:center;font-size:12px;margin:0}
 
 
-/* Intro CT · logo 25 armándose + efectos (fluida: pausada hasta 1er frame, solo transform/opacity GPU) */
-#intro{background:#07080b;gap:12px;transition:opacity .3s ease;contain:strict}
-#intro.hide{transform:none;opacity:0}
-.intro-stage{position:relative;width:168px;height:168px;transform:translateZ(0)}
-.intro-ct{position:relative;width:168px;height:168px;overflow:visible;transform:translateZ(0)}
-.intro-ct *,#intro .fx{animation-play-state:paused!important}
-#intro.go .intro-ct *,#intro.go .fx,#intro.go .intro-title,#intro.go .intro-sub{animation-play-state:running!important}
-#intro .fx{position:absolute;pointer-events:none;opacity:0;will-change:transform,opacity;backface-visibility:hidden}
-#intro .fx-glow{inset:-52px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.34) 0%,rgba(37,99,235,.16) 42%,transparent 70%);transform:translate3d(0,0,0) scale(.72);animation:ctGlow 1.9s cubic-bezier(.25,1,.35,1) .05s forwards}
-#intro .fx-ring{inset:6px;border-radius:50%;border:2px solid rgba(125,211,252,.55);transform:translate3d(0,0,0) scale(.62);animation:ctRing 1s cubic-bezier(.22,1,.36,1) 1.02s forwards}
-#intro .fx-ring.r2{border-color:rgba(96,165,250,.4);animation-delay:1.18s}
-#intro .fx-shine{inset:0;border-radius:34px;overflow:hidden;opacity:1}
-#intro .fx-shine i{display:block;position:absolute;top:-22%;bottom:-22%;left:0;width:46%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);transform:translate3d(-150%,0,0) skewX(-16deg);will-change:transform;backface-visibility:hidden;animation:ctShine .72s cubic-bezier(.4,0,.2,1) 1.22s forwards;animation-play-state:paused!important}
-#intro.go .fx-shine i{animation-play-state:running!important}
-#intro .fx-spark{width:6px;height:6px;border-radius:50%;background:#bae6fd;transform:translate3d(0,0,0) scale(0);animation:ctSpark .62s cubic-bezier(.22,1,.36,1) forwards}
-#intro .fx-spark.s1{top:16px;left:20px;animation-delay:1.14s}
-#intro .fx-spark.s2{top:30px;right:12px;width:5px;height:5px;background:#fff;animation-delay:1.26s}
-#intro .fx-spark.s3{bottom:24px;left:8px;width:5px;height:5px;animation-delay:1.34s}
-#intro .fx-spark.s4{bottom:14px;right:28px;animation-delay:1.42s}
-.intro-ct .ct-c{fill:none;stroke:#38bdf8;stroke-width:30;stroke-linecap:round;opacity:0;transform-origin:center;transform:translate3d(0,0,0) scale(.9) rotate(-8deg);will-change:transform,opacity;backface-visibility:hidden;animation:ctC .65s cubic-bezier(.25,1,.35,1) 0s forwards}
-.intro-ct .ct-bar{fill:#60a5fa;opacity:0;transform:translate3d(90px,0,0);will-change:transform,opacity;backface-visibility:hidden;animation:ctBar .5s cubic-bezier(.25,1,.35,1) .55s forwards}
-.intro-ct .ct-top{fill:#3b82f6;opacity:0;transform:translate3d(0,-56px,0);will-change:transform,opacity;backface-visibility:hidden;animation:ctPiece .45s cubic-bezier(.25,1,.35,1) .85s forwards}
-.intro-ct .ct-bot{fill:#2563eb;opacity:0;transform:translate3d(0,56px,0);will-change:transform,opacity;backface-visibility:hidden;animation:ctPiece .45s cubic-bezier(.25,1,.35,1) 1.05s forwards}
-#intro .intro-title{font-size:32px;line-height:1.1;letter-spacing:.16em;background:none;-webkit-text-fill-color:#fff;color:#fff;opacity:0;transform:translate3d(0,10px,0);will-change:transform,opacity;animation:ctText .5s cubic-bezier(.25,1,.35,1) 1.3s forwards;animation-play-state:paused}
-#intro .intro-title .together{color:#7dd3fc;-webkit-text-fill-color:#7dd3fc}
-#intro .intro-sub{opacity:0;transform:translate3d(0,8px,0);will-change:transform,opacity;animation:ctText .45s ease-out 1.5s forwards;animation-play-state:paused}
-@keyframes ctC{0%{opacity:0;transform:translate3d(0,0,0) scale(.9) rotate(-8deg)}40%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0deg)}}
-@keyframes ctBar{0%{opacity:0;transform:translate3d(90px,0,0)}35%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0)}}
-@keyframes ctPiece{0%{opacity:0}35%{opacity:1}100%{opacity:1;transform:translate3d(0,0,0)}}
-@keyframes ctText{to{opacity:1;transform:translate3d(0,0,0)}}
-@keyframes ctGlow{0%{opacity:0;transform:translate3d(0,0,0) scale(.72)}38%{opacity:1}72%{opacity:.86;transform:translate3d(0,0,0) scale(1.06)}100%{opacity:.68;transform:translate3d(0,0,0) scale(1)}}
-@keyframes ctRing{0%{opacity:0;transform:translate3d(0,0,0) scale(.62)}22%{opacity:.9}100%{opacity:0;transform:translate3d(0,0,0) scale(1.38)}}
-@keyframes ctShine{to{transform:translate3d(330%,0,0) skewX(-16deg)}}
-@keyframes ctSpark{0%{opacity:0;transform:translate3d(0,6px,0) scale(0)}38%{opacity:1;transform:translate3d(0,0,0) scale(1.25)}100%{opacity:0;transform:translate3d(0,-12px,0) scale(.4)}}
-@media (prefers-reduced-motion:reduce){.intro-ct *{animation:none!important;opacity:1!important;transform:none!important}#intro .fx{display:none}#intro .intro-title,#intro .intro-sub{animation:none;opacity:1;transform:none}}
-
-/* Intro: video exacto aprobado, fluido (decodifica el teléfono, sin animar DOM) */
-#intro{padding:0;background:#000}
-#intro .intro-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+/* Intro 6 · cinta de cine */
+#intro{background:radial-gradient(620px 360px at 50% 42%,rgba(255,255,255,.10),transparent 70%),#07080b;gap:14px}
+.intro-beam-light{position:absolute;top:-18%;left:50%;width:130vmax;height:82vmax;transform:translateX(-50%);background:conic-gradient(from 168deg at 50% 0%,transparent 40%,rgba(255,255,255,.13) 49%,rgba(255,255,255,.20) 50%,rgba(255,255,255,.13) 51%,transparent 60%);filter:blur(12px);opacity:0;animation:introBeamLight 2.2s ease-out forwards;pointer-events:none}
+.intro-film{position:absolute;left:-8%;width:116%;height:74px;overflow:hidden;background:#111318;border-top:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18);box-shadow:0 14px 34px rgba(0,0,0,.55);opacity:0}
+.intro-film-top{top:7%;transform:rotate(-4deg);animation:introFilmIn .8s cubic-bezier(.22,1,.36,1) forwards}
+.intro-film-bottom{bottom:7%;transform:rotate(-4deg);animation:introFilmIn .8s cubic-bezier(.22,1,.36,1) .12s forwards}
+.intro-frames{height:100%;width:200%;background:repeating-linear-gradient(90deg,transparent 0 12px,rgba(255,255,255,.20) 12px 22px,transparent 22px 34px),linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08));background-size:34px 12px,100% 34px;background-position:0 7px,0 20px;background-repeat:repeat-x,no-repeat;animation:introFrames 1.15s linear infinite}
+.intro-film-bottom .intro-frames{animation-direction:reverse}
+#intro .intro-box{width:92px;height:92px;border-radius:28px;animation:introLogo 1s cubic-bezier(.22,1,.36,1) .25s both}
+#intro .intro-title{font-size:34px;line-height:1.08;letter-spacing:.16em;animation:introText .8s cubic-bezier(.22,1,.36,1) .55s forwards}
+#intro .intro-sub{animation:introText .7s ease-out .85s forwards}
+@keyframes introBeamLight{0%{opacity:0}35%{opacity:1}100%{opacity:.55}}
+@keyframes introFilmIn{from{opacity:0;translate:0 -18px}to{opacity:1;translate:0 0}}
+@keyframes introFrames{to{background-position:-68px 7px,0 20px}}
+@media (prefers-reduced-motion:reduce){.intro-frames,.intro-beam-light{animation:none}.intro-film{opacity:1}}
 </style>
 </head>
 <body>
@@ -630,7 +606,12 @@ button.sm{padding:10px 15px;border-radius:16px}
 </svg>
 
 <div id="intro" aria-label="Cinema Together">
-  <video class="intro-video" src="/intro.mp4?v=introvideo1" autoplay muted playsinline preload="auto" aria-hidden="true"></video>
+  <div class="intro-beam-light"></div>
+  <div class="intro-film intro-film-top"><div class="intro-frames"></div></div>
+  <div class="intro-box"><svg class="ico-hero"><use href="#i-brand"></use></svg></div>
+  <div class="intro-title">CINEMA<br>TOGETHER</div>
+  <div class="intro-sub">Cine con amigos</div>
+  <div class="intro-film intro-film-bottom"><div class="intro-frames"></div></div>
 </div>
 
 <div id="auth" class="s" style="justify-content:center">
@@ -807,7 +788,7 @@ button.sm{padding:10px 15px;border-radius:16px}
 <script>
 const $=i=>document.getElementById(i);
 // Versión de este cliente; debe coincidir con APP_VERSION en server.js.
-const APP_V='introvideo1-20261214';
+const APP_V='introcinta1-20261214';
 // Si el servidor ya tiene una versión nueva (este teléfono traía la página
 // vieja en caché), recargar UNA sola vez para agarrar el cliente nuevo.
 // La guarda en sessionStorage evita un loop de recargas si algo falla.
@@ -1036,11 +1017,10 @@ function closeModal(id){
   m.style.display='none';
 }
 
-(()=>{const el=$('intro');if(!el)return;const v=el.querySelector('video');let done=false;
-const hide=()=>{if(done)return;done=true;el.classList.add('hide');setTimeout(()=>el.remove(),320)};
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){hide();return}
-if(v){v.addEventListener('ended',hide,{once:true});v.addEventListener('error',hide,{once:true});const p=v.play();if(p&&p.catch)p.catch(()=>{})}
-setTimeout(hide,4300);})();
+setTimeout(()=>{
+  const el=$('intro');
+  if(el){el.classList.add('hide');setTimeout(()=>el.remove(),540)}
+},2400);
 
 function getInviteRoom(){
   const p=new URLSearchParams(location.search);
@@ -2634,7 +2614,8 @@ document.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>tab(i));
 
 renderMeBtn();
 vis();
-setTimeout(()=>{checkVersion();if(localStorage.t)conn();else guest()},1050);
+checkVersion();
+if(localStorage.t)conn();else guest();
 </script>
 
 </body>
