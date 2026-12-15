@@ -13,7 +13,7 @@ app.use((q, r, next) => { r.set('X-Content-Type-Options', 'nosniff'); r.set('Ref
 // Versión del cliente: debe coincidir con APP_V en index.html. Si un teléfono
 // trae una copia vieja en caché (APK WebView / Safari), el cliente detecta la
 // diferencia contra /version y se recarga solo una vez.
-const APP_VERSION = 'guestyt1-20261214';
+const APP_VERSION = 'syncbello1-20261214';
 
 // Acepta que en Render peguen el texto completo de Upstash, no solo el valor:
 //   UPSTASH_REDIS_REST_URL="https://...upstash.io"
@@ -736,7 +736,12 @@ function sendVotes(id) {
 // que no hay ping-pong que rechazar ni resync que reaplicar al emisor.
 function setSt(r, playing, t, at, by) {
   const cur = (r.st && Number.isInteger(r.st.seq)) ? r.st.seq : 0;
-  r.st = { playing: !!playing, t: Math.max(0, +t || 0), at: Date.now(), seq: cur + 1, by: by || '' };
+  const now = Date.now();
+  // `at` viene en reloj de servidor (el cliente lo estima con 'now'): si es
+  // razonable se respeta, así la posición no se atrasa por el viaje de red.
+  // También permite arranques programados unos ms en el futuro (go).
+  const stamp = (+at && Math.abs(+at - now) < 10000) ? +at : now;
+  r.st = { playing: !!playing, t: Math.max(0, +t || 0), at: stamp, seq: cur + 1, by: by || '' };
   return r.st;
 }
 
@@ -746,7 +751,9 @@ function go(id, i) {
   if (cleanRoom(r)) { save(); qq(id); }
   if (!Number.isInteger(i) || i < 0 || i >= r.q.length) return;
   r.cur = i;
-  setSt(r, true, 0, Date.now(), '');
+  // Arranque programado: todos cargan el video y salen en el mismo instante
+  // de reloj de servidor, en vez de que cada teléfono arranque cuando cargue.
+  setSt(r, true, 0, Date.now() + 1500, '');
   save();
   io.to(id).emit('go', { cur: i, at: r.st.at, seq: r.st.seq });
 }
@@ -934,10 +941,31 @@ io.on('connection', (s) => {
     const r = rm();
     if (!r || !isObj(d) || !canControl(r)) return;
     const t = Math.max(0, Math.min(+d.t || 0, 86400));
-    setSt(r, !!d.playing, t, Date.now(), s.id);
+    setSt(r, !!d.playing, t, +d.at || Date.now(), s.id);
     save();
     // A todos, incluido el origen: el cliente reconoce su eco por `by` y no lo reaplica.
     io.to(s.room).emit('st', r.st);
+  });
+
+  // Latido del host: ancla el estado a su posición REAL cada pocos segundos
+  // sin subir seq. Si el host se atora en buffering, la sala no se le escapa:
+  // el invitado se frena/acelera suave hacia esa posición (evento 'sync').
+  s.on('hb', (d) => {
+    const r = rm();
+    if (!r || !isObj(d) || !canControl(r) || r.cur < 0) return;
+    const now = Date.now();
+    if (s._hb && now - s._hb < 2000) return;
+    // Un solo ancla: el dueño si está; si no, el primero que lata y siga dentro.
+    if (r.owner !== s.k) {
+      const cur = r.hbBy && io.sockets.sockets.get(r.hbBy);
+      if (cur && cur.room === s.room && r.hbBy !== s.id) return;
+      r.hbBy = s.id;
+    }
+    s._hb = now;
+    const t = Math.max(0, Math.min(+d.t || 0, 86400));
+    const stamp = (+d.at && Math.abs(+d.at - now) < 10000) ? +d.at : now;
+    r.st = { playing: r.st.playing, t, at: stamp, seq: r.st.seq, by: r.st.by };
+    s.to(s.room).emit('sync', r.st);
   });
 
   s.on('ti', (d) => {
